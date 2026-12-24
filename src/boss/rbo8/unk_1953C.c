@@ -2,8 +2,9 @@
 #include "rbo8.h"
 
 extern EInit g_EInitInteractable;
-extern s32 D_us_80181754;
 extern s32 D_us_801817B8;
+
+s32 D_us_80181754 = 0;
 
 void func_us_8019953C(Entity* self) {
     Entity* entity;

@@ -65,7 +65,7 @@ segments:
       - [0x174C, .data, gen/rooms]
       - [0x1768, .data, e_life_up]
       - [0x17BC, .data, gen/e_layout]
-      - [0x1878, .data, cutscene_data]
+      - [0x1874, .data, cutscene_data]
       - [0x1990, .data, stage_data]
       - [0xED24, .data, pal_unk]
       - [0xF5C4, .data, tilemaps]

@@ -372,7 +372,7 @@ static unkStr_801CDD80 D_us_80181714[] = {
     {48, D_us_80181648}, {80, D_us_80181664}, {64, D_us_80181680}, {0, 0}};
 static unkStr_801CDD80 D_us_80181734[] = {{80, D_us_8018169C}, {0, 0}};
 static unkStr_801CDD80 D_us_80181744[] = {{16, D_us_801816B8}, {0, 0}};
-s32 D_us_80181754 = 0;
+extern s32 D_us_80181754;
 
 void func_us_80195D80(Entity* self) {
     Entity* ent;
