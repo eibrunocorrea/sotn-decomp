@@ -1137,7 +1137,108 @@ void func_us_801C2E60_from_no4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C3160_from_no4);
+void func_us_801C3160_from_no4(Entity* self) {
+    s32 scrollY;
+    s32 primIndex;
+    u16 iterations;
+    u16 params;
+    s32 scrollX;
+    s32 i;
+    s32 yOffset;
+    s32 randVal;
+    Primitive* prim;
+
+    params = self->params;
+    if (!self->step) {
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = 0;
+        if (!params) {
+            primIndex = g_api.AllocPrimitives(PRIM_TILE, 0x80);
+        } else {
+            primIndex = g_api.AllocPrimitives(PRIM_TILE, 8);
+        }
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = (s32)primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.et_801C12B0.prim = prim;
+        while (prim != NULL) {
+            prim->priority = 0x6C;
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+    }
+
+    // This is probably an alternative Primitive type
+    prim = self->ext.et_801C12B0.prim;
+    scrollX = g_Tilemap.scrollX.i.hi;
+    scrollY = g_Tilemap.scrollY.i.hi;
+    self->ext.et_801C12B0.unk80++;
+    if (scrollY < g_Tilemap.height - 0xF0) {
+        if (!params) {
+            iterations = 4;
+            yOffset = 0x550 - scrollY;
+        } else {
+            iterations = 1;
+            yOffset = 0x12A - scrollY;
+        }
+
+        for (i = 0; i < iterations; i++) {
+            while (prim != NULL) {
+                if (prim->drawMode == DRAW_HIDE) {
+                    if (!params) {
+                        randVal = rand() & 0x1F;
+                        prim->y0 = yOffset - randVal;
+                        prim->x0 =
+                            ((rand() % 40) + 0x100 - scrollX) + randVal;
+                        LOW(prim->u1) = 0x20000;
+                        prim->u0 = prim->v0 = 2;
+                        LOW(prim->r2) = 0;
+                        prim->clut = 0x10;
+                    } else {
+                        prim->y0 = yOffset - (rand() & 3);
+                        prim->x0 = (0x1F2 - scrollX) - (rand() & 3);
+                        LOW(prim->u1) = 0xFFFEC000;
+                        LOW(prim->r2) = ((rand() & 0x1F) << 0xB);
+                        prim->u0 = prim->v0 = 1;
+                        prim->clut = 8;
+                    }
+                    prim->r0 = prim->b0 = prim->g0 = 0x80;
+                    prim->x1 = 0;
+                    LOH(prim->r1) = 0;
+                    LOW(prim->x3) = 0x4000;
+                    LOW(prim->r3) = 0;
+                    prim->drawMode = DRAW_UNK02;
+                    break;
+                }
+
+                prim = prim->next;
+            }
+        }
+    }
+
+    // This is probably an alternate Primitive
+    prim = self->ext.et_801C12B0.prim;
+    while (prim != NULL) {
+        if (prim->drawMode != DRAW_HIDE) {
+            LOH(prim->b1) = prim->x0;
+            prim->y1 = prim->y0;
+            LOW(prim->x1) = LOW(prim->x1) - LOW(prim->r2);
+            LOW(prim->r1) = LOW(prim->r1) + LOW(prim->u1);
+            prim->x0 = LOH(prim->b1);
+            prim->y0 = prim->y1;
+            LOW(prim->r2) = LOW(prim->r2) + LOW(prim->x3);
+            prim->r0 = prim->b0 = prim->g0 -= 8;
+            if (!--prim->clut) {
+                prim->drawMode = DRAW_HIDE;
+            }
+        }
+        prim = prim->next;
+    }
+}
 
 extern s16 D_us_80181494[][5];
 
