@@ -1018,12 +1018,12 @@ void func_us_801B365C(Entity* self) {
             prim = &g_PrimBuf[primIndex];
             self->primIndex = primIndex;
             self->flags |= FLAG_HAS_PRIMS;
-            prim->type = 1;
+            prim->type = PRIM_TILE;
             prim->drawMode = DRAW_HIDE;
             self->ext.et_801B365C.unk80 = (OlroxPrim*)prim;
             (self + 1)->ext.et_801B5470.unk8C = (OlroxPrim*)prim;
             prim = prim->next;
-            prim->type = 1;
+            prim->type = PRIM_TILE;
             prim->drawMode = DRAW_HIDE;
             self->ext.et_801B365C.unk84 = (OlroxPrim*)prim;
             (self + 2)->ext.et_801B5470.unk8C = (OlroxPrim*)prim;
@@ -1285,7 +1285,7 @@ void func_us_801B365C(Entity* self) {
         case 2:
             self->posX.val += self->velocityX;
             self->posY.val += self->velocityY;
-            self->velocityY += 0x2800;
+            self->velocityY += FIX(0.15625);
             func_us_801B171C(other, -0x300, -0x180, 0x28);
             func_us_801B171C(part, -0x280, 0x180, 0x28);
             func_us_801B24CC();
@@ -1412,7 +1412,7 @@ void func_us_801B365C(Entity* self) {
         case 3:
             self->posX.val += self->velocityX;
             self->posY.val += self->velocityY;
-            self->velocityY += 0x2800;
+            self->velocityY += FIX(0.15625);
             func_us_801B24CC();
             func_us_801B163C(&self->ext.et_801B365C.unk90, -0x100, 0x30);
             func_us_801B171C(part, -0x80, 0x100, 0x10);
@@ -1429,7 +1429,7 @@ void func_us_801B365C(Entity* self) {
         case 4:
             self->posX.val += self->velocityX;
             self->posY.val += self->velocityY;
-            self->velocityY += 0x2800;
+            self->velocityY += FIX(0.15625);
             func_us_801B163C(&self->ext.et_801B365C.unk90, 0x100, 0x20);
             func_us_801B171C(part, -0x180, -0x100, 0x18);
             func_us_801B171C(other, -0x340, 0x2C0, 0x18);
@@ -1506,8 +1506,7 @@ void func_us_801B365C(Entity* self) {
                 if ((self->ext.et_801B365C.unkA8 & 1) && x < 0xF8) {
                     self->ext.et_801B365C.unkA8 = 8;
                 }
-                if (self->ext.et_801B365C.unkA8 >
-                    self->ext.et_801B365C.unkAA) {
+                if (self->ext.et_801B365C.unkA8 > self->ext.et_801B365C.unkAA) {
                     self->step_s++;
                 } else {
                     (self + 3)->step = 2;
@@ -1979,8 +1978,8 @@ void func_us_801B551C(Entity* self) {
     case 2:
         self->animCurFrame = 2;
         if (func_801CDC80(
-                &self->rotate,
-                D_us_801811D0[self->ext.et_801B551C.unkA8][0], 0x10)) {
+                &self->rotate, D_us_801811D0[self->ext.et_801B551C.unkA8][0],
+                0x10)) {
             self->ext.et_801B551C.unkA9 = 1;
             self->step = 3;
             self->step_s = 0;
@@ -2113,8 +2112,7 @@ void func_us_801B551C(Entity* self) {
             x = self->posX.i.hi;
             y = self->posY.i.hi;
             g_api.func_800EB758(
-                x, y, self, self->drawFlags,
-                (POLY_GT4*)prim, self->facingLeft);
+                x, y, self, self->drawFlags, (POLY_GT4*)prim, self->facingLeft);
             prim->tpage = 0x14;
             prim->clut += 0x20B;
             prim->priority = self->zPriority;
@@ -2139,9 +2137,8 @@ void func_us_801B551C(Entity* self) {
                 func_us_801B13A8(prim);
                 x = self->posX.i.hi;
                 y = self->posY.i.hi;
-                g_api.func_800EB758(
-                    x, y, self, self->drawFlags,
-                    (POLY_GT4*)prim, self->facingLeft);
+                g_api.func_800EB758(x, y, self, self->drawFlags,
+                                    (POLY_GT4*)prim, self->facingLeft);
                 prim->tpage = 0x15;
                 prim->clut = PAL_BREAKABLE;
                 prim->priority = self->zPriority;
