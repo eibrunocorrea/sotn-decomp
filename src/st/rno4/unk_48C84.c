@@ -1,7 +1,54 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "rno4.h"
 
-INCLUDE_ASM("st/rno4/nonmatchings/unk_48C84", func_us_801A071C_from_bo3);
+extern s16 D_us_80181094[];
+extern s16 D_us_80181190[];
+extern s16 D_us_801815DC;
+extern s16 D_us_801815E0[];
+
+static void func_us_801A071C_from_bo3(void) {
+    s16* data;
+    s16* tileRects;
+    s16* surfaceLines;
+    s16 value;
+
+    data = D_us_801815E0;
+    tileRects = D_us_80181190;
+    surfaceLines = D_us_80181094;
+    data += 2;
+    tileRects += 0x6E;
+    surfaceLines += 0x70;
+
+    value = 0xD8 - D_us_801815DC;
+    if (value < 0x18) {
+        value = 0;
+    }
+    *data = value;
+    *tileRects = value;
+    *surfaceLines = value;
+    data += 4;
+    tileRects += 4;
+    surfaceLines += 5;
+
+    if (D_us_801815DC < 0xC0) {
+        value = 0xF0;
+    } else {
+        value = 0x1A8 - D_us_801815DC;
+    }
+    *data = value;
+    data += 4;
+    *data = value;
+    if (value > 0xE8) {
+        value = 0xE8;
+    }
+    *surfaceLines = value;
+    surfaceLines += 5;
+    *surfaceLines = value;
+    value++;
+    *tileRects = value;
+    tileRects += 4;
+    *tileRects = value;
+}
 
 INCLUDE_ASM("st/rno4/nonmatchings/unk_48C84", func_us_801A07CC_from_bo3);
 
@@ -55,8 +102,6 @@ static void func_us_801C9048(s32 arg0) {
         tilePos += 0x50;
     }
 }
-
-extern s16 D_us_801815DC;
 
 void func_us_801C909C(Entity* self) {
     s16 screen_pos;
