@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#if VERSION < VER_BETA_HD
+void func_801966B0(u16* sensors);
+#define FLYING_ZOMBIE_2_HP 4
+#define FLYING_ZOMBIE_1_HP 4
+#else
+#define FLYING_ZOMBIE_2_HP g_api.enemyDefs[ENEMY_FLYING_ZOMBIE_2].hitPoints
+#define FLYING_ZOMBIE_1_HP g_api.enemyDefs[ENEMY_FLYING_ZOMBIE_1].hitPoints
+#endif
+
 // Macros to let the two pieces access each other
 #define TORSO (self + 1)
 #define LEGS (self - 1)
@@ -58,6 +67,7 @@ void EntityFlyingZombie(Entity* self) {
     Entity* tempEntity;
     s32 i;
 
+#if VERSION >= VER_BETA_HD
     if (!self->ext.flyingZombie.unk81 && (self->hitFlags & 3) &&
         self->step != FZ_SEPARATION) {
         self->hitboxState = 0;
@@ -65,11 +75,12 @@ void EntityFlyingZombie(Entity* self) {
         SetStep(FZ_SEPARATION);
         PlaySfxPositional(SFX_FLYING_ZOMBIE_PAIN);
     }
+#endif
     if (self->flags & FLAG_DEAD) {
         if (!self->ext.flyingZombie.unk81) {
             self->hitboxState = 0;
             self->flags &= ~FLAG_DEAD;
-            self->hitPoints = g_api.enemyDefs[ENEMY_FLYING_ZOMBIE_2].hitPoints;
+            self->hitPoints = FLYING_ZOMBIE_2_HP;
             SetStep(FZ_SEPARATION);
             PlaySfxPositional(SFX_FLYING_ZOMBIE_PAIN);
         } else if (self->step != FZ_7) {
@@ -88,6 +99,17 @@ void EntityFlyingZombie(Entity* self) {
         self->animCurFrame = 1;
 #ifdef STAGE_IS_RNO2
         self->zPriority += 2;
+#endif
+#if VERSION < VER_BETA_HD
+        if (self->params & 0x10) {
+            self->animCurFrame = 0;
+            self->step = 32;
+        }
+        break;
+
+    case 32:
+        func_801966B0((u16*)sensors1);
+        break;
 #endif
         /* fallthrough */
     case FZ_INIT_GROUND:
@@ -163,7 +185,11 @@ void EntityFlyingZombie(Entity* self) {
             tempEntity->facingLeft = self->facingLeft;
             tempEntity->posY.i.hi = self->posY.i.hi - 26;
             tempEntity->flags &= ~FLAG_DEAD;
-            self->hitPoints = g_api.enemyDefs[ENEMY_FLYING_ZOMBIE_1].hitPoints;
+#if VERSION < VER_BETA_HD
+            tempEntity->hitPoints = FLYING_ZOMBIE_1_HP;
+#else
+            self->hitPoints = FLYING_ZOMBIE_1_HP;
+#endif
             self->animCurFrame = 0x12;
             self->hitboxState = 3;
             SetStep(FZ_5);
@@ -207,7 +233,9 @@ void EntityFlyingZombie(Entity* self) {
                 self->ext.flyingZombie.unk7C = 6;
                 self->ext.flyingZombie.hoverIndex++;
                 if (self->ext.flyingZombie.hoverIndex > 1) {
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_FM_STUTTER_EXPLODE);
+#endif
                     DestroyEntity(TORSO);
                     SetStep(FZ_5);
                 }
@@ -280,7 +308,9 @@ void EntityFlyingZombie(Entity* self) {
             CreateEntityFromEntity(E_EXPLOSION, self, tempEntity);
             tempEntity->params = 2;
         }
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FM_STUTTER_EXPLODE);
+#endif
         DestroyEntity(self);
         break;
 
@@ -304,7 +334,9 @@ void EntityFlyingZombieTorso(Entity* self) {
         self->ext.flyingZombie.hoverIndex = 0;
         self->ext.flyingZombie.unk80 = 0;
         PlaySfxPositional(SFX_FLYING_ZOMBIE_DEATH);
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SMALL_FLAME_IGNITE);
+#endif
     }
     switch (self->step) {
     case FZT_INIT:
@@ -316,10 +348,14 @@ void EntityFlyingZombieTorso(Entity* self) {
 
     case FZT_ATTACHED:
         self->facingLeft = LEGS->facingLeft;
+#if VERSION < VER_BETA_HD
+        if (self->flags & FLAG_DEAD) {
+#else
         if ((self->hitFlags & 3) || (self->flags & FLAG_DEAD)) {
+#endif
             self->hitboxState = 0;
             self->flags &= ~FLAG_DEAD;
-            self->hitPoints = g_api.enemyDefs[ENEMY_FLYING_ZOMBIE_1].hitPoints;
+            self->hitPoints = FLYING_ZOMBIE_1_HP;
             LEGS->step = FZ_4;
             LEGS->step_s = 0;
             LEGS->pose = 0;

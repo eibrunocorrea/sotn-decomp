@@ -101,7 +101,7 @@ void EntityLockCamera(Entity* self) {
     switch (self->params) {
     case 4:
 #if defined(STAGE_IS_NO0) || defined(STAGE_IS_TE1) || defined(STAGE_IS_TE3) || \
-    VERSION < VER_BETA_MAD
+    defined(STAGE_IS_TE5) || VERSION < VER_BETA_MAD
         self->ext.lockCamera.unk8A = 1;
 #endif
         break;

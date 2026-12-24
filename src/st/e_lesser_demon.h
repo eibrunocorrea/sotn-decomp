@@ -34,12 +34,19 @@ static u8 animDying[] = {24, 1, 12, 2, 12, 3, 48, 4, 12, 5, 12, 6, 24, 1, 0};
 static u8 animDeathFade[] = {
     6, 39, 6, 41, 6, 12, 6, 13, 6, 14, 6, 20, 6, 24, 255, 0};
 
+#if VERSION < VER_BETA_HD
+#define LESSER_DEMON_PLAY_SFX(x) g_api.PlaySfx(x)
+#else
+#define LESSER_DEMON_PLAY_SFX(x) PlaySfxPositional(x)
+#endif
+
 extern EInit g_EInitLesserDemon;
 
 typedef enum {
     LD_STEP_MINION_INIT = 32,
 } LesserDemonSteps;
 
+#if VERSION >= VER_BETA_HD
 // Seems to be related to the iframes of the minion spawn
 void InitializeMinion(s16* unkArg) {
     switch (g_CurrentEntity->step_s) {
@@ -85,6 +92,13 @@ void InitializeMinion(s16* unkArg) {
         break;
     }
 }
+#endif
+
+#if VERSION < VER_BETA_HD
+#define MINION_SPAWN_TIMER g_Timer
+#else
+#define MINION_SPAWN_TIMER g_CurrentEntity->ext.lesserDemon.timer
+#endif
 
 // Seems to be the windup just before the spit attack
 u8 SpitWindup(void) {
@@ -144,7 +158,11 @@ u8 SpitWindup(void) {
             }
         } else {
             ret = true;
+#if VERSION < VER_BETA_HD
+            g_CurrentEntity->ext.lesserDemon.unk84++;
+#else
             g_CurrentEntity->ext.lesserDemon.unk84 = 2;
+#endif
         }
         g_CurrentEntity->ext.lesserDemon.timer = 0;
         g_CurrentEntity->ext.lesserDemon.unk84++;
@@ -241,7 +259,7 @@ void EntityLesserDemonSpit(Entity* self) {
                 prim = &g_PrimBuf[primIndex];
                 self->ext.lesserDemon.prim = prim;
                 prim->tpage = 0x13;
-                prim->clut = 0x231;
+                prim->clut = PAL_LESSER_DEMON + 4;
                 prim->u0 = 0x68;
                 prim->v0 = 0xC8;
                 prim->u1 = 0x7F;
@@ -269,7 +287,9 @@ void EntityLesserDemonSpit(Entity* self) {
             self->poseTimer = 0;
             self->pose = 0;
             self->ext.lesserDemon.timer = 0;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_FM_EXPLODE_B);
+#endif
             self->step++;
         }
         break;
@@ -340,7 +360,7 @@ void PunchAttack(void) {
             g_CurrentEntity->ext.lesserDemon.prim = prim;
             UnkPolyFunc2(prim);
             prim->tpage = 0x13;
-            prim->clut = 0x22E;
+            prim->clut = PAL_LESSER_DEMON + 1;
             prim->v0 = 0x70;
             prim->v1 = prim->v0;
             prim->v2 = 0x7F;
@@ -374,9 +394,9 @@ void PunchAttack(void) {
     case 1:
         prim = g_CurrentEntity->ext.lesserDemon.prim;
         if (prim->next->r3) {
-            prim->clut = 0x236;
+            prim->clut = PAL_LESSER_DEMON + 9;
         } else {
-            prim->clut = 0x22E;
+            prim->clut = PAL_LESSER_DEMON + 1;
         }
         prim->next->r3 ^= 1;
         UnkPrimHelper(prim);
@@ -434,7 +454,9 @@ void ChargingFireball(void) {
         } else {
             g_CurrentEntity->ext.lesserDemon.unk84 = 3;
         }
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_ELECTRICITY);
+#endif
         g_CurrentEntity->ext.lesserDemon.unk84++;
         break;
 
@@ -744,7 +766,10 @@ void RainbowHelper(Primitive* prim) {
         if (prim->y1 < 0xF0) {
             prim2 = g_CurrentEntity->ext.lesserDemon.prim;
             prim2 = FindFirstUnkPrim(prim2);
-            if (prim2 != NULL) {
+#if VERSION >= VER_BETA_HD
+            if (prim2 != NULL)
+#endif
+            {
                 prim2->p3 = 2;
                 prim2->x0 = prim->x0;
                 prim2->x1 = prim->x1;
@@ -870,7 +895,7 @@ void spawnMinion(void) {
         }
         prim = g_CurrentEntity->ext.lesserDemon.prim;
         while (prim != NULL) {
-            if (g_CurrentEntity->ext.lesserDemon.timer % 2) {
+            if (MINION_SPAWN_TIMER % 2) {
                 if (prim->u1) {
                     prim->x0--;
                     prim->x2 = prim->x0;
@@ -889,13 +914,21 @@ void spawnMinion(void) {
             prim->y3 -= 8;
             prim = prim->next;
         }
-        if (g_CurrentEntity->ext.lesserDemon.timer % 2) {
+        if (MINION_SPAWN_TIMER % 2) {
             if (!--g_CurrentEntity->ext.lesserDemon.unk85) {
                 g_CurrentEntity->ext.lesserDemon.unk84++;
+#if VERSION < VER_BETA_HD
+                tempEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+                if (tempEntity != NULL) {
+                    // the early build spawns a flying zombie
+                    CreateEntityFromEntity(
+                        E_FLYING_ZOMBIE, g_CurrentEntity, tempEntity);
+#else
                 tempEntity = AllocEntity(&g_Entities[176], &g_Entities[192]);
                 if (tempEntity != NULL) {
                     CreateEntityFromEntity(
                         E_LESSER_DEMON, g_CurrentEntity, tempEntity);
+#endif
                     tempEntity->facingLeft = g_CurrentEntity->facingLeft;
                     if (g_CurrentEntity->facingLeft) {
                         tempEntity->posX.i.hi -= 8;
@@ -1005,16 +1038,21 @@ void EntityLesserDemon(Entity* self) {
     s16 tempVar;
 
     if ((self->flags & FLAG_DEAD) && (self->step < 15)) {
+#if VERSION >= VER_BETA_HD
         if (self->ext.lesserDemon.unk88 != NULL) {
             tempEntity = self->ext.lesserDemon.unk88;
             DestroyEntity(tempEntity);
             self->ext.lesserDemon.unk88 = NULL;
         }
+#endif
         if (self->flags & FLAG_HAS_PRIMS) {
             g_api.FreePrimitives(self->primIndex);
             self->flags &= ~FLAG_HAS_PRIMS;
         }
         self->hitboxState = 0;
+#if VERSION < VER_BETA_HD
+        g_api.PlaySfx(SFX_LESSER_DEMON_DEATH);
+#endif
         SetStep(15);
     }
     switch (self->step) {
@@ -1025,17 +1063,23 @@ void EntityLesserDemon(Entity* self) {
 #endif
         self->zPriority -= 2;
         self->hitboxOffX = 0;
+#if VERSION < VER_BETA_HD
+        self->hitboxOffY = 2;
+#else
         self->hitboxOffY = 4;
         if (self->params & PARAM_IS_MINION) {
             self->animCurFrame = 0;
             self->step = LD_STEP_MINION_INIT;
             self->hitboxState = 0;
         }
+#endif
         break;
+#if VERSION >= VER_BETA_HD
     case LD_STEP_MINION_INIT:
         // Note: this function calls SetStep(1) so we progress from there.
         InitializeMinion(sensors1);
         break;
+#endif
     case 1:
         if (UnkCollisionFunc3(sensors1) & 1) {
             SetStep(3);
@@ -1102,7 +1146,7 @@ void EntityLesserDemon(Entity* self) {
         case 1:
             AnimateEntity(animFlying, self);
             if (UnkCollisionFunc3(sensors1) & 1) {
-                PlaySfxPositional(SFX_STOMP_HARD_B);
+                LESSER_DEMON_PLAY_SFX(SFX_STOMP_HARD_B);
                 self->pose = 0;
                 self->poseTimer = 0;
                 self->step_s++;
@@ -1124,7 +1168,7 @@ void EntityLesserDemon(Entity* self) {
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
         }
         if (!self->poseTimer && self->pose == 7) {
-            PlaySfxPositional(SFX_WING_FLAP_B);
+            LESSER_DEMON_PLAY_SFX(SFX_WING_FLAP_B);
         }
         MoveEntity();
         self->velocityX = 0;
@@ -1145,7 +1189,7 @@ void EntityLesserDemon(Entity* self) {
         AnimateEntity(animFlyingSlow, self);
         MoveEntity();
         if (!self->poseTimer && self->pose == 7) {
-            PlaySfxPositional(SFX_WING_FLAP_B);
+            LESSER_DEMON_PLAY_SFX(SFX_WING_FLAP_B);
         }
         if (self->facingLeft) {
             self->velocityX = FIX(1.0);
@@ -1197,7 +1241,11 @@ void EntityLesserDemon(Entity* self) {
         MoveEntity();
         AnimateEntity(animFlyingFast, self);
         if (g_Timer % 8 == 0) {
+#if VERSION < VER_BETA_HD
+            g_api.PlaySfx(SFX_WEAPON_SWISH_B);
+#else
             PlaySfxPositional(SFX_WING_FLAP_B);
+#endif
         }
         if (!--self->ext.lesserDemon.timer) {
             SetStep(9);
@@ -1244,7 +1292,7 @@ void EntityLesserDemon(Entity* self) {
             posY = self->posY.i.hi + 0x20;
             g_api.CheckCollision(posX, posY, &collider, 0);
             if (collider.effects & EFFECT_SOLID) {
-                PlaySfxPositional(SFX_STOMP_HARD_B);
+                LESSER_DEMON_PLAY_SFX(SFX_STOMP_HARD_B);
                 self->posY.i.hi += collider.unk18;
                 self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
                 self->step_s++;
@@ -1256,6 +1304,15 @@ void EntityLesserDemon(Entity* self) {
 
         case 2:
             tempEntity = self->ext.lesserDemon.unk88;
+#if VERSION < VER_BETA_HD
+            if (!AnimateEntity(animPunch, self)) {
+                DestroyEntity(tempEntity);
+                self->ext.lesserDemon.unk84++;
+                SetStep(3);
+                break;
+            }
+            if (self->pose == 5) {
+#else
             if (!AnimateEntity(animPunch, self) &&
                 !(self->flags & FLAG_HAS_PRIMS)) {
                 self->ext.lesserDemon.unk87 = 0;
@@ -1268,6 +1325,7 @@ void EntityLesserDemon(Entity* self) {
                 PlaySfxPositional(SFX_LESSER_DEMON_SWIPE_ATTACK);
             }
             if (self->pose > 4 && self->pose < 11) {
+#endif
                 tempEntity->posX.i.hi = self->posX.i.hi;
                 tempEntity->posY.i.hi = self->posY.i.hi;
                 tempEntity->facingLeft = self->facingLeft;
@@ -1278,6 +1336,11 @@ void EntityLesserDemon(Entity* self) {
                 } else {
                     EntityGreyPuffSpawner(self, 5, 3, 4, 32, 2, -7);
                 }
+#if VERSION < VER_BETA_HD
+                if (!self->poseTimer) {
+                    g_api.PlaySfx(SFX_METAL_CLANG_E);
+                }
+#endif
             } else {
                 tempEntity->hitboxState = 0;
             }
@@ -1291,10 +1354,10 @@ void EntityLesserDemon(Entity* self) {
     case 11:
         AnimateEntity(animFlyingSlow, self);
         if (!self->poseTimer && self->pose == 7) {
-            PlaySfxPositional(SFX_WING_FLAP_B);
+            LESSER_DEMON_PLAY_SFX(SFX_WING_FLAP_B);
         }
         if (UnkCollisionFunc3(sensors1) & 1) {
-            PlaySfxPositional(SFX_STOMP_HARD_B);
+            LESSER_DEMON_PLAY_SFX(SFX_STOMP_HARD_B);
             SetStep(3);
         }
         if (self->posY.i.hi > 0xD0) {
@@ -1308,7 +1371,9 @@ void EntityLesserDemon(Entity* self) {
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
             AnimateEntity(animMinionWindup, self);
             if (self->pose == 2) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_LESSER_DEMON_POISON);
+#endif
                 self->ext.lesserDemon.unk84 = 0;
                 self->step_s++;
                 self->ext.lesserDemon.timer = 0;
@@ -1330,7 +1395,9 @@ void EntityLesserDemon(Entity* self) {
                     tempEntity->posY.i.hi -= 8;
                 }
                 self->ext.lesserDemon.unk84 = 0;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_FM_EXPLODE_D);
+#endif
                 self->step_s++;
             }
             break;
@@ -1344,18 +1411,26 @@ void EntityLesserDemon(Entity* self) {
         break;
 
     case 13:
+#if VERSION >= VER_BETA_HD
         if (!self->step_s) {
             self->ext.lesserDemon.unk84 = 0;
             self->step_s++;
         }
+#endif
         if (!AnimateEntity(animFireball, self)) {
             self->ext.lesserDemon.unk84 = 0;
             SetStep(3);
+#if VERSION >= VER_BETA_HD
             break;
+#endif
         }
         if (self->pose == 3 && self->poseTimer == 0) {
+#if VERSION < VER_BETA_HD
+            self->ext.lesserDemon.unk84++;
+#else
             PlaySfxPositional(SFX_SCIFI_BLAST);
             self->ext.lesserDemon.unk84 = 2;
+#endif
             tempEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (tempEntity != NULL) {
                 CreateEntityFromEntity(
@@ -1402,7 +1477,9 @@ void EntityLesserDemon(Entity* self) {
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
             if (self->pose == 3) {
                 self->ext.lesserDemon.unk84 = 0;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_RAPID_SYNTH_BUBBLE);
+#endif
                 self->step_s++;
                 self->ext.lesserDemon.timer = 0xE0;
             }
@@ -1410,15 +1487,17 @@ void EntityLesserDemon(Entity* self) {
 
         case 1:
             if (g_Timer % 2) {
-                self->palette = 0x22D;
+                self->palette = PAL_LESSER_DEMON;
             } else {
-                self->palette = 0x232;
+                self->palette = PAL_LESSER_DEMON + 5;
             }
             if (!--self->ext.lesserDemon.timer) {
-                self->palette = 0x22D;
-                self->hitEffect = 0x22D;
+                self->palette = PAL_LESSER_DEMON;
+#if VERSION >= VER_BETA_HD
+                self->hitEffect = PAL_LESSER_DEMON;
                 self->flags &= ~0xF;
                 PlaySfxPositional(SFX_TELEPORT_BANG_A);
+#endif
                 self->step_s++;
                 self->ext.lesserDemon.unk84++;
             }
@@ -1426,6 +1505,14 @@ void EntityLesserDemon(Entity* self) {
             break;
 
         case 2:
+#if VERSION < VER_BETA_HD
+            if (!AnimateEntity(animMinionSpawn, self)) {
+                self->ext.lesserDemon.unk87 = 0;
+                self->ext.lesserDemon.unk84++;
+                SetStep(9);
+            }
+            spawnMinion();
+#else
             self->ext.lesserDemon.timer--;
             if (!AnimateEntity(animMinionSpawn, self) &&
                 !(self->flags & FLAG_HAS_PRIMS)) {
@@ -1434,6 +1521,7 @@ void EntityLesserDemon(Entity* self) {
             } else {
                 spawnMinion();
             }
+#endif
             break;
         }
         break;
@@ -1448,14 +1536,16 @@ void EntityLesserDemon(Entity* self) {
                 tempEntity->posY.i.hi += (Random() & 0x3F) - 0x20;
             }
         }
+#if VERSION >= VER_BETA_HD
         if ((g_Timer & 0xF) == 0) {
             PlaySfxPositional(SFX_EXPLODE_B);
         }
+#endif
         switch (self->step_s) {
         case 0:
             AnimateEntity(animFlyingSlow, self);
             if (!self->poseTimer && self->pose == 7) {
-                PlaySfxPositional(SFX_WING_FLAP_B);
+                LESSER_DEMON_PLAY_SFX(SFX_WING_FLAP_B);
             }
             if (UnkCollisionFunc3(sensors1) & 1) {
                 self->step_s++;
@@ -1481,7 +1571,9 @@ void EntityLesserDemon(Entity* self) {
 
         case 2:
             if (!--self->ext.lesserDemon.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_SMALL);
+#endif
                 DestroyEntity(self);
                 break;
             }
@@ -1501,7 +1593,11 @@ void EntityLesserDemon(Entity* self) {
         }
         break;
 
+#if VERSION < VER_BETA_HD
+    case 32:
+#else
     case 255:
+#endif
         FntPrint("charal %x\n", self->animCurFrame);
         if (g_pads[1].pressed & PAD_SQUARE) {
             if (self->params) {
@@ -1530,9 +1626,17 @@ void EntityLesserDemonDummy(Entity* self) {
     FntPrint("duumy_set\n");
     if (!self->step) {
         InitializeEntity(g_EInitLesserDemonDummy);
+#if VERSION < VER_BETA_HD
+        self->hitboxWidth = 0x12;
+        self->hitboxHeight = 4;
+        self->hitboxOffX = -0xC;
+#else
         self->hitboxWidth = 0x1C;
         self->hitboxHeight = 4;
         self->hitboxOffX = -0x14;
+#endif
+#if VERSION >= VER_BETA_HD
         self->hitboxState = 0;
+#endif
     }
 }

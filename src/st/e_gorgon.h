@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#if VERSION < VER_BETA_HD
+#define GORGON_PRIORITY 0xA0
+#define GORGON_TPAGE 0x12
+#else
+#define GORGON_PRIORITY 0x70
+#define GORGON_TPAGE 0x13
+#endif
+
 extern EInit g_EInitGorgon;
 extern EInit g_EInitGorgonHead;
 extern EInit g_EInitGorgonAttack;
@@ -483,11 +491,11 @@ static void func_pspeu_0923F198(s32 count) {
     prim = g_CurrentEntity->ext.gorgon.prim;
     for (i = 0; i < count; i++) {
         if (g_CurrentEntity->ext.gorgon.unkA8 == 0) {
-            prim->clut = 0x232;
-            prim->priority = 0x72;
+            prim->clut = PAL_GORGON + 2;
+            prim->priority = GORGON_PRIORITY + 2;
         } else {
-            prim->clut = 0x233;
-            prim->priority = 0x6E;
+            prim->clut = PAL_GORGON + 3;
+            prim->priority = GORGON_PRIORITY - 2;
         }
         if (g_CurrentEntity->palette & PAL_UNK_FLAG) {
             prim->clut = g_CurrentEntity->palette & 0xFFF;
@@ -496,11 +504,11 @@ static void func_pspeu_0923F198(s32 count) {
     }
     for (i = 0; i < count; i++) {
         if (g_CurrentEntity->ext.gorgon.unkA8 == 0) {
-            prim->clut = 0x233;
-            prim->priority = 0x6E;
+            prim->clut = PAL_GORGON + 3;
+            prim->priority = GORGON_PRIORITY - 2;
         } else {
-            prim->clut = 0x232;
-            prim->priority = 0x72;
+            prim->clut = PAL_GORGON + 2;
+            prim->priority = GORGON_PRIORITY + 2;
         }
         if (g_CurrentEntity->palette & PAL_UNK_FLAG) {
             prim->clut = g_CurrentEntity->palette & 0xFFF;
@@ -530,22 +538,31 @@ void EntityGorgon(Entity* self) {
     s32 stackpad[6];
 
     if ((self->flags & FLAG_DEAD) && (self->step < 0x16)) {
+#if VERSION < VER_BETA_HD
+        func_pspeu_0923F300(0x15);
+        self->step = 0x16;
+#endif
         for (other_s0 = self, i = 0; i < 10; i++, other_s0++) {
             other_s0->hitboxState = 0;
         }
+#if VERSION >= VER_BETA_HD
         if ((self->step) != 0x13) {
             func_pspeu_0923F300(0x15);
             self->step = 0x16;
         }
+#endif
     }
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitGorgon);
         self->facingLeft = ((GetSideToPlayer() & 1) ^ 1);
-        self->zPriority = 0x70;
+        self->zPriority = GORGON_PRIORITY;
         self->animCurFrame = 10;
         self->hitboxWidth = 12;
         self->hitboxHeight = 12;
+#if VERSION < VER_BETA_HD
+        self->hitPoints = 16;
+#endif
         other_s1 = self + 1;
         CreateEntityFromEntity(E_GORGON_FRONT, self, other_s1);
         other_s1 = self + 4;
@@ -740,7 +757,9 @@ void EntityGorgon(Entity* self) {
             /* fallthrough */
         case 1:
             if (!(self->ext.gorgon.unkA4 & 7)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                 var_s3 = self->posX.i.hi;
                 var_s5 = self->posY.i.hi;
                 if (PLAYER.facingLeft) {
@@ -770,7 +789,9 @@ void EntityGorgon(Entity* self) {
             }
             break;
         case 3:
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_STUTTER_EXPLODE_LOW);
+#endif
             self->ext.gorgon.unkAC = 1;
             self->step_s++;
             break;
@@ -785,8 +806,13 @@ void EntityGorgon(Entity* self) {
             self->step_s++;
             break;
         case 5:
+#if VERSION < VER_BETA_HD
+            if (!(g_Timer & 3) && !--self->ext.gorgon.unkA4) {
+                self->animCurFrame = 0;
+#else
             if (!--self->ext.gorgon.unkA4) {
                 self->animCurFrame = 0;
+#endif
                 for (other_s0 = self, i = 0; i < 9; i++, other_s0++) {
                     DestroyEntity(other_s0);
                 }
@@ -827,8 +853,10 @@ void EntityGorgonFront(Entity* self) {
     case 0:
         InitializeEntity(g_EInitGorgon);
         self->animCurFrame = 9;
-        self->zPriority = 0x70;
+        self->zPriority = GORGON_PRIORITY;
+#if VERSION >= VER_BETA_HD
         self->zPriority += ((self->params) * 4);
+#endif
         self->hitboxWidth = 8;
         self->hitboxHeight = 10;
         self->hitboxOffX = -8;
@@ -850,9 +878,9 @@ void EntityGorgonFront(Entity* self) {
         self->ext.gorgon.prim = prim;
         var_s2 = (u8*)UV_data_1;
         for (var_s5 = 0; var_s5 < 6; var_s5++) {
-            prim->tpage = 0x13;
-            prim->clut = 0x232;
-            prim->priority = 0x72;
+            prim->tpage = GORGON_TPAGE;
+            prim->clut = PAL_GORGON + 2;
+            prim->priority = GORGON_PRIORITY + 2;
             prim->u0 = *var_s2++;
             prim->v0 = *var_s2++;
             prim->u1 = *var_s2++;
@@ -959,7 +987,9 @@ void EntityGorgonFront(Entity* self) {
             g_api.CheckCollision(sp64, sp60, &sp3C, 0);
             if (sp3C.effects & EFFECT_SOLID) {
                 g_api.ShakeCamera(SHAKE_Y_SMALL);
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_A);
+#endif
                 self->step_s += 1;
             }
             break;
@@ -1050,7 +1080,7 @@ void EntityGorgonRear(Entity* self) {
         InitializeEntity(g_EInitGorgon);
         self->animCurFrame = 13;
         self->drawFlags = ENTITY_ROTATE;
-        self->zPriority = 0x73;
+        self->zPriority = GORGON_PRIORITY + 3;
         other = self + 1;
         CreateEntityFromEntity(E_GORGON_FOOT, self, other);
         other->params = 0x10;
@@ -1068,8 +1098,8 @@ void EntityGorgonRear(Entity* self) {
         self->ext.gorgon.prim = prim;
         var_s2 = (u8*)UV_data_2;
         while (prim != NULL) {
-            prim->tpage = 0x13;
-            prim->clut = 0x232;
+            prim->tpage = GORGON_TPAGE;
+            prim->clut = PAL_GORGON + 2;
             prim->u0 = *var_s2++;
             prim->v0 = *var_s2++;
             prim->u1 = *var_s2++;
@@ -1187,7 +1217,9 @@ void EntityGorgonRear(Entity* self) {
             if (sp3C.effects & EFFECT_SOLID) {
                 other = self - 3;
                 other->ext.gorgon.unkAB = 1;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_FAST_B);
+#endif
                 self->step_s += 1;
             }
             break;
@@ -1259,10 +1291,10 @@ void EntityGorgonFoot(Entity* self) {
         self->drawFlags = ENTITY_ROTATE;
         self->animCurFrame = 16;
         if (self->params & 1) {
-            self->zPriority = 0x6D;
-            self->palette = PAL_FLAG(0x234);
+            self->zPriority = GORGON_PRIORITY - 3;
+            self->palette = PAL_FLAG(PAL_GORGON + 4);
         } else {
-            self->zPriority = 0x71;
+            self->zPriority = GORGON_PRIORITY + 1;
         }
         self->hitboxWidth = 4;
         self->hitboxHeight = 6;
@@ -1289,9 +1321,9 @@ void EntityGorgonFoot(Entity* self) {
                 CreateEntityFromEntity(E_EXPLOSION, self, other);
                 other->params = 1;
                 if (self->params & 1) {
-                    other->zPriority = 0x75;
+                    other->zPriority = GORGON_PRIORITY + 5;
                 } else {
-                    other->zPriority = 0x71;
+                    other->zPriority = GORGON_PRIORITY + 1;
                 }
             }
             self->animCurFrame = 0;
@@ -1303,10 +1335,10 @@ void EntityGorgonFoot(Entity* self) {
     }
     if (!self->step_s) {
         if (self->params & 1) {
-            self->zPriority = 0x6D;
+            self->zPriority = GORGON_PRIORITY - 3;
             self->animCurFrame = 4;
         } else {
-            self->zPriority = 0x71;
+            self->zPriority = GORGON_PRIORITY + 1;
             self->animCurFrame = 16;
         }
         self->step_s += 1;
@@ -1319,7 +1351,11 @@ void EntityGorgonFoot(Entity* self) {
         self->rotate = 0;
         self->ext.gorgon.unk80 = 1;
         if (!self->ext.gorgon.unkAD) {
+#if VERSION < VER_BETA_HD
+            g_api.PlaySfx(SFX_STOMP_HARD_B);
+#else
             PlaySfxPositional(SFX_STOMP_HARD_B);
+#endif
             self->ext.gorgon.unkAD = 1;
         }
     } else {
@@ -1347,7 +1383,7 @@ void EntityGorgonHead(Entity* self) {
     case 0:
         InitializeEntity(g_EInitGorgonHead);
         self->animCurFrame = 11;
-        self->zPriority = 0x70;
+        self->zPriority = GORGON_PRIORITY;
         self->hitboxWidth = 7;
         self->hitboxHeight = 7;
         self->hitboxOffX = -3;
@@ -1361,13 +1397,13 @@ void EntityGorgonHead(Entity* self) {
         self->primIndex = primIndex;
         prim = &g_PrimBuf[primIndex];
         self->ext.gorgon.prim = prim;
-        prim->tpage = 0x13;
-        prim->clut = 0x232;
+        prim->tpage = GORGON_TPAGE;
+        prim->clut = PAL_GORGON + 2;
         prim->u0 = prim->u1 = 0x80;
         prim->u2 = prim->u3 = 0x60;
         prim->v0 = prim->v2 = 0x68;
         prim->v1 = prim->v3 = 0x80;
-        prim->priority = 0x6F;
+        prim->priority = GORGON_PRIORITY - 1;
         prim->drawMode = DRAW_UNK02;
         self->ext.gorgon.unk80 = 0x400;
         break;
@@ -1472,7 +1508,9 @@ void EntityGorgonHead(Entity* self) {
             g_api.CheckCollision(xVar, yVar, &sp48, 0);
             if (sp48.effects & EFFECT_SOLID) {
                 self->ext.gorgon.unkAB = 1;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_FAST_B);
+#endif
                 self->step_s += 1;
             }
             break;
@@ -1507,7 +1545,7 @@ void EntityGorgonHead(Entity* self) {
         if (self->palette & PAL_UNK_FLAG) {
             prim->clut = self->palette & 0xFFF;
         } else {
-            prim->clut = 0x232;
+            prim->clut = PAL_GORGON + 2;
         }
         prim->drawMode = DRAW_UNK02;
         func_pspeu_0923D928(&sp40, 0x16, (var_s3 - 0x100), (Pos*)self);
@@ -1535,7 +1573,7 @@ void EntityGorgonTail(Entity* self) {
     case 0:
         InitializeEntity(g_EInitGorgon);
         self->animCurFrame = 20;
-        self->zPriority = 0x6F;
+        self->zPriority = GORGON_PRIORITY - 1;
         sp3C = g_api.AllocPrimitives(PRIM_GT4, 10);
         if (sp3C == -1) {
             DestroyEntity(self);
@@ -1547,8 +1585,8 @@ void EntityGorgonTail(Entity* self) {
         self->ext.gorgon.prim = prim;
         for (var_s6 = 0; var_s6 < 4; var_s6++) {
             UnkPolyFunc2(prim);
-            prim->tpage = 0x13;
-            prim->clut = 0x232;
+            prim->tpage = GORGON_TPAGE;
+            prim->clut = PAL_GORGON + 2;
             prim->u0 = 0x1E;
             prim->v0 = 0x52;
             prim->u1 = 0x24;
@@ -1561,14 +1599,14 @@ void EntityGorgonTail(Entity* self) {
             LOH(prim->next->b2) = 6;
             prim->next->x1 = self->posX.i.hi;
             prim->next->y0 = self->posY.i.hi;
-            prim->priority = 0x6F;
+            prim->priority = GORGON_PRIORITY - 1;
             prim->drawMode = DRAW_UNK02;
             prim = prim->next;
             prim = prim->next;
         }
         UnkPolyFunc2(prim);
-        prim->tpage = 0x13;
-        prim->clut = 0x232;
+        prim->tpage = GORGON_TPAGE;
+        prim->clut = PAL_GORGON + 2;
         prim->u0 = 4;
         prim->v0 = 0x2B;
         prim->u1 = 0xB;
@@ -1581,7 +1619,7 @@ void EntityGorgonTail(Entity* self) {
         LOH(prim->next->b2) = 10;
         prim->next->x1 = self->posX.i.hi;
         prim->next->y0 = self->posY.i.hi;
-        prim->priority = 0x6F;
+        prim->priority = GORGON_PRIORITY - 1;
         prim->drawMode = DRAW_UNK02;
         // please konami, you're returning, there is no reason to increment the
         // prim
@@ -1650,7 +1688,7 @@ void EntityGorgonTail(Entity* self) {
             if (self->palette & PAL_UNK_FLAG) {
                 prim->clut = self->palette & 0xFFF;
             } else {
-                prim->clut = 0x232;
+                prim->clut = PAL_GORGON + 2;
             }
             prim->drawMode = DRAW_UNK02;
             prim = prim->next;
@@ -1671,7 +1709,7 @@ void EntityGorgonSaddle(Entity* self) {
     case 0:
         InitializeEntity(g_EInitGorgon);
         self->animCurFrame = 0xC;
-        self->zPriority = 0x73;
+        self->zPriority = GORGON_PRIORITY + 3;
         break;
     case 19:
         if (!self->step_s) {
@@ -1712,8 +1750,8 @@ void EntityGorgonSnort(Entity* self) {
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitGorgon);
-        self->zPriority = 0x72;
-        self->palette = PAL_FLAG(0x235);
+        self->zPriority = GORGON_PRIORITY + 2;
+        self->palette = PAL_FLAG(PAL_GORGON + 5);
         self->velocityY = FIX(-0.75);
         break;
     case 1:

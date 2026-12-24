@@ -28,8 +28,12 @@ void EntityFireDemonFlames(Entity* self) {
         self->animSet = 2;
         self->animCurFrame = unusedEntAnimStarts[self->params & 0xF];
         self->velocityY = unusedEntYvels[self->params & 0xF];
+#if VERSION < VER_BETA_HD
+        self->flags = FLAG_KEEP_ALIVE_OFFCAMERA;
+#else
         self->flags = FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_NOT_AN_ENEMY |
                       FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
         self->blendMode = BLEND_ADD | BLEND_TRANSP;
         if (self->params & 0x10) {
             self->palette = PAL_FLAG(PAL_UNK_195);
@@ -264,7 +268,11 @@ void EntityFireDemonFireball(Entity* self) {
             }
             self->posY.i.hi += collider.unk18;
             self->step++;
+#if VERSION < VER_BETA_HD
+            g_api.PlaySfx(SFX_WALL_DEBRIS_B);
+#else
             PlaySfxPositional(SFX_EXPLODE_B);
+#endif
         }
         break;
     case 2:
@@ -330,7 +338,9 @@ void EntityFireDemonFireball(Entity* self) {
         prim->p1 = 2;
         prim->p2 = 0;
         g_api.ShakeCamera(SHAKE_Y_SMALL);
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FIREBALL_SHOT_B);
+#endif
         self->step++;
         break;
     case 5:
@@ -390,13 +400,19 @@ void EntityFireDemonFireball(Entity* self) {
         }
         break;
     case 8:
+#if VERSION < VER_BETA_HD
+        g_api.FreePrimitives(self->primIndex);
+#else
         prim = self->ext.fireDemon.prim7C;
         while (prim != NULL) {
             prim->drawMode = DRAW_HIDE;
             prim = prim->next;
         }
+#endif
         self->ext.fireDemon.prim7C = NULL;
+#if VERSION >= VER_BETA_HD
         self->ext.fireDemon.primA4 = NULL;
+#endif
         self->ext.fireDemon.timer = 0x10;
         self->step++;
         break;
@@ -761,6 +777,11 @@ void EntityFireDemon(Entity* self) {
         self->hitboxState = 0;
         SetStep(FIRE_DEMON_DEAD);
     }
+#if VERSION < VER_BETA_HD
+    if (self->hitFlags & 3) {
+        PlaySfxPositional(SFX_FIRE_DEMON_PAIN);
+    }
+#endif
     switch (self->step) {
     case FIRE_DEMON_INIT:
         InitializeEntity(g_EInitFireDemon);
@@ -772,17 +793,21 @@ void EntityFireDemon(Entity* self) {
         self->ext.fireDemon.pal_offset = 1;
         self->ext.fireDemon.palDirection = 1;
         self->ext.fireDemon.palTimer = 2;
+#if VERSION >= VER_BETA_HD
         self->hitboxState = 3;
         self->zPriority = self->ext.fireDemon.zPriority;
         self->animCurFrame = 3;
         SetStep(FIRE_DEMON_IDLE);
+#endif
         if (self->params & PARAM_TYPE15) {
             self->palette = PAL_FLAG(SECONDARY_PAL);
             self->blendMode = BLEND_ADD | BLEND_TRANSP;
             self->drawFlags = ENTITY_OPACITY;
             self->opacity = 0x60;
             self->ext.fireDemon.timer = 0x60;
+#if VERSION >= VER_BETA_HD
             self->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
             SetStep(FIRE_DEMON_TYPE15);
         }
         if (self->params & 0x100) {
@@ -791,11 +816,13 @@ void EntityFireDemon(Entity* self) {
             self->opacity = 0xC0;
             self->ext.fireDemon.timer = 0x20;
             self->zPriority -= 1;
+#if VERSION >= VER_BETA_HD
             self->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
             SetStep(FIRE_DEMON_TYPE14);
         }
         break;
-    // Unused. Fire demon originally was supposed to lurk
+    // Unused after the early build. Fire demon originally was supposed to lurk
     // underground and pop out when the player gets close!
     case FIRE_DEMON_HIDE:
         self->facingLeft = ((GetSideToPlayer() & 1) ^ 1);
@@ -928,10 +955,16 @@ void EntityFireDemon(Entity* self) {
             if ((var_s2) < 2) {
                 var_s2 = 2;
             }
+#if VERSION < VER_BETA_HD
+            // the timer is only decreased on some values
+            if ((self->ext.fireDemon.timer % ((var_s2) * 2)) == 0 &&
+                !--self->ext.fireDemon.timer) {
+#else
             if ((self->ext.fireDemon.timer % ((var_s2) * 2)) == 0) {
                 PlaySfxPositional(SFX_FIRE_DEMON_ATTACK_CHARGE);
             }
             if (!--self->ext.fireDemon.timer) {
+#endif
                 self->ext.fireDemon.timer = 0x20;
                 SetSubStep(2);
             }
@@ -951,14 +984,16 @@ void EntityFireDemon(Entity* self) {
                     other->posY.i.hi -= 0x18;
                     other->facingLeft = self->facingLeft;
                 }
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_SMALL);
+#endif
                 SetSubStep(3);
             }
             break;
         case 3:
             var_s2 = 1;
             self->ext.fireDemon.palOffMin = 6;
-            self->palette = 0x220;
+            self->palette = PAL_FIRE_DEMON + 3;
             if (!AnimateEntity(anim_shoot_fireball, self)) {
                 SetStep(FIRE_DEMON_IDLE);
             }
@@ -1030,6 +1065,10 @@ void EntityFireDemon(Entity* self) {
             prim->priority = self->zPriority;
             prim->drawMode =
                 DRAW_UNK_40 | DRAW_TPAGE | DRAW_UNK02 | DRAW_TRANSP;
+#if VERSION < VER_BETA_HD
+            do {
+            } while (0);
+#endif
             other = AllocEntity(&g_Entities[224], &g_Entities[256]);
             if (other != NULL) {
                 CreateEntityFromEntity(E_FIRE_DEMON, self, other);
@@ -1063,15 +1102,22 @@ void EntityFireDemon(Entity* self) {
                         var_s3 = 1;
                     }
                 } else {
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_EXPLODE_A);
+#endif
                     self->step_s++;
                 }
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_EXPLODE_FAST_A);
             }
+#endif
             if (var_s3) {
-                other = AllocEntity(&g_Entities[224], &g_Entities[256]);
+#if VERSION < VER_BETA_HD
+                if (!(Random() & 3))
+#endif
+                    other = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (other != NULL) {
                     CreateEntityFromCurrentEntity(E_FD_FLAMES, other);
                     other->params = 0x22;
@@ -1086,11 +1132,13 @@ void EntityFireDemon(Entity* self) {
             prim = self->ext.fireDemon.prim7C;
             prim->v2 = prim->v3--;
             prim->y2 = prim->y3--;
+#if VERSION >= VER_BETA_HD
             if ((prim->v2) < (prim->v0)) {
                 prim->drawMode = DRAW_HIDE;
                 self->ext.fireDemon.timer = 0x40;
                 self->step_s++;
             }
+#endif
             other = AllocEntity(&g_Entities[224], &g_Entities[256]);
             if (other != NULL) {
                 CreateEntityFromCurrentEntity(E_FD_FLAMES, other);
@@ -1100,6 +1148,13 @@ void EntityFireDemon(Entity* self) {
                     (self->posX.i.hi + ((Random() & 3) * 8)) - 0xC;
                 other->posY.i.hi = (prim->v2) - 4;
             }
+#if VERSION < VER_BETA_HD
+            if ((prim->v2) < (prim->v0)) {
+                prim->drawMode = DRAW_HIDE;
+                self->ext.fireDemon.timer = 0x40;
+                self->step_s++;
+            }
+#endif
             break;
         case 5:
             self->animCurFrame = 0;
@@ -1149,7 +1204,7 @@ void EntityFireDemon(Entity* self) {
         self->ext.fireDemon.palTimer = var_s2;
 
         // Set the palette to an offsetted value.
-        self->palette = (self->ext.fireDemon.pal_offset + 0x21D);
+        self->palette = (self->ext.fireDemon.pal_offset + PAL_FIRE_DEMON);
         // Increase or decrease by 1.
         self->ext.fireDemon.pal_offset += self->ext.fireDemon.palDirection;
         // When we reach the max or min, flip direction.

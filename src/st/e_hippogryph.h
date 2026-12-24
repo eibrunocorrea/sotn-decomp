@@ -44,7 +44,11 @@ static AnimateEntityFrame anim_glide[] = {
 static AnimateEntityFrame anim_grab_approach[] = {
     POSE(6, 36, 0), POSE(6, 37, 0), POSE_LOOP(0)};
 static AnimateEntityFrame anim_grab[] = {
+#if VERSION < VER_BETA_HD
+    POSE(6, 38, 0), POSE(6, 39, 0), POSE(6, 40, 0), POSE_END};
+#else
     POSE(6, 38, 0), POSE(6, 39, 0), POSE(16, 40, 0), POSE_END};
+#endif
 static AnimateEntityFrame anim_grab_lift[] = {
     POSE(3, 41, 0), POSE(3, 42, 0), POSE(3, 43, 0), POSE(3, 44, 0),
     POSE(3, 45, 0), POSE(3, 46, 0), POSE(3, 47, 0), POSE_END};
@@ -122,6 +126,16 @@ static AnimateEntityFrame anim_feather_fall[] = {
 static AnimateEntityFrame anim_feather_sway[] = {
     POSE(30, 139, 0), POSE(8, 140, 0), POSE(30, 141, 0), POSE(8, 140, 0),
     POSE_LOOP(0)};
+#if VERSION < VER_BETA_HD
+static u8 anim_flame[] = {
+    2, 64, 32, 15, 15, 2, 80, 32, 241, 15, 2, 80, 32, 241, 15, 0};
+static u8 anim_flame_fade[] = {2,   96, 32,  241, 15, 1,   96, 32, 15, 15, 1,
+                               112, 32, 241, 15,  1,  112, 32, 15, 15, 0};
+static u8 anim_flame_unused[] = {
+    2,  64, 32,  15, 15,  2,  80,  32, 241, 15,  2,  80, 32,  15, 15, 2,
+    80, 32, 241, 15, 2,   80, 32,  15, 15,  2,   96, 32, 241, 15, 2,  96,
+    32, 15, 15,  2,  112, 32, 241, 15, 2,   112, 32, 15, 15,  255};
+#else
 static AnimateEntityFrame anim_unused[] = {
     POSE(2, 64, 0),   POSE(32, 15, 0),  POSE(15, 2, 0),   POSE(80, 32, 0),
     POSE(241, 15, 0), POSE(2, 80, 0),   POSE(32, 241, 0), POSE(15, 0, 0),
@@ -134,11 +148,22 @@ static AnimateEntityFrame anim_unused[] = {
     POSE(15, 2, 0),   POSE(96, 32, 0),  POSE(241, 15, 0), POSE(2, 96, 0),
     POSE(32, 15, 0),  POSE(15, 2, 0),   POSE(112, 32, 0), POSE(241, 15, 0),
     POSE(2, 112, 0),  POSE(32, 15, 0),  POSE(15, 255, 0), POSE_LOOP(0)};
+#endif
 static s16 sensors_floor[] = {0, 25, 0, 4, 12, -4, -24, 0};
 static s16 sensors_egg[] = {0, 7, 0, 4, 8, -4, -16, 0};
 static s16 sensors_feather[] = {0, 7, 0, 4, 8, -4, -16, 0};
 static s16 collider_ground[] = {0, 64, 255, 0};
+#if VERSION < VER_BETA_HD
+static s16 collider_front[] = {48, 48, 255, 0};
+#else
 static s16 collider_front[] = {48, 28, 255, 0};
+#endif
+
+#if VERSION < VER_BETA_HD
+#define HIPPOGRYPH_DEAD_STEP(x) ((x) - 2)
+#else
+#define HIPPOGRYPH_DEAD_STEP(x) (x)
+#endif
 
 enum {
     STEP_INIT,
@@ -150,17 +175,29 @@ enum {
     STEP_RETURN_TO_GROUND = 8,
     STEP_10 = 10,
     STEP_12 = 12,
+#if VERSION < VER_BETA_HD
+    STEP_RUN = 14,
+#else
     STEP_RUN = 13,
+#endif
     STEP_CHARGE = 16,
     STEP_GRAB = 18,
     STEP_LAY_EGGS = 20,
     STEP_22 = 22,
     STEP_HIT = 32,
     STEP_DYING = 34,
+#if VERSION < VER_BETA_HD
+    STEP_DYING_FADE = 35,
+#endif
     STEP_DEAD = 36,
     STEP_48 = 48,
+#if VERSION < VER_BETA_HD
+    STEP_50 = 49,
+    STEP_130 = 129,
+#else
     STEP_50 = 50,
     STEP_130 = 130,
+#endif
 };
 
 static u8 attack_steps[] = {
@@ -189,8 +226,12 @@ void func_us_801A19FC(u8 count, s16 posY) {
             MakeEntityFromId(E_ID(HIPPOGRYPH), g_CurrentEntity, entity);
             entity->flags =
                 FLAG_DESTROY_IF_OUT_OF_CAMERA |
+#if VERSION < VER_BETA_HD
+                FLAG_DESTROY_IF_BARELY_OUT_OF_CAMERA | FLAG_POS_CAMERA_LOCKED;
+#else
                 FLAG_DESTROY_IF_BARELY_OUT_OF_CAMERA | FLAG_POS_CAMERA_LOCKED |
                 FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
             entity->posX.i.hi += (Random() & 0x3F) - 0x20;
             entity->posY.i.hi += (Random() & 0x3F) - 0x20 + posY;
             entity->velocityY = -FIX(0.25);
@@ -220,6 +261,9 @@ void func_us_801A19FC(u8 count, s16 posY) {
     }
 }
 
+#if VERSION < VER_BETA_HD
+#define CheckHippogryphFloorCollision(sensors) UnkCollisionFunc3(sensors)
+#else
 bool CheckHippogryphFloorCollision(s16* sensors) {
     s32 posY;
 
@@ -236,11 +280,20 @@ bool CheckHippogryphFloorCollision(s16* sensors) {
         return false;
     }
 }
+#endif
 
+#if VERSION >= VER_BETA_HD
 extern s32 D_us_80180B74;
+#endif
 extern EInit g_EInitHippogryph;
 
+#if VERSION < VER_BETA_HD
+// the breath is made of primitives instead of entities
+void func_us_801DBEE8(Primitive* prim);
+void func_us_801DC690(Primitive* prim);
+#else
 void EntityFireBreath(Entity* self);
+#endif
 
 void EntityHippogryph(Entity* self) {
     s32 primIndex;
@@ -282,7 +335,15 @@ void EntityHippogryph(Entity* self) {
             g_api.FreePrimitives(primIndex);
             self->flags &= ~FLAG_HAS_PRIMS;
         }
+#if VERSION < VER_BETA_HD
+        if (Random() & 1) {
+            SetHippogryphStep(STEP_DEAD);
+        } else {
+            SetHippogryphStep(STEP_DYING);
+        }
+#else
         SetHippogryphStep(STEP_DEAD);
+#endif
     }
 
     switch (self->step) {
@@ -292,12 +353,24 @@ void EntityHippogryph(Entity* self) {
         self->zPriority = entity->zPriority + 1;
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
         self->ext.hippogryph.unk7D = 1;
+#if VERSION < VER_BETA_HD
+        self->nextPart = self + 1;
+        CreateEntityFromEntity(E_ID(UNK_23), self, self + 1);
+#endif
         break;
     case STEP_IDLE:
+#if VERSION >= VER_BETA_HD
         self->hitboxState = 0;
+#endif
         AnimateEntity(anim_idle, self);
+#if VERSION < VER_BETA_HD
+        if (GetDistanceToPlayerX() < 96) {
+            SetHippogryphStep(STEP_TAKEOFF);
+        }
+#endif
         if (self->ext.hippogryph.unk7D && GetDistanceToPlayerX() < 128) {
             SetHippogryphStep(STEP_PREPARE_SPIT_FIRE);
+#if VERSION >= VER_BETA_HD
             if (!D_us_801806DC) {
                 g_api.TimeAttackController(
                     TIMEATTACK_EVENT_HYPPOGRYPH_DEFEAT, TIMEATTACK_SET_VISITED);
@@ -306,11 +379,16 @@ void EntityHippogryph(Entity* self) {
             self->hitboxState = 3;
             self->nextPart = self + 1;
             CreateEntityFromEntity(E_ID(UNK_23), self, self + 1);
+#endif
         }
         break;
     case STEP_PREPARE_SPIT_FIRE:
         if (!AnimateEntity(anim_prepare_spit_fire, self)) {
+#if VERSION < VER_BETA_HD
+            SetHippogryphStep(STEP_IDLE);
+#else
             SetHippogryphStep(STEP_TAKEOFF);
+#endif
         }
         break;
     case STEP_TAKEOFF:
@@ -339,6 +417,7 @@ void EntityHippogryph(Entity* self) {
                     self->velocityY -= FIX(0.375);
                 }
             }
+#if VERSION >= VER_BETA_HD
             y = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
             if (y < 0x72) {
                 self->animCurFrame = 0x31;
@@ -346,6 +425,7 @@ void EntityHippogryph(Entity* self) {
                 self->ext.hippogryph.unk7D = 0;
                 self->step_s = 2;
             }
+#endif
             break;
         case 1:
             MoveEntity();
@@ -355,6 +435,7 @@ void EntityHippogryph(Entity* self) {
                 self->ext.hippogryph.flyTimer = 0;
                 self->step_s++;
             }
+#if VERSION >= VER_BETA_HD
             y = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
             if (y < 0x72) {
                 self->animCurFrame = 0x31;
@@ -362,18 +443,33 @@ void EntityHippogryph(Entity* self) {
                 self->ext.hippogryph.unk7D = 0;
                 self->step_s = 2;
             }
+#endif
             break;
 
         case 2:
             MoveEntity();
+#if VERSION < VER_BETA_HD
+            self->velocityY += FIX(0.109375);
+#else
             self->velocityY += FIX(0.125);
+#endif
             if (!AnimateEntity(anim_takeoff_end, self)) {
+#if VERSION < VER_BETA_HD
+                self->ext.hippogryph.flyTimer = 0x50;
+                if (self->facingLeft) {
+                    self->velocityX = FIX(1.75);
+                } else {
+                    self->velocityX = -FIX(1.75);
+                }
+                self->velocityY = 0;
+#endif
                 SetHippogryphStep(STEP_FLY);
             }
             break;
         }
         break;
     case STEP_FLY:
+#if VERSION >= VER_BETA_HD
         if (!self->step_s) {
             self->ext.hippogryph.flyTimer = 0x50;
             if (self->facingLeft) {
@@ -384,17 +480,46 @@ void EntityHippogryph(Entity* self) {
             self->velocityY = 0;
             self->step_s++;
         }
+#endif
         MoveEntity();
         AnimateEntity(anim_flap, self);
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 1) {
             PlaySfxPositional(SFX_HIPPOGRYPH_WING_FLAP);
         }
+#endif
         if (self->animCurFrame == 6 || self->animCurFrame == 7) {
             self->velocityY -= FIX(0.15625);
         } else {
             self->velocityY += FIX(0.0546875);
         }
         if (!--self->ext.hippogryph.flyTimer) {
+#if VERSION < VER_BETA_HD
+            if (Random() & 3) {
+                if (GetDistanceToPlayerX() > 80) {
+                    self->velocityX = 0;
+                    self->velocityY = 0;
+                    SetHippogryphStep(STEP_22);
+                } else {
+                    if (self->facingLeft) {
+                        self->velocityX = FIX(0.5);
+                    } else {
+                        self->velocityX = -FIX(0.5);
+                    }
+                    self->velocityY = FIX(3.5);
+                    SetHippogryphStep(STEP_RETURN_TO_GROUND);
+                }
+            } else {
+                self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+                if (self->facingLeft) {
+                    self->velocityX = FIX(1);
+                } else {
+                    self->velocityX = -FIX(1);
+                }
+                self->velocityY = FIX(3);
+                SetHippogryphStep(STEP_GRAB);
+            }
+#else
             x = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
             if (self->velocityX < 0) {
                 x = 0x200 - x;
@@ -409,9 +534,46 @@ void EntityHippogryph(Entity* self) {
                 self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
                 SetHippogryphStep(STEP_FLY);
             }
+#endif
         }
         break;
     case STEP_RETURN_TO_GROUND:
+#if VERSION < VER_BETA_HD
+        switch (self->step_s) {
+        case 0:
+            if (!AnimateEntity(anim_dive, self)) {
+                self->step_s++;
+            }
+            MoveEntity();
+            break;
+        case 1:
+            AnimateEntity(anim_dive_land, self);
+            MoveEntity();
+            if (CheckColliderOffsets(collider_ground, 0)) {
+                self->pose = 0;
+                self->poseTimer = 0;
+                self->ext.hippogryph.unk7D = 0;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            if ((CheckHippogryphFloorCollision(sensors_floor) & 1) &&
+                !self->ext.hippogryph.unk7D) {
+                self->ext.hippogryph.unk7D = 1;
+            }
+            self->velocityY -= FIX(0.484375);
+            if (self->velocityY <= FIX(0.5)) {
+                self->velocityY = FIX(0.5);
+            }
+            if (!AnimateEntity(anim_land, self) &&
+                (self->ext.hippogryph.unk7D & 1)) {
+                SetHippogryphStep(STEP_10);
+                self->ext.hippogryph.unk7D = 0;
+            }
+            break;
+        }
+        break;
+#else
         switch (self->step_s) {
         case 0:
             if (self->facingLeft) {
@@ -462,6 +624,7 @@ void EntityHippogryph(Entity* self) {
             break;
         }
         break;
+#endif
     case STEP_10:
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
         count = Random() & 7;
@@ -475,6 +638,81 @@ void EntityHippogryph(Entity* self) {
         SetHippogryphStep(attack_steps[count]);
         break;
     case STEP_12:
+#if VERSION < VER_BETA_HD
+        switch (self->step_s) {
+        case 0:
+            self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+            if (!AnimateEntity(anim_fire_breath, self)) {
+                self->ext.hippogryph.flyTimer = 0x40;
+                self->step_s++;
+                player = AllocEntity(&g_Entities[160], &g_Entities[192]);
+                if (player != NULL) {
+                    CreateEntityFromEntity(E_ID(UNK_24), self, player);
+                    player->facingLeft = self->facingLeft;
+                    self->ext.hippogryph.unk94 = player;
+                }
+                primIndex = g_api.AllocPrimitives(PRIM_GT4, 0x50);
+                if (primIndex != -1) {
+                    self->flags |= FLAG_HAS_PRIMS;
+                    self->primIndex = primIndex;
+                    prim = &g_PrimBuf[primIndex];
+                    self->ext.hippogryph.firePrim = prim;
+                    while (prim != NULL) {
+                        prim->drawMode = DRAW_HIDE;
+                        prim->p3 = 0;
+                        prim = prim->next;
+                    }
+                } else {
+                    self->ext.hippogryph.firePrim = NULL;
+                    DestroyEntity(self->ext.hippogryph.unk94);
+                    self->ext.hippogryph.unk94 = NULL;
+                    SetHippogryphStep(STEP_10);
+                }
+            }
+            break;
+        case 1:
+            if (!(self->ext.hippogryph.flyTimer & 1)) {
+                prim = FindFirstUnkPrim2(self->ext.hippogryph.firePrim, 2);
+                if (prim != NULL) {
+                    UnkPolyFunc2(prim);
+                    prim->next->g3 = 0;
+                    prim->next->r3 = self->ext.hippogryph.unk7D;
+                }
+                self->ext.hippogryph.unk7D ^= 1;
+            }
+            if (!(self->ext.hippogryph.flyTimer % 3)) {
+                prim = FindFirstUnkPrim2(self->ext.hippogryph.firePrim, 2);
+                if (prim != NULL) {
+                    UnkPolyFunc2(prim);
+                    prim->next->g3 = 0;
+                    prim->next->r3 = 2;
+                }
+            }
+            if (!--self->ext.hippogryph.flyTimer) {
+                prim = FindFirstUnkPrim2(self->ext.hippogryph.firePrim, 2);
+                if (prim != NULL) {
+                    UnkPolyFunc2(prim);
+                    prim->next->g3 = 0;
+                    prim->next->r3 = 3;
+                }
+                self->ext.hippogryph.unk7D = 0;
+                self->ext.hippogryph.flyTimer = 0x20;
+                DestroyEntity(self->ext.hippogryph.unk94);
+                self->ext.hippogryph.unk94 = NULL;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            if (!--self->ext.hippogryph.flyTimer) {
+                g_api.FreePrimitives(self->primIndex);
+                self->flags &= ~FLAG_HAS_PRIMS;
+                self->ext.hippogryph.firePrim = NULL;
+                SetHippogryphStep(STEP_10);
+            }
+            break;
+        }
+        break;
+#else
         switch (self->step_s) {
         case 0:
             if (!AnimateEntity(anim_fire_breath, self)) {
@@ -529,6 +767,7 @@ void EntityHippogryph(Entity* self) {
             break;
         }
         break;
+#endif
     case STEP_RUN:
         if (!self->ext.hippogryph.unk7D) {
             self->ext.hippogryph.unk7D = 1;
@@ -543,9 +782,11 @@ void EntityHippogryph(Entity* self) {
         MoveEntity();
         AnimateEntity(anim_run, self);
         if (self->animCurFrame == 5) {
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer) {
                 PlaySfxPositional(SFX_STOMP_HARD_A);
             }
+#endif
             if (self->facingLeft) {
                 self->velocityX -= FIX(0.109375);
             } else {
@@ -559,6 +800,7 @@ void EntityHippogryph(Entity* self) {
                 self->velocityX -= FIX(0.109375);
             }
         }
+#if VERSION >= VER_BETA_HD
         x = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
         if (self->facingLeft) {
             if (x > 0x180) {
@@ -573,6 +815,7 @@ void EntityHippogryph(Entity* self) {
             self->pose = 0;
             self->poseTimer = 0;
         }
+#endif
         if (!CheckColliderOffsets(collider_front, self->facingLeft)) {
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
             SetHippogryphStep(STEP_TAKEOFF);
@@ -606,14 +849,27 @@ void EntityHippogryph(Entity* self) {
             }
             MoveEntity();
             self->velocityY -= FIX(1.0 / 16);
+#if VERSION < VER_BETA_HD
+            if (!--self->ext.hippogryph.flyTimer) {
+#else
             y = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
             if (y < 0x48) {
+#endif
                 self->step_s++;
             }
             break;
 
         case 2:
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+#if VERSION < VER_BETA_HD
+            self->ext.hippogryph.flyTimer = 0x50;
+            if (self->facingLeft) {
+                self->velocityX = FIX(1.75);
+            } else {
+                self->velocityX = -FIX(1.75);
+            }
+            self->velocityY = 0;
+#endif
             SetHippogryphStep(STEP_FLY);
             break;
         }
@@ -659,6 +915,14 @@ void EntityHippogryph(Entity* self) {
             }
             self->velocityY -= FIX(1.0 / 32);
             if (!g_Player.grabState) {
+#if VERSION < VER_BETA_HD
+                if (!(GetSideToPlayer() & 2) && GetDistanceToPlayerX() < 32 &&
+                    GetDistanceToPlayerY() < 64) {
+                    g_Player.grabState = 1;
+                    g_Player.grabDamage = 1;
+                    g_Player.grabReactionEffect = 0;
+                }
+#else
                 x = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
                 if (self->facingLeft) {
                     x = 0x200 - x;
@@ -685,6 +949,7 @@ void EntityHippogryph(Entity* self) {
                         self->posY.i.hi = player->posY.i.hi - 0x20;
                     }
                 }
+#endif
             }
             break;
         case 2:
@@ -704,19 +969,36 @@ void EntityHippogryph(Entity* self) {
                 if (!(--self->ext.hippogryph.flyTimer % 47)) {
                     func_us_801A19FC(8, -8);
                     g_Player.grabState = 3;
+#if VERSION >= VER_BETA_HD
                     g_Player.grabDamage = 0x10;
+#endif
                 }
             } else {
                 AnimateEntity(anim_flap, self);
+#if VERSION >= VER_BETA_HD
                 if (!self->poseTimer && self->pose == 1) {
                     PlaySfxPositional(SFX_HIPPOGRYPH_WING_FLAP);
                 }
+#endif
             }
             MoveEntity();
+#if VERSION < VER_BETA_HD
+            if (self->posY.i.hi < 0x40) {
+#else
             y = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
             if (y < 0x48) {
+#endif
                 g_Player.grabState = 0;
                 self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+#if VERSION < VER_BETA_HD
+                self->ext.hippogryph.flyTimer = 0x50;
+                if (self->facingLeft) {
+                    self->velocityX = FIX(1.75);
+                } else {
+                    self->velocityX = -FIX(1.75);
+                }
+                self->velocityY = 0;
+#endif
                 SetHippogryphStep(STEP_FLY);
             }
             break;
@@ -733,9 +1015,11 @@ void EntityHippogryph(Entity* self) {
             if (!AnimateEntity(anim_hover, self)) {
                 self->ext.hippogryph.unk7D++;
             }
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer && self->pose == 1) {
                 PlaySfxPositional(SFX_HIPPOGRYPH_WING_FLAP);
             }
+#endif
             MoveEntity();
             if (self->animCurFrame == 6 || self->animCurFrame == 7) {
                 self->velocityY -= FIX(0.15625);
@@ -793,12 +1077,71 @@ void EntityHippogryph(Entity* self) {
         AnimateEntity(anim_knockback, self);
         if (CheckHippogryphFloorCollision(sensors_floor) & 1) {
             self->animCurFrame = 0x50;
+#if VERSION < VER_BETA_HD
+            if (self->ext.hippogryph.flyTimer++ > 0x10) {
+                SetHippogryphStep(STEP_10);
+            }
+#else
             SetHippogryphStep(STEP_10);
+#endif
         }
         break;
+#if VERSION < VER_BETA_HD
+    case STEP_DYING:
+        if (g_Player.grabState) {
+            g_Player.grabState = 0;
+        }
+        if (UnkCollisionFunc3(sensors_floor) & 1) {
+            self->ext.hippogryph.unk7D++;
+            if (!AnimateEntity(anim_dead, self)) {
+                self->drawFlags |= ENTITY_OPACITY;
+                self->opacity = 0x80;
+                self->blendMode |= BLEND_ADD | BLEND_TRANSP;
+                SetHippogryphStep(STEP_DYING_FADE);
+            }
+        }
+        if (self->ext.hippogryph.unk7D == 1) {
+            self->ext.hippogryph.unk7D++;
+            func_us_801A19FC(0x16, -0x20);
+        }
+        break;
+    case STEP_DYING_FADE:
+        angle = self->opacity;
+        if (!(angle & 0xF)) {
+            count = angle >> 4;
+            if (count >= 5) {
+                i = count - 5;
+                entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+                if (entity != NULL) {
+                    CreateEntityFromEntity(E_EXPLOSION, self, entity);
+                    entity->params = 2;
+                    if (self->facingLeft) {
+                        entity->posX.i.hi -= D_us_80180AFC[i * 2];
+                    } else {
+                        entity->posX.i.hi += D_us_80180AFC[i * 2];
+                    }
+                    entity->posY.i.hi += D_us_80180AFC[i * 2 + 1];
+                }
+            }
+        }
+        self->opacity -= 4;
+        if (self->opacity < 0x10) {
+            DestroyEntity(self);
+        }
+        break;
+#endif
     case STEP_DEAD:
         switch (self->step_s) {
         case 0:
+#if VERSION < VER_BETA_HD
+            if (UnkCollisionFunc3(sensors_floor) & 1) {
+                self->step_s++;
+            }
+            if (g_Player.grabState) {
+                g_Player.grabState = 0;
+            }
+            break;
+#else
             if (g_Player.grabState) {
                 g_Player.grabState = 0;
             }
@@ -838,7 +1181,8 @@ void EntityHippogryph(Entity* self) {
                 }
             }
             break;
-        case 3:
+#endif
+        case HIPPOGRYPH_DEAD_STEP(3):
             primIndex = g_api.AllocPrimitives(PRIM_LINE_G2, 2);
             if (primIndex != -1) {
                 self->flags |= FLAG_HAS_PRIMS;
@@ -859,14 +1203,24 @@ void EntityHippogryph(Entity* self) {
                         DRAW_TPAGE2 | DRAW_TPAGE | DRAW_UNK02 | DRAW_TRANSP;
                     prim = prim->next;
                 }
+#if VERSION < VER_BETA_HD
+                self->zPriority = self->ext.hippogryph.zPriority - 8;
+#endif
                 self->step_s++;
             } else {
+#if VERSION < VER_BETA_HD
+                DestroyEntity(self);
+                return;
+#else
                 self->ext.hippogryph.prim = NULL;
                 self->step_s = 5;
+#endif
             }
+#if VERSION >= VER_BETA_HD
             self->zPriority = self->ext.hippogryph.zPriority - 8;
+#endif
             break;
-        case 4:
+        case HIPPOGRYPH_DEAD_STEP(4):
             self->ext.hippogryph.flyTimer += 6;
             if (self->ext.hippogryph.flyTimer > 0x80) {
                 i = -8;
@@ -878,13 +1232,18 @@ void EntityHippogryph(Entity* self) {
             prim = prim->next;
             prim->x1 -= i;
             if (self->ext.hippogryph.flyTimer > 0xF0) {
+#if VERSION < VER_BETA_HD
+                prim = self->ext.hippogryph.prim;
+                g_api.FreePrimitives(prim - g_PrimBuf);
+#else
                 g_api.FreePrimitives(self->primIndex);
                 self->flags &= ~FLAG_HAS_PRIMS;
+#endif
                 self->ext.hippogryph.flyTimer = 0;
                 self->step_s++;
             }
             break;
-        case 5:
+        case HIPPOGRYPH_DEAD_STEP(5):
             i = 0;
             primIndex = g_api.AllocPrimitives(PRIM_LINE_G2, 0x6F);
             if (primIndex != -1) {
@@ -945,10 +1304,15 @@ void EntityHippogryph(Entity* self) {
                 }
                 self->step_s++;
             } else {
+#if VERSION < VER_BETA_HD
+                DestroyEntity(self);
+                return;
+#else
                 self->step_s = 8;
+#endif
             }
             break;
-        case 6:
+        case HIPPOGRYPH_DEAD_STEP(6):
             AnimateEntity(anim_dead_fade, self);
             prim = self->ext.hippogryph.prim2;
             for (i = 0; i < 0x50; i++) {
@@ -1008,11 +1372,13 @@ void EntityHippogryph(Entity* self) {
                 self->opacity = 0x80;
                 self->step_s++;
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_GUARD_TINK);
             }
+#endif
             break;
-        case 7:
+        case HIPPOGRYPH_DEAD_STEP(7):
             prim = self->ext.hippogryph.prim2;
             for (i = 0; i < 0x50; i++) {
                 if (prim->r1) {
@@ -1073,16 +1439,27 @@ void EntityHippogryph(Entity* self) {
             if (self->opacity > 0xE0) {
                 self->opacity = 0;
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_GUARD_TINK);
             }
+#endif
             if (self->ext.hippogryph.flyTimer++ > 0x4D) {
+#if VERSION < VER_BETA_HD
+                self->ext.hippogryph.flyTimer = 0;
+                prim = self->ext.hippogryph.prim;
+                g_api.FreePrimitives(prim - g_PrimBuf);
+                DestroyEntity(self);
+                return;
+#else
                 self->ext.hippogryph.flyTimer = 0;
                 g_api.FreePrimitives(self->primIndex);
                 self->flags &= ~FLAG_HAS_PRIMS;
                 self->step_s++;
+#endif
             }
             break;
+#if VERSION >= VER_BETA_HD
         case 8:
             x = 0x100 - g_Tilemap.scrollX.i.hi;
             y = 0x80 - g_Tilemap.scrollY.i.hi;
@@ -1100,6 +1477,7 @@ void EntityHippogryph(Entity* self) {
 
         case 9:
             break;
+#endif
         }
         break;
     case STEP_48:
@@ -1151,28 +1529,153 @@ void EntityHippogryph(Entity* self) {
         self->hitboxOffX = 0;
         self->hitboxOffY = -2;
     }
+#if VERSION < VER_BETA_HD
+    if (self->ext.hippogryph.firePrim != NULL) {
+        prim = self->ext.hippogryph.firePrim;
+        while (prim != NULL) {
+            if (prim->p3 & 8) {
+                if (prim->next->g3) {
+                    func_us_801DC690(prim);
+                } else {
+                    func_us_801DBEE8(prim);
+                }
+            }
+            prim = prim->next;
+        }
+    }
+#endif
 }
 
+#if VERSION < VER_BETA_HD
+void func_us_801DBEE8(Primitive* prim) {
+    Entity* entity;
+
+    switch (prim->next->u2) {
+    case 0:
+        prim->tpage = 0x1A;
+        prim->clut = PAL_UNK_170;
+        prim->next->b3 = 0xA0;
+        LOH(prim->next->u1) = -0x680;
+        LOH(prim->next->r2) = 0x14;
+        LOH(prim->next->b2) = 0x10;
+        prim->priority = g_CurrentEntity->zPriority;
+        prim->drawMode =
+            DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        LOH(prim->next->u3) = 0x20;
+        prim->next->y0 = g_CurrentEntity->posY.i.hi - 2;
+        if (g_CurrentEntity->facingLeft) {
+            prim->next->x1 = g_CurrentEntity->posX.i.hi + 0x1D;
+            LOH(prim->next->tpage) = 0x200;
+            LOW(prim->next->u0) = FIX(4.40625);
+        } else {
+            prim->next->x1 = g_CurrentEntity->posX.i.hi - 0x1D;
+            LOH(prim->next->tpage) = 0xE00;
+            LOW(prim->next->u0) = -FIX(4.40625);
+        }
+        if (prim->next->r3) {
+            LOW(prim->next->r1) = FIX(0.1875);
+        } else {
+            LOW(prim->next->r1) = -FIX(0.375);
+        }
+        if (prim->next->r3 >= 2) {
+            prim->next->b3 = 0x7C;
+            LOH(prim->next->b1) = 0;
+        }
+        prim->next->u2 = 1;
+        break;
+
+    case 1:
+        UnkPrimHelper(prim);
+        UpdateAnimation(anim_flame, prim);
+        LOW(prim->next->r1) -= FIX(0.078125);
+        prim->next->b3 -= 4;
+        LOH(prim->next->u1) += 0xB0;
+        LOH(prim->next->u3) += 0x18;
+        if (LOH(prim->next->u1) > -0x80) {
+            if (g_CurrentEntity->facingLeft) {
+                LOH(prim->next->tpage) -= 0x100;
+                LOW(prim->next->u0) = FIX(1.1015625);
+            } else {
+                LOH(prim->next->tpage) += 0x100;
+                LOW(prim->next->u0) = -FIX(1.1015625);
+            }
+            LOW(prim->next->r1) = -FIX(1);
+            LOH(prim->next->r2) = 0x10;
+            prim->p1 = 0;
+            prim->p2 = 0;
+            prim->next->u2++;
+        }
+        if (prim->next->r3 == 3 && (Random() & 1)) {
+            entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+            if (entity != NULL) {
+                DestroyEntity(entity);
+                CreateEntityFromCurrentEntity(E_ID(UNK_26), entity);
+                entity->posX.i.hi = prim->next->x1;
+                entity->posY.i.hi = prim->next->y0;
+                entity->facingLeft = g_CurrentEntity->facingLeft;
+                entity->params = prim->next->r3;
+                entity->scaleX = LOH(prim->next->u3);
+                entity->scaleY = LOH(prim->next->u3);
+            }
+        }
+        if (!prim->next->r3 && !(Random() % 3)) {
+            entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+            if (entity != NULL) {
+                DestroyEntity(entity);
+                CreateEntityFromCurrentEntity(E_ID(UNK_26), entity);
+                entity->posX.i.hi = prim->next->x1;
+                entity->posY.i.hi = prim->next->y0 + 4;
+                entity->facingLeft = g_CurrentEntity->facingLeft;
+                entity->params = prim->next->r3;
+                entity->scaleX = LOH(prim->next->u3);
+                entity->scaleY = LOH(prim->next->u3);
+            }
+        }
+        break;
+
+    case 2:
+        UnkPrimHelper(prim);
+        if (!UpdateAnimation(anim_flame_fade, prim)) {
+            prim->next->u2 = 0;
+            UnkPolyFunc0(prim);
+        }
+        break;
+    }
+}
+#endif
+
+#if VERSION < VER_BETA_HD
+#define g_EInitFireBreath g_EInitParticle
+#endif
 extern EInit g_EInitFireBreath;
 
 void EntityFireBreath(Entity* self) {
     Entity* entity;
 
+#if VERSION >= VER_BETA_HD
     if (g_BossMgrState & BOSS_MGR_DEFEAT) {
         DestroyEntity(self);
         return;
     }
 
+#endif
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitFireBreath);
+#if VERSION < VER_BETA_HD
+        self->animSet = 2;
+#else
         self->hitboxState = 0;
         self->animSet = 2;
+#endif
         self->animCurFrame = 1;
         self->drawFlags |= ENTITY_SCALEX | ENTITY_SCALEY | ENTITY_OPACITY;
         self->drawFlags |= ENTITY_ROTATE;
         self->blendMode |= BLEND_TRANSP | BLEND_ADD;
         self->opacity = 0x80;
+#if VERSION < VER_BETA_HD
+        self->hitboxWidth = self->hitboxHeight = 2;
+#endif
         self->rotate = ROT(315);
         self->scaleX = self->scaleY = 0x20;
         if (self->facingLeft) {
@@ -1189,6 +1692,10 @@ void EntityFireBreath(Entity* self) {
             self->opacity = 0x7C;
             self->velocityY = 0;
             if (self->params == 3) {
+#if VERSION < VER_BETA_HD
+                self->attackElement = ELEMENT_FIRE | ELEMENT_UNK_1;
+                self->attack = 4;
+#endif
                 self->hitboxState = 1;
             }
         }
@@ -1239,6 +1746,57 @@ void EntityFireBreath(Entity* self) {
         break;
     }
 }
+
+#if VERSION < VER_BETA_HD
+void func_us_801DC690(Primitive* prim) {
+    switch (prim->next->u2) {
+    case 0:
+        prim->tpage = 0x1A;
+        prim->clut = PAL_UNK_170;
+        prim->next->b3 = 0x80;
+        LOH(prim->next->u1) = 0;
+        LOH(prim->next->r2) = 0x10;
+        LOH(prim->next->b2) = 0x10;
+        prim->p3 |= 0x10;
+        prim->priority = g_CurrentEntity->zPriority;
+        prim->drawMode =
+            DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        LOH(prim->next->tpage) = 0;
+        if (g_CurrentEntity->facingLeft) {
+            LOW(prim->next->u0) = FIX(1);
+        } else {
+            LOW(prim->next->u0) = -FIX(1);
+        }
+        if (prim->next->r3) {
+            LOW(prim->next->r1) = FIX(0.5);
+        } else {
+            LOW(prim->next->r1) = -FIX(1);
+        }
+        prim->next->u2 = 1;
+        break;
+
+    case 1:
+        UnkPrimHelper(prim);
+        LOW(prim->next->r1) -= FIX(0.0625);
+        if (g_CurrentEntity->facingLeft) {
+            LOW(prim->next->u0) -= FIX(0.125);
+        } else {
+            LOW(prim->next->u0) += FIX(0.125);
+        }
+        if (prim->next->r3) {
+            LOH(prim->next->tpage) -= ROT(5.625);
+        } else {
+            LOH(prim->next->tpage) += ROT(5.625);
+        }
+        prim->next->x2 -= 0xA0;
+        prim->next->b3 -= 6;
+        if (prim->next->x2 < 0) {
+            UnkPolyFunc0(prim);
+        }
+        break;
+    }
+}
+#endif
 
 extern EInit g_EInitParticle;
 
@@ -1291,10 +1849,12 @@ extern EInit g_EInitHippogryphEgg;
 void EntityHippogryphEgg(Entity* self) {
     Entity* entity;
 
+#if VERSION >= VER_BETA_HD
     if (g_BossMgrState & BOSS_MGR_DEFEAT) {
         self->flags |= FLAG_DEAD;
     }
 
+#endif
     if (self->flags & FLAG_DEAD) {
         entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
         if (entity) {
@@ -1340,7 +1900,9 @@ void EntityHippogryphEgg(Entity* self) {
             self->pose = 0;
             self->poseTimer = 0;
             self->hitboxState = 3;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_NO1_BIRD_CYCLE);
+#endif
             self->step++;
             return;
         } else if (self->ext.hippogryphEgg.timer-- < 8) {
@@ -1444,10 +2006,21 @@ void EntityHippogryphHitbox(Entity* self) {
 
 void EntityFireDamageHitbox(Entity* self) {
     if (!self->step) {
+#if VERSION < VER_BETA_HD
+        InitializeEntity(g_EInitInteractable);
+#else
         InitializeEntity(g_EInitFireBreath);
+#endif
         self->hitboxWidth = 24;
         self->hitboxHeight = 4;
         self->hitboxOffX = -48;
         self->hitboxOffY = -2;
+#if VERSION < VER_BETA_HD
+        self->hitPoints = 0x7FFF;
+        self->hitboxState = 1;
+        self->attack = 0x20;
+        self->attackElement = ELEMENT_FIRE | ELEMENT_UNK_2;
+        self->flags |= FLAG_SUPPRESS_STUN;
+#endif
     }
 }

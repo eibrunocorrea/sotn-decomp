@@ -122,7 +122,9 @@ static void func_801CC6F8(Entity* self) {
             SetStep(9);
         } else {
             SetStep(6);
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_WARG_GROWL);
+#endif
             self->ext.fireWarg.unk80 = 0x20;
         }
     } else {
@@ -133,7 +135,9 @@ static void func_801CC6F8(Entity* self) {
             }
         } else {
             SetStep(6);
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_WARG_GROWL);
+#endif
             self->ext.fireWarg.unk80 = 0x20;
         }
     }
@@ -439,20 +443,27 @@ void EntityFireWarg(Entity* self) {
             if (self->velocityX) {
                 if (self->velocityX < 0) {
                     var_s1 = (self->posX.i.hi - 0x30);
+#if VERSION >= VER_BETA_HD
                     if (var_s1 + g_Tilemap.scrollX.i.hi < 0x30) {
                         self->posX.val -= self->velocityX;
                         self->velocityX = 0;
                     }
+#endif
                 } else {
                     var_s1 = (self->posX.i.hi + 0x30);
+#if VERSION >= VER_BETA_HD
                     if (var_s1 + g_Tilemap.scrollX.i.hi >
                         g_Tilemap.width - 0x30) {
                         self->posX.val -= self->velocityX;
                         self->velocityX = 0;
                     }
+#endif
                 }
 
-                if (self->velocityX) {
+#if VERSION >= VER_BETA_HD
+                if (self->velocityX)
+#endif
+                {
                     g_api.CheckCollision(var_s1, self->posY.i.hi, &collider, 0);
                     if ((collider.effects & EFFECT_SOLID) &&
                         (collider.effects & EFFECT_SIDE)) {
@@ -547,7 +558,9 @@ void EntityFireWarg(Entity* self) {
                 } else {
                     self->velocityX = FIX(-8.0);
                 }
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_WARG_GROWL);
+#endif
                 enemyDefPtr = &g_api.enemyDefs[ENEMY_FIRE_WARG_BITE];
                 part->attackElement = enemyDefPtr->attackElement;
                 part->attack = enemyDefPtr->attack;
@@ -607,7 +620,9 @@ void EntityFireWarg(Entity* self) {
         switch (self->step_s) {
         case 0:
             SetSubStep(1);
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_WARG_PAIN);
+#endif
             if (self->facingLeft) {
                 self->velocityX = FIX(-2.0);
             } else {
@@ -650,7 +665,9 @@ void EntityFireWarg(Entity* self) {
                 self->opacity = 0x80;
                 self->ext.fireWarg.unk80 = 0;
                 SetSubStep(1);
+#if VERSION >= VER_BETA_HD
                 self->ext.fireWarg.unk80++;
+#endif
                 part = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (part != NULL) {
                     CreateEntityFromCurrentEntity(E_FIRE_WARG_DEATH, part);
@@ -667,9 +684,11 @@ void EntityFireWarg(Entity* self) {
             AnimateEntity(&D_80182900, self);
             self->ext.fireWarg.unk80 += 1;
             self->opacity -= 2;
+#if VERSION >= VER_BETA_HD
             if (self->opacity == 0x40) {
                 PlaySfxPositional(SFX_WARG_DEATH_HOWL);
             }
+#endif
             if (!self->opacity) {
                 self->blendMode = BLEND_TRANSP | BLEND_SUB;
                 self->palette = PAL_FILL_WHITE;
@@ -738,7 +757,9 @@ void EntityFireWarg(Entity* self) {
                     self->velocityX = FIX(-4.0);
                 }
 
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
+#endif
                 enemyDefPtr = &g_api.enemyDefs[ENEMY_WARG_RIDER_UNK_98];
                 ent_s4->hitboxState = enemyDefPtr->hitboxState;
                 ent_s4->attackElement = enemyDefPtr->attackElement;
@@ -781,7 +802,9 @@ void EntityFireWarg(Entity* self) {
                 } else {
                     self->velocityX = FIX(-4.0);
                 }
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
+#endif
                 enemyDefPtr = &g_api.enemyDefs[ENEMY_WARG_RIDER_UNK_98];
                 ent_s4->hitboxState = enemyDefPtr->hitboxState;
                 ent_s4->attackElement = enemyDefPtr->attackElement;
@@ -942,7 +965,9 @@ void EntityUnkId31(Entity* self) {
     animCurFrame = part->animCurFrame;
     if (self->flags & FLAG_DEAD) {
         hitboxPtr = D_80182F9C;
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FM_THUNDER_EXPLODE);
+#endif
 
         for (i = 0; i < 3; i++) {
             part = AllocEntity(&g_Entities[224], &g_Entities[256]);
@@ -993,7 +1018,10 @@ void EntityUnkId31(Entity* self) {
             animCurFrame = 49;
         }
 
-        if (animCurFrame != 78) {
+#if VERSION >= VER_BETA_HD
+        if (animCurFrame != 78)
+#endif
+        {
             // Identifying ext here is non-trivial.
             // If we made it here, we didn't return at the end of the FLAG_DEAD
             // block above. So otherEnt is still set to self - 2.
@@ -1027,7 +1055,16 @@ void EntityUnkId31(Entity* self) {
     self->hitboxHeight = *hitboxPtr;
 }
 
+#if VERSION < VER_BETA_HD
+static u8 D_80183028[] = {
+    152, 183, 184, 215, 216, 255, 184, 215, 184, 215, 184, 215};
+#define EXPLOSION3_U_OFFSET 0
+#define EXPLOSION3_V_OFFSET 0
+#else
 static u8 D_80183028[] = {24, 55, 56, 87, 88, 127, 56, 87, 56, 87, 56, 87};
+#define EXPLOSION3_U_OFFSET ((offset_var & 1) << 7)
+#define EXPLOSION3_V_OFFSET ((offset_var & 2) << 6)
+#endif
 static s32 D_80183034[] = {FIX(-3), FIX(-5), FIX(-1), FIX(-7), FIX(4), FIX(-4)};
 static s16 D_8018304C[] = {-32, -128, 24, 0};
 static s16 D_80183054[] = {512, 22, 440, 25, 512, 22};
@@ -1055,20 +1092,26 @@ void EntityExplosion3(Entity* entity) {
         primIndex = g_api.AllocPrimitives(PRIM_GT4, 1);
         if (primIndex != -1) {
             InitializeEntity(g_EInitFireWarg3);
+#if VERSION >= VER_BETA_HD
             entity->flags |= FLAG_UNK_2000;
+#endif
             entity->hitboxState = 0;
             prim = &g_PrimBuf[primIndex];
             entity->flags |= FLAG_HAS_PRIMS;
             entity->primIndex = primIndex;
+#if VERSION < VER_BETA_HD
+            prim->tpage = entity->unk5A >> 2;
+#else
             offset_var = entity->unk5A + 3;
             prim->tpage = offset_var >> 2;
+#endif
             prim->clut = entity->palette + 1;
 
             ptr = &D_80183028[params * 4];
-            prim->u0 = prim->u2 = *ptr++ + ((offset_var & 1) << 7);
-            prim->u1 = prim->u3 = *ptr++ + ((offset_var & 1) << 7);
-            prim->v0 = prim->v1 = *ptr++ + ((offset_var & 2) << 6);
-            prim->v2 = prim->v3 = *ptr + ((offset_var & 2) << 6);
+            prim->u0 = prim->u2 = *ptr++ + EXPLOSION3_U_OFFSET;
+            prim->u1 = prim->u3 = *ptr++ + EXPLOSION3_U_OFFSET;
+            prim->v0 = prim->v1 = *ptr++ + EXPLOSION3_V_OFFSET;
+            prim->v2 = prim->v3 = *ptr + EXPLOSION3_V_OFFSET;
             prim->r0 = prim->r1 = prim->r2 = prim->r3 = 0x80;
             prim->g0 = prim->g1 = prim->g2 = prim->g3 = 0x80;
             prim->b0 = prim->b2 = prim->b1 = prim->b3 = 0x80;
@@ -1213,7 +1256,9 @@ void EntityFireWargWaveAttack(Entity* self) {
             break;
         }
 
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FIREBALL_SHOT_A);
+#endif
         CreateEntityFromCurrentEntity(E_ID_2F, newEntity);
         newEntity->facingLeft = self->facingLeft;
         InitializeEntity(g_EInitFireWarg3);
@@ -1228,11 +1273,22 @@ void EntityFireWargWaveAttack(Entity* self) {
             prim = &g_PrimBuf[primIdx];
             self->flags |= FLAG_HAS_PRIMS;
             self->primIndex = primIdx;
+#if VERSION < VER_BETA_HD
+            unk5APlus3 = self->unk5A >> 2;
+#else
             unk5APlus3 = self->unk5A + 3;
+#endif
             palette = self->palette + 4;
 
             for (p0Offset = 0; prim != NULL; p0Offset += 4, prim = prim->next) {
-#if TARGET != TARGET_PSP
+#if VERSION < VER_BETA_HD
+                prim->tpage = unk5APlus3;
+                prim->clut = palette;
+                prim->u1 = prim->u0 = 0xA1;
+                prim->u3 = prim->u2 = 0xCE;
+                prim->v1 = prim->v3 = 0xD9;
+                prim->v0 = prim->v2 = 0xFF;
+#elif TARGET != TARGET_PSP
                 // These are both !FAKE; psp matches without them. ps1 needs
                 // them. I dunno. permuter found them.
                 s32 twobits;
@@ -1252,7 +1308,9 @@ void EntityFireWargWaveAttack(Entity* self) {
                 prim->v1 = prim->v3 = ((unk5APlus3 & 2) << 6) + 0x59;
 #endif
 
+#if VERSION >= VER_BETA_HD
                 prim->v0 = prim->v2 = prim->v1 + 0x26;
+#endif
 
                 prim->x0 = prim->x2 = self->posX.i.hi - 0x10;
                 prim->x1 = prim->x3 = prim->x0 + 0x20;
@@ -1431,9 +1489,13 @@ void EntityFireWargDeathBeams(Entity* self) {
 
     switch (self->step) {
     case 0:
+#if VERSION < VER_BETA_HD
+        temp_s1_u16 = self->unk5A >> 2;
+#else
         temp_s1 = self->unk5A + 3;
+#endif
         palette = self->palette + 4;
-#if TARGET != TARGET_PSP
+#if TARGET != TARGET_PSP && VERSION >= VER_BETA_HD
         temp_s1_u16 = (u16)temp_s1;
 #endif
 
@@ -1446,16 +1508,25 @@ void EntityFireWargDeathBeams(Entity* self) {
             self->primIndex = primIndex;
 
             while (prim != NULL) {
-#if TARGET != TARGET_PSP
+#if VERSION < VER_BETA_HD
+                prim->tpage = temp_s1_u16;
+#elif TARGET != TARGET_PSP
                 prim->tpage = temp_s1_u16 >> 2;
 #else
                 prim->tpage = temp_s1 >> 2;
 #endif
                 prim->clut = palette;
+#if VERSION < VER_BETA_HD
+                prim->u1 = prim->u0 = 0xA1;
+                prim->u3 = prim->u2 = 0xCE;
+                prim->v1 = prim->v3 = 0xD9;
+                prim->v0 = prim->v2 = 0xFF;
+#else
                 prim->u1 = prim->u0 = ((temp_s1 & 1) << 7) + 0x21;
                 prim->u3 = prim->u2 = prim->u0 + 0x2D;
                 prim->v1 = prim->v3 = ((temp_s1 & 2) << 6) + 0x59;
                 prim->v0 = prim->v2 = prim->v1 + 0x26;
+#endif
                 prim->drawMode = DRAW_HIDE;
                 prim = prim->next;
             }
@@ -1470,10 +1541,12 @@ void EntityFireWargDeathBeams(Entity* self) {
             for (prim = &g_PrimBuf[self->primIndex]; prim != NULL;
                  prim = prim->next) {
                 if (prim->drawMode == DRAW_HIDE) {
+#if VERSION >= VER_BETA_HD
                     if (self->ext.fireWargDeathBeams.unk7E & 1) {
                         PlaySfxPositional(SFX_EXPLODE_B);
                     }
 
+#endif
                     if (self->facingLeft) {
                         prim->x0 = prim->x2 =
                             self->posX.i.hi -

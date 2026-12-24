@@ -20,8 +20,13 @@ static s32 posX_jitter[] = {0x0001FD80, 0x0001F600, 0x0001E9C0, 0x0001D8C0,
 static s32 posY_jitter[] = {0x00003220, 0x000063E0, 0x000094A0, 0x0000C3E0,
                             0x0000F160, 0x00011C80, 0x000144C0, 0x00016A00};
 static u8 pos_jitter_idx[] = {5, 3, 4, 1, 6, 3, 2, 4, 0, 6, 3, 5, 7, 1, 4, 2};
+#if VERSION < VER_BETA_HD
+static s16 posY_offsets[] = {32, 32, 32, 36, 44, 44, 44, 40};
+static s16 posX_offsets[] = {40, 56, 72, 64, 40, 56, 72, 64};
+#else
 static s16 posY_offsets[] = {-8, -8, -8, -4, 8, 8, 8, 4};
 static s16 posX_offsets[] = {-8, 0, 8, 4, -8, 0, 8, -4};
+#endif
 // SVECTOR parts { vx, vy, vz }
 static s16 D_us_801828B0[][3] = {
     {0, -36, 0},     {20, -16, 0},  {-20, -16, 0},  {20, 16, 0},
@@ -78,13 +83,52 @@ static s16 ice_shard_speeds[] = {512, 320, 416, 224, 288, 640, 384, 256};
 
 #define offsetof(st, m) (size_t)((size_t) & (((st*)0)->m)) // __builtin_offsetof
 
+#if VERSION < VER_BETA_HD
+// Hovers up and down around its resting height
+static void func_us_801D760C(Entity* self) {
+    s16 dy = self->ext.frozenShade.unk8C.i.hi - self->posY.i.hi;
+
+    if (self->ext.frozenShade.unk80) {
+        if (self->velocityY > FIX(-0.25)) {
+            self->velocityY -= FIX(1.0 / 128);
+        }
+        if (dy > 8 && self->velocityY <= FIX(-0.25)) {
+            self->ext.frozenShade.unk80 = 0;
+        }
+    } else {
+        if (self->velocityY < FIX(0.25)) {
+            self->velocityY += FIX(1.0 / 128);
+        }
+        if (dy < -8 && self->velocityY >= FIX(0.25)) {
+            self->ext.frozenShade.unk80 = 1;
+        }
+    }
+}
+#endif
+
 static void func_us_801D9560(FrozenShadePrim* prim) {
     s16 dx, dy;
 
+#if VERSION < VER_BETA_HD
+    dx = prim->posX.i.hi - g_Tilemap.scrollX.i.hi;
+    dy = prim->posY.i.hi - g_Tilemap.scrollY.i.hi;
+#else
     Tilemap* tilemap = &g_Tilemap;
     dx = prim->posX.i.hi - tilemap->scrollX.i.hi;
     dy = prim->posY.i.hi - tilemap->scrollY.i.hi;
+#endif
 
+#if VERSION < VER_BETA_HD
+    prim->x0 = dx;
+    prim->x1 = dx + (prim->u3 / 16 + 2);
+    prim->x3 = dx;
+    prim->x2 = dx - (prim->u3 / 16 + 2);
+
+    prim->y0 = dy - (prim->u3 / 4 + 2);
+    prim->y1 = dy;
+    prim->y3 = dy + (prim->u3 / 4 + 2);
+    prim->y2 = dy;
+#else
     prim->x0 = prim->x3 = dx - 0;
     prim->x1 = dx + (prim->u3 / 16 + 2);
     prim->x2 = dx - (prim->u3 / 16 + 2);
@@ -92,8 +136,34 @@ static void func_us_801D9560(FrozenShadePrim* prim) {
     prim->y1 = prim->y2 = dy - 0;
     prim->y0 = dy - (prim->u3 / 4 + 2);
     prim->y3 = dy + (prim->u3 / 4 + 2);
+#endif
 }
 
+#if VERSION < VER_BETA_HD
+static void func_us_801D774C(s16 distance) {
+    s16 posX;
+    s16 posY;
+    s16 angle;
+
+    if (!(g_CurrentEntity->ext.frozenShade.unk86 & 0x3F)) {
+        angle = Random() & 7;
+        posY = PLAYER.posY.i.hi - g_CurrentEntity->ext.frozenShade.unk8C.i.hi -
+               posY_offsets[angle];
+        if (distance < 0) {
+            posX = posX_offsets[angle] + distance;
+        } else {
+            posX = distance - posX_offsets[angle];
+        }
+        g_CurrentEntity->ext.frozenShade.unk88 = ratan2(posY, posX);
+    }
+    g_CurrentEntity->ext.frozenShade.unk86++;
+    angle = g_CurrentEntity->ext.frozenShade.unk7E =
+        LimitAngleChange(0x20, g_CurrentEntity->ext.frozenShade.unk7E,
+                         g_CurrentEntity->ext.frozenShade.unk88);
+    g_CurrentEntity->posX.val += rcos(angle) * 2;
+    g_CurrentEntity->ext.frozenShade.unk8C.val += rsin(angle) * 2;
+}
+#else
 static void func_us_801D95EC(Entity* self) {
     Entity* player;
     s16 posY;
@@ -116,6 +186,7 @@ static void func_us_801D95EC(Entity* self) {
     self->posX.val += (rcos(angle) * 128) / 16;
     self->posY.val += (rsin(angle) * 128) / 16;
 }
+#endif
 
 void EntityFrozenShade(Entity* self) {
     u8 u0, u1;
@@ -156,12 +227,14 @@ void EntityFrozenShade(Entity* self) {
     if (self->ext.frozenShade.unk82) {
         prim = (FrozenShadePrim*)&g_PrimBuf[self->primIndex];
         j = 0;
+#if VERSION >= VER_BETA_HD
         if (self->ext.frozenShade.unk82 != 2) {
             if ((self->ext.frozenShade.unkA4 & 0x1F) == 0) {
                 PlaySfxPositional(SFX_GLASS_SHARDS);
             }
             self->ext.frozenShade.unkA4++;
         }
+#endif
         while (prim != NULL) {
             if (!prim->v2) {
                 if (!prim->p3) {
@@ -286,9 +359,11 @@ void EntityFrozenShade(Entity* self) {
         } else {
             self->ext.frozenShade.unk7E = 0x800;
         }
-        self->ext.frozenShade.unk8C = self->posY.val;
+        self->ext.frozenShade.unk8C.val = self->posY.val;
+#if VERSION >= VER_BETA_HD
         self->ext.frozenShade.unkA0 = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
         self->ext.frozenShade.unkA2 = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
+#endif
         self->ext.frozenShade.unk84 = 0x10;
         self->ext.frozenShade.unk80 = 0;
         self->velocityY = FIX(0.25);
@@ -342,7 +417,9 @@ void EntityFrozenShade(Entity* self) {
                         tempEntity->hitboxWidth = 0;
                     }
                     SetStep(3);
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_UI_SUBWEAPON_TINK);
+#endif
                     self->ext.frozenShade.unk98 = 0;
                     self->ext.frozenShade.unk8A = 0;
                 } else {
@@ -354,7 +431,13 @@ void EntityFrozenShade(Entity* self) {
                 self->ext.frozenShade.unk8A = 0;
             }
         }
+#if VERSION < VER_BETA_HD
+        func_us_801D774C(var_s4);
+        func_us_801D760C(self);
+        MoveEntity(self);
+#else
         func_us_801D95EC(self);
+#endif
         break;
 
     case 2:
@@ -389,7 +472,13 @@ void EntityFrozenShade(Entity* self) {
                 }
             }
         }
+#if VERSION < VER_BETA_HD
+        func_us_801D774C(tempEntity->posX.i.hi - self->posX.i.hi);
+        func_us_801D760C(self);
+        MoveEntity(self);
+#else
         func_us_801D95EC(self);
+#endif
         break;
 
     case 3:
@@ -515,7 +604,9 @@ void EntityFrozenShade(Entity* self) {
                 self->pose = 0;
                 self->poseTimer = 0;
                 self->ext.frozenShade.unk84 = 0x80;
+#if VERSION >= VER_BETA_HD
                 self->ext.frozenShade.unkA4 = 0;
+#endif
                 self->ext.frozenShade.unk82++;
                 self->ext.frozenShade.unk83 = 0;
                 self->ext.frozenShade.unk81 = 0;
@@ -783,7 +874,9 @@ void EntityFrozenShade(Entity* self) {
             if (++self->ext.frozenShade.unk8A > 0x40) {
                 self->ext.frozenShade.unk8A = 0;
                 self->ext.frozenShade.unk9C = rand() & 3;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_TINK_JINGLE);
+#endif
                 self->step_s++;
             }
             break;
@@ -1032,7 +1125,9 @@ void EntityFrozenShadeIcicle(Entity* self) {
         self->ext.frozenShadeIcicle.unk7E = i;
         if (self->ext.frozenShadeIcicle.angle == i) {
             self->step++;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_UI_SUBWEAPON_TINK);
+#endif
             self->ext.frozenShadeIcicle.unk84 = 8;
             self->ext.frozenShadeIcicle.angle += 0x400;
         }

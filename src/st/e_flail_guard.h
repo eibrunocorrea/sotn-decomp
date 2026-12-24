@@ -301,7 +301,11 @@ void EntityFlailGuardFlail(Entity* self) {
         prim = prim->next;
     }
 
+#if VERSION < VER_BETA_HD
+    if (parent->entityId != E_FLAIL_GUARD) {
+#else
     if (parent->entityId != 0x46) {
+#endif
         DestroyEntity(self);
     }
 }
