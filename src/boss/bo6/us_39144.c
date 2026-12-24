@@ -711,7 +711,20 @@ void RicSetSlideKick(void) {
     RicCreateEntFactoryFromEntity(g_CurrentEntity, BP_31, 0);
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BA9D0);
+extern AnimationFrame D_us_80182360[];
+
+void func_us_801BA9D0(void) {
+    RicSetStep(PL_S_BLADEDASH);
+    RicSetAnimation(D_us_80182360);
+    g_CurrentEntity->velocityY = 0;
+    RicSetSpeedX(FIX(5.5));
+    g_Ric.unk46 = 5;
+    g_Ric.timers[PL_T_12] = 4;
+    RicCreateEntFactoryFromEntity(g_CurrentEntity, BP_BLADE_DASH, 0);
+    func_us_801B9C14();
+    g_api.PlaySfx(SFX_BOSS_RIC_DASH_ATTACK);
+    g_api.PlaySfx(SFX_RIC_SLIDE_SKID);
+}
 
 extern AnimationFrame D_us_801822B8[];
 extern AnimationFrame D_us_801822C0[];
