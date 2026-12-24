@@ -69,8 +69,8 @@ void EntityWeaponAttack(Entity* self) {
 }
 
 static s32 D_115000_8017BA28;
-extern s16 D_115000_8017BA2C[];
-extern s16 D_115000_8017BA6C[];
+static s16 D_115000_8017BA2C[32];
+static s16 D_115000_8017BA6C[32];
 
 s32 func_ptr_80170004(Entity* self) {
     const int PrimCount = 32;
