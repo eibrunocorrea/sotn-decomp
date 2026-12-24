@@ -207,7 +207,7 @@ void func_us_801B1738(Entity* self) {
     drawEnv.clip = clip;
     drawEnv.ofs[0] = 0x180;
     drawEnv.ofs[1] = 0x100;
-    drEnv = (DR_ENV*)LOW(prim->r1);
+    drEnv = PRIM_DR_ENV(prim);
     SetDrawEnv(drEnv, &drawEnv);
     prim->priority = 0x27;
     prim->drawMode = DRAW_DEFAULT;
