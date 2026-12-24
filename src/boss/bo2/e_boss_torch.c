@@ -3,8 +3,10 @@
 #include "bo2.h"
 
 extern EInit D_us_80180524;
-extern AnimateEntityFrame D_us_80180B60[];
-extern s16 D_us_80180B6C[];
+
+static AnimateEntityFrame D_us_80180B60[] = {
+    {5, 4}, {5, 5}, {5, 6}, {5, 7}, {5, 8}, POSE_LOOP(0)};
+static s16 D_us_80180B6C[] = {0x100, 0xC8, 0xA4, 0};
 
 void EntityBossTorch(Entity* self) {
     switch (self->step) {

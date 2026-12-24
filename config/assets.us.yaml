@@ -2415,6 +2415,57 @@ files:
     asset_path: assets/boss/bo2
     src_path: src/boss/bo2
     splat_config_path: config/splat.us.bobo2.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, us/sprite_banks]
+          - [0x8C, paldef, palette_def]
+          - [0xE0, layers, layers]
+          - [0x108, gfx_banks, graphics_banks]
+          - [0x26C, layout, entity_layouts]
+          - [0x414, skip]
+          - [0x17E0, rooms, rooms]
+          - [0x17FC, skip]
+          - [0x1CCC, cutscene, cutscene_data]
+          - [0x1E38, cutscene_events, cutscene_events]
+          - [0x1E4C, cmpgfx, D_us_80181E4C, 128, 128, 4]
+          - [0x2120, cmpgfx, D_us_80182120, 128, 128, 4]
+          - [0x2664, cmpgfx, D_us_80182664, 128, 128, 4]
+          - [0x3214, cmpgfx, D_us_80183214, 128, 128, 4]
+          - [0x40F0, cmpgfx, D_us_801840F0, 128, 128, 4]
+          - [0x50A4, cmpgfx, D_us_801850A4, 128, 128, 4]
+          - [0x6004, cmpgfx, D_us_80186004, 128, 128, 4]
+          - [0x70C8, cmpgfx, D_us_801870C8, 128, 128, 4]
+          - [0x8140, cmpgfx, D_us_80188140, 128, 128, 4]
+          - [0x8FB0, cmpgfx, D_us_80188FB0, 128, 128, 4]
+          - [0x9FD4, cmpgfx, D_us_80189FD4, 128, 128, 4]
+          - [0xAEA8, cmpgfx, D_us_8018AEA8, 128, 128, 4]
+          - [0xB600, cmpgfx, D_us_8018B600, 128, 128, 4]
+          - [0xC4DC, cmpgfx, D_us_8018C4DC, 128, 128, 4]
+          - [0xD2FC, cmpgfx, D_us_8018D2FC, 128, 128, 4]
+          - [0xE284, cmpgfx, D_us_8018E284, 128, 128, 4]
+          - [0xF170, cmpgfx, D_us_8018F170, 128, 128, 4]
+          - [0x1006C, cmpgfx, D_us_8019006C, 128, 128, 4]
+          - [0x10A90, cmpgfx, D_us_80190A90, 128, 128, 4]
+          - [0x11874, cmpgfx, D_us_80191874, 128, 128, 4]
+          - [0x11E14, rawgfx, gfx_portrait_alucard, 48, 72, 8, 0x13F14]
+          - [0x12B94, rawgfx, gfx_portrait_richter, 48, 72, 8, 0x14114]
+          - [0x13914, palette, D_us_80193914, 16] # unused
+          - [0x13934, palette, D_us_80193934, 16]
+          - [0x13AB4, palette, D_us_80193AB4, 16]
+          - [0x13BF4, palette, D_us_80193BF4, 16]
+          - [0x13DF4, palette, D_us_80193DF4, 16] # unused
+          - [0x13EB4, palette, D_us_80193EB4, 16]
+          - [0x13ED4, palette, D_us_80193ED4, 16] # unused
+          - [0x13F14, palette, D_us_80193F14, 16]
+          - [0x14014, palette, D_us_80194014, 16] # unused
+          - [0x14114, palette, D_us_80194114, 16]
+          - [0x14214, palette, D_us_80194214, 16] # unused
+          - [0x14314, skip] # the tilemap referenced by the layer
+          - [0x14714, tiledef, load]
+          - [0x14B24, tiledef, save]
+          - [0x18B34, skip] # the tile definition referenced by the layer
   - target: disks/us/BOSS/BO3/BO3.BIN
     asset_path: assets/boss/bo3
     src_path: src/boss/bo3

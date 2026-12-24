@@ -19,19 +19,30 @@ enum DialogueSubsteps {
     DIALOG_BOX_DRAW_BLUE = 2,
 };
 
-extern Dialogue g_Dialogue;
-extern const char* actor_names[];
-extern u32 g_CutsceneFlags;
-extern s32 g_SkipCutscene;
-extern bool D_us_801B68F0;    // dialogue has started
-extern s32 D_us_80180B78;     // the intro dialogue has already played
-extern u8 D_us_80180B7C[];    // portrait u coords
-extern u8 D_us_80180B80[];    // portrait v coords
-extern u16 D_us_80180B84[];   // portrait cluts
-extern u16 D_us_80180B88[];   // portrait VRAM x
-extern u16 D_us_80180B8C[];   // dialogue text cluts
-extern s16 D_us_80180B90[72]; // red line increments
-extern u8 D_us_80181CCC[];    // cutscene script
+// bss
+s32 g_SkipCutscene;
+Dialogue g_Dialogue;
+STATIC_PAD_BSS(104);
+u32 g_CutsceneFlags;
+static bool D_us_801B68F0; // dialogue has started
+
+extern u8 cutscene_data[];
+
+static s32 D_us_80180B78 = 0; // the intro dialogue has already played
+static u8 D_us_80180B7C[] = {0, 64, 0, 0};     // portrait u coords
+static u8 D_us_80180B80[] = {0, 0, 0, 0};      // portrait v coords
+static u16 D_us_80180B84[] = {0x230, 0x238};   // portrait cluts
+static u16 D_us_80180B88[] = {0x0000, 0x0020}; // portrait VRAM x
+static u16 D_us_80180B8C[] = {0x1A1, 0x1A1};   // dialogue text cluts
+// red line increments
+static s16 D_us_80180B90[] = {
+    8,    0x13, 0x11, 0x31, 0x4F, 0x26, 0x36, 0x1D, 0x1B, 0x33, 0x2C, 0x21,
+    0x19, 0xA,  0x33, 0x1F, 0x48, 0x2F, 0x13, 0x19, 0x4D, 0x4B, 0x17, 0x1D,
+    0x12, 2,    0x1B, 0x2A, 0x50, 0x45, 0x32, 0xD,  0x2A, 0x4D, 6,    0x27,
+    7,    0x48, 0x2F, 0x1B, 0x36, 0x22, 0x39, 0x14, 0x39, 0x1D, 0xA,  0x35,
+    0x10, 0x1B, 0x3D, 0x17, 0x2E, 0xB,  0x49, 0x42, 0x3D, 0x2A, 1,    0xC,
+    0x1B, 0x34, 0x41, 0x35, 8,    0xE,  0x4D, 0x11, 0x34, 0x41, 0x29, 0x48};
+static const char* actor_names[] = {_S("Alucard"), _S("Richter")};
 
 #include "../../st/cutscene_unk1.h"
 
@@ -50,10 +61,6 @@ extern u8 D_us_80181CCC[];    // cutscene script
 #include "../../st/cutscene_skip.h"
 
 #include "../../st/cutscene_scale_avatar.h"
-
-INCLUDE_RODATA("boss/bo2/nonmatchings/e_cutscene_dialogue", D_us_801A1F6C);
-
-INCLUDE_RODATA("boss/bo2/nonmatchings/e_cutscene_dialogue", D_us_801A1F78);
 
 void EntityCutsceneDialogue(Entity* self) {
     Primitive* prim;
@@ -90,14 +97,14 @@ void EntityCutsceneDialogue(Entity* self) {
                 DestroyEntity(self);
                 break;
             }
-            i = SetCutsceneScript(D_us_80181CCC + 0xF9);
+            i = SetCutsceneScript(cutscene_data + 0xF9);
         } else {
             if (g_CastleFlags[RICHTER_CS_AFTER_M_AND_W] || D_us_80180B78 ||
                 g_PlayableCharacter != PLAYER_ALUCARD || g_DemoMode) {
                 DestroyEntity(self);
                 break;
             }
-            i = SetCutsceneScript(D_us_80181CCC);
+            i = SetCutsceneScript(cutscene_data);
         }
         if (i) {
             self->flags |= FLAG_HAS_PRIMS | FLAG_UNK_2000;

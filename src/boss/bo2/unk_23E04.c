@@ -2,8 +2,6 @@
 #include "bo2.h"
 
 extern EInit g_EInitInteractable;
-extern s32 D_us_80180AAC;
-extern s32 D_us_80180AB0;
 
 typedef struct {
     s32 minotaurPosX;
@@ -12,7 +10,23 @@ typedef struct {
     s32 werewolfStep;
 } BossMove;
 
-extern BossMove D_us_80180AB4[];
+s32 D_us_80180AAC = 0; // the bosses may start
+s32 D_us_80180AB0 = 0; // the minotaur has appeared
+static BossMove D_us_80180AB4[] = {
+    {0x70, 0xC, 0x60, 0xE},
+    {0x70, 0x22, 0x68, 0x16},
+    {0x60, 0x16, 0x60, 0x14},
+    {0x60, 8, 0x70, 8},
+    {-1, 0, 0, 0},
+    {0x40, 0x12, 0x40, 0xA},
+    {0x70, 8, 0x70, 0xE},
+    {0x80, 0x16, 0x60, 0x12},
+    {0x60, 0xE, 0x50, 8},
+};
+static u8 anim_torch_puff[] = {
+    3, 1, 3, 2, 3, 3,   3, 4,   3, 5,   3, 6,   3,    7,
+    3, 8, 3, 9, 3, 0xA, 3, 0xB, 3, 0xC, 3, 0xD, 0xFF, 0};
+
 extern s32 D_us_80180B74;
 extern u32 g_CutsceneFlags;
 
