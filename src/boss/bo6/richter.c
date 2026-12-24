@@ -1299,7 +1299,180 @@ void func_us_801B77D8(void) {
 
 INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepHit);
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepDead);
+extern AnimationFrame D_us_801820CC[];
+extern RECT D_us_8018127C;
+extern u8 D_us_801CF3E8[0x1400]; // dead dissolve bitmap
+extern s16 D_us_801D07E8;
+extern s16 D_us_801D07EC;
+extern s32 D_us_801D07F0; // death kind
+extern s32 D_us_801D07F4; // damage effects
+
+void RicStepDead(
+    s32 damageEffects, s32 damageKind, s32 prevStep, s32 prevStepS) {
+    s32 j;
+    s32 i;
+    u8* s2;
+    u8* imgPtr;
+    s32 disableColorChange = 0;
+    PlayerDraw* playerDraw = &g_PlayerDraw[8];
+    Entity* entity;
+
+    switch (RIC.step_s) {
+    case 0:
+        RicResetPose();
+        func_us_801B77D8();
+        func_us_801B9ACC(FIX(-0.75));
+        RicSetAnimation(D_us_801820CC);
+        RIC.velocityY = FIX(-1.625);
+        g_api.PlaySfx(SFX_BOSS_RIC_DEATH);
+        D_us_801D07F4 = damageEffects;
+        RIC.step_s++;
+        if (!g_CastleFlags[SHAFT_ORB_DEFEATED] && !g_DemoMode) {
+            entity = &g_Entities[200];
+            CreateEntityFromCurrentEntity(E_ID(ID_17), entity);
+            entity->params = 2;
+            entity->flags = FLAG_UNK_10000;
+        }
+        D_us_80181278 = 10;
+        RIC.palette = PAL_FLAG(0x220);
+        return;
+    case 1:
+        if (D_us_801D07F4 & ELEMENT_FIRE) {
+            func_us_801BB314(0);
+            // RIC blueprint 33 has child 31, EntityPlayerBlinkWhite
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x48), 0);
+            // RIC blueprint 53 has child 9, func_80161C2C
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_DEATH_BY_FIRE, 2), 0);
+            D_us_801D07F0 = 1;
+        } else if (D_us_801D07F4 & ELEMENT_THUNDER) {
+            func_us_801BB314(2);
+            // RIC blueprint 33 has child 31, EntityPlayerBlinkWhite
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x4C), 0);
+            // RIC blueprint 48 has child 41, EntityHitByLightning
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_HIT_BY_THUNDER, 1), 0);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_HIT_BY_THUNDER, 2), 0);
+            D_us_801D07F0 = 2;
+        } else if (D_us_801D07F4 & ELEMENT_ICE) {
+            func_us_801BB314(3);
+            // RIC blueprint 33 has child 31, EntityPlayerBlinkWhite
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x4D), 0);
+            // RIC blueprint 47 has child 40, EntityHitByIce
+            RicCreateEntFactoryFromEntity(g_CurrentEntity, 47, 0);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_HIT_BY_ICE, 1), 0);
+            D_us_801D07F0 = 3;
+            RIC.blendMode = BLEND_TRANSP | BLEND_ADD;
+        } else {
+            func_us_801BB314(1);
+            // RIC blueprint 33 has child 31, EntityPlayerBlinkWhite
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x4A), 0);
+            // RIC blueprint 11 has child 5, RicEntityHitByCutBlood
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_MULTIPLE_EMBERS, 5), 0);
+            D_us_801D07F0 = 0;
+        }
+        playerDraw->r0 = playerDraw->g0 = playerDraw->b0 = playerDraw->r1 =
+            playerDraw->g1 = playerDraw->b1 = playerDraw->r2 = playerDraw->g2 =
+                playerDraw->b2 = playerDraw->r3 = playerDraw->g3 =
+                    playerDraw->b3 = 0x80;
+        playerDraw->enableColorBlend = 1;
+        RIC.step_s++;
+        break;
+    case 2:
+        if (RIC.pose != 4) {
+            break;
+        }
+        RIC.step_s++;
+        break;
+    case 3:
+        // Unusual, FIX usually has denominator of 128
+        RIC.velocityY += FIX(11.0 / 256);
+        if (RIC.velocityY > FIX(1.0 / 16)) {
+            RIC.velocityY >>= 2;
+            RIC.velocityX >>= 3;
+            StoreImage(&D_us_8018127C, (u_long*)D_us_801CF3E8);
+            D_us_801D07EC = 0;
+            D_us_801D07E8 = 0x40;
+            RIC.step_s++;
+        }
+        break;
+    case 4:
+        if (g_Timer & 1) {
+            break;
+        }
+        if (D_us_801D07E8 > 16) {
+            // Another really weird velocityY value.
+            // It's 0x233.
+            RIC.velocityY += FIX(0.0086);
+        } else {
+            RIC.velocityX = 0;
+            RIC.velocityY = 0;
+        }
+        for (i = 0; i < 4; i++) {
+            s2 = imgPtr = D_us_801CF3E8;
+            s2 += ((D_us_801D07EC >> 1) & 7);
+            s2 += ((D_us_801D07EC & 0xFF) >> 4) << 6;
+            for (j = 0; j < 0x28; j++) {
+                if (D_us_801D07EC & 1) {
+                    *(s2 + ((j & 7) * 8) + ((j >> 3) * 0x400)) &= 0xF0;
+                } else {
+                    *(s2 + ((j & 7) * 8) + ((j >> 3) * 0x400)) &= 0x0F;
+                }
+            }
+            D_us_801D07EC += 0x23;
+            D_us_801D07EC &= 0xFF;
+        }
+        LoadImage(&D_us_8018127C, (u_long*)imgPtr);
+        if (--D_us_801D07E8 == 0) {
+            RIC.velocityY = 0;
+            playerDraw->enableColorBlend = 0;
+            RIC.step_s = 0x80;
+        }
+        break;
+    case 0x80:
+        break;
+    }
+    // Always happens, kind of weird
+    if (!disableColorChange) {
+        if (D_us_801D07F0 == 0) {
+            if (playerDraw->r0 < 0xF8) {
+                playerDraw->r0 += 2;
+            }
+            if (playerDraw->b0 > 8) {
+                playerDraw->b0 -= 2;
+            }
+
+            playerDraw->r3 = playerDraw->r2 = playerDraw->r1 = playerDraw->r0;
+            playerDraw->g0 = playerDraw->g1 = playerDraw->b1 = playerDraw->g2 =
+                playerDraw->b2 = playerDraw->g3 = playerDraw->b3 =
+                    playerDraw->b0;
+        }
+        if (D_us_801D07F0 == 1 || D_us_801D07F0 == 2) {
+            if (playerDraw->b0 > 8) {
+                playerDraw->b0 -= 2;
+            }
+            playerDraw->r3 = playerDraw->r2 = playerDraw->r1 = playerDraw->r0 =
+                playerDraw->g0 = playerDraw->g1 = playerDraw->b1 =
+                    playerDraw->g2 = playerDraw->b2 = playerDraw->g3 =
+                        playerDraw->b3 = playerDraw->b0;
+        }
+        if (D_us_801D07F0 == 3) {
+            if ((playerDraw->r0 > 8) && (g_Timer & 1)) {
+                playerDraw->r0 -= 1;
+            }
+            playerDraw->r3 = playerDraw->r2 = playerDraw->r1 = playerDraw->g3 =
+                playerDraw->g2 = playerDraw->g1 = playerDraw->g0 =
+                    playerDraw->r0;
+        }
+    }
+}
 
 extern AnimationFrame D_us_801820B0[];
 
