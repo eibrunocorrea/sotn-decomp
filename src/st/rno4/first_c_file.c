@@ -479,7 +479,124 @@ void EntityBgColumnsParallax_from_no4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C1EE4_from_no4);
+extern s16 D_us_80181460[];
+
+void func_us_801C1EE4_from_no4(Entity* self) {
+    s32 scrollX;
+    s32 clut;
+    s32 yOffset;
+    s32 var_s5;
+    s32 var_s4;
+    s32 scrollY;
+    s32 var_s2;
+    s32 var_s1;
+    Primitive* prim;
+
+    s32 primIndex;
+    s32 top;
+    s32 bottom;
+    s16* ptr;
+
+    if (!self->step) {
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = 0;
+        primIndex = g_api.AllocPrimitives(PRIM_GT4, 16);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->ext.et_801C12B0.clut = 0;
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.et_801C12B0.prim = prim;
+        while (prim != NULL) {
+            prim->tpage = 0xE;
+            prim->u0 = prim->u2 = 0xFC;
+            prim->u1 = prim->u3 = 0xFE;
+            prim->priority = 0x1A;
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+    }
+
+    prim = self->ext.et_801C12B0.prim;
+    ptr = D_us_80181460;
+    self->ext.et_801C12B0.clut++;
+    if (self->ext.et_801C12B0.clut >= 0xE) {
+        self->ext.et_801C12B0.clut = 0;
+    }
+    scrollX = g_Tilemap.scrollX.i.hi;
+    scrollX *= 3;
+    scrollX /= 8;
+    scrollX &= 0xFF;
+    scrollY = g_Tilemap.scrollY.i.hi;
+    top = scrollY + 0x50;
+    var_s5 = g_Tilemap.height - top;
+    bottom = scrollY + 0xB0;
+    yOffset = g_Tilemap.height - bottom;
+    if (var_s5 > 0xE0) {
+        var_s5 = 0xE0;
+    }
+    if (var_s5 >= 0) {
+        scrollY *= 3;
+        scrollY /= 8;
+        scrollY += yOffset;
+        scrollY %= 0x20;
+
+        var_s5 -= yOffset;
+        if (scrollY + var_s5 > 0x60) {
+            var_s2 = 0x60 - scrollY;
+        } else {
+            var_s2 = var_s5;
+        }
+
+        var_s4 = var_s5 - var_s2;
+        var_s5 = var_s2;
+        var_s2 += yOffset;
+        clut = self->ext.et_801C12B0.clut + 0x90;
+
+        while (true) {
+            var_s1 = *ptr++;
+            var_s1 -= scrollX;
+            if (var_s1 < -2) {
+                continue;
+            }
+
+            if (var_s1 >= 0x100) {
+                break;
+            }
+
+            prim->clut = clut;
+            prim->v2 = prim->v3 = scrollY + 0x84;
+            prim->v0 = prim->v1 = prim->v0 + var_s5;
+            prim->x0 = prim->x2 = var_s1;
+            prim->x1 = prim->x3 = var_s1 + 2;
+            prim->y0 = prim->y1 = yOffset;
+            prim->y2 = prim->y3 = var_s2;
+            prim->drawMode =
+                DRAW_UNK_40 | DRAW_TPAGE2 | DRAW_TPAGE | DRAW_TRANSP;
+            prim = prim->next;
+            if (var_s4 != 0) {
+                prim->clut = clut;
+                prim->v0 = prim->v1 = 0x84;
+                prim->v2 = prim->v3 = var_s4 + 0x84;
+                prim->x0 = prim->x2 = var_s1;
+                prim->x1 = prim->x3 = var_s1 + 2;
+                prim->y0 = prim->y1 = var_s2;
+                prim->y2 = prim->y3 = var_s2 + var_s4;
+                prim->drawMode =
+                    DRAW_UNK_40 | DRAW_TPAGE2 | DRAW_TPAGE | DRAW_TRANSP;
+                prim = prim->next;
+            }
+        }
+    }
+
+    while (prim != NULL) {
+        prim->drawMode = DRAW_HIDE;
+        prim = prim->next;
+    }
+}
 
 extern Tilemap* D_pspeu_0929B8B8; // This variable is assigned to a different
                                   // var that is never used
