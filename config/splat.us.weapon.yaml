@@ -565,7 +565,6 @@ segments:
     subsegments:
       - [0xC8000, .data, w_init]
       - [0xC8040, .data, w_028]
-      - [0xC8804, data, w_028]
       - [0xC8B64, .data, left_hand]
       - [0xC8B68, .rodata, w_028]
       - [0xC8BF4, c, w_028]
