@@ -741,7 +741,6 @@ segments:
     subsegments:
       - [0x10E000, .data, w_init]
       - [0x10E040, .data, w_038]
-      - [0x10EC08, data, w_038]
       - [0x10EDE8, .data, left_hand]
       - [0x10EDEC, c, w_038]
       - [0x10F844, .bss, w_038]
