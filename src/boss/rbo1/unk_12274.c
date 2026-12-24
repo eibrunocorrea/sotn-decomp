@@ -333,7 +333,171 @@ void func_us_80192C5C(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192F84);
+typedef struct {
+    /* 0x0 */ s16 part;
+    /* 0x2 */ s16 offsetX;
+    /* 0x4 */ s16 offsetY;
+    /* 0x6 */ s16 anchorX;
+    /* 0x8 */ s16 anchorY;
+} BeelzebubChain;
+
+extern s32 D_us_80180638;
+extern BeelzebubChain D_us_801807F8[];
+extern EInit g_EInitInteractable;
+
+void func_us_80192F84(Entity* self) {
+    s32 i;
+    s32 primIndex;
+    s16* length;
+    BeelzebubChain* chain;
+    Primitive* prim;
+    Entity* part;
+    s32 j;
+    s32 dist;
+    s32 sin, cos;
+    s32 endX, endY;
+    s32 anchorX, anchorY;
+    s32 x, y;
+    s16 angle;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitInteractable);
+        primIndex = g_api.func_800EDB58(PRIM_SPRT | 0x10, 0x100);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->primIndex = primIndex;
+        self->flags |= FLAG_HAS_PRIMS;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.beelzebubChains.prim = prim;
+        while (prim != NULL) {
+            prim->tpage = 0x12;
+            prim->clut = 0x200;
+            prim->u0 = 0xD0;
+            prim->v0 = 0x70;
+            prim->u1 = prim->v1 = 8;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+        break;
+
+    case 1:
+        chain = D_us_801807F8;
+        length = self->ext.beelzebubChains.lengths;
+        for (i = 0; i < 7; i++, chain++, length++) {
+            part = self->ext.beelzebubChains.parent;
+            part += chain->part;
+            angle = part->rotate;
+            x = chain->offsetX;
+            y = chain->offsetY;
+            sin = rsin(angle);
+            cos = rcos(angle);
+            endX = (x * cos - y * sin) >> 0xC;
+            endY = (x * sin + y * cos) >> 0xC;
+            endX += part->posX.i.hi;
+            endY += part->posY.i.hi;
+            anchorX = chain->anchorX - g_Tilemap.scrollX.i.hi;
+            anchorY = chain->anchorY - g_Tilemap.scrollY.i.hi;
+            x = anchorX - endX;
+            y = anchorY - endY;
+            j = SquareRoot0(x * x + y * y);
+            *length = j / 6 + 2;
+        }
+        self->step++;
+        // fallthrough
+    case 2:
+        chain = D_us_801807F8;
+        prim = self->ext.beelzebubChains.prim;
+        primIndex = 0;
+        length = self->ext.beelzebubChains.lengths;
+        for (i = 0; i < 7; i++, chain++, length++) {
+            part = self->ext.beelzebubChains.parent;
+            part += chain->part;
+            if (part->flags & FLAG_DEAD) {
+                if (!(D_us_80180638 & (1 << i))) {
+                    g_api.PlaySfx(SFX_RIC_WHIP_RATTLE_A);
+                    D_us_80180638 |= 1 << i;
+                }
+                anchorX = chain->anchorX - g_Tilemap.scrollX.i.hi;
+                anchorY = chain->anchorY - g_Tilemap.scrollY.i.hi;
+                anchorX <<= 8;
+                anchorY <<= 8;
+                for (j = 0; j < *length; j++) {
+                    x = prim->x0 << 8;
+                    y = prim->y0 << 8;
+                    x |= prim->x1;
+                    y |= prim->y1;
+                    x -= anchorX;
+                    y -= anchorY;
+                    y += 0x800;
+                    angle = ratan2(y, x);
+                    dist = x * x + y * y;
+                    if (dist > 0x240000) {
+                        x = rcos(angle) * 6 >> 4;
+                        y = rsin(angle) * 6 >> 4;
+                    }
+                    anchorX += x;
+                    anchorY += y;
+                    x = prim->x0 = anchorX >> 8;
+                    y = prim->y0 = anchorY >> 8;
+                    prim->x1 = anchorX & 0xFF;
+                    prim->y1 = anchorY & 0xFF;
+                    prim->drawMode = DRAW_UNK02;
+                    if (x < 0 || x > 0x100 || y < 0x10 || y > 0xF0) {
+                        prim->drawMode |= DRAW_HIDE;
+                    }
+                    prim = prim->next;
+                }
+            } else {
+                angle = part->rotate;
+                x = chain->offsetX;
+                y = chain->offsetY;
+                sin = rsin(angle);
+                cos = rcos(angle);
+                endX = (x * cos - y * sin) >> 0xC;
+                endY = (x * sin + y * cos) >> 0xC;
+                endX += part->posX.i.hi;
+                endY += part->posY.i.hi;
+                anchorX = chain->anchorX - g_Tilemap.scrollX.i.hi;
+                anchorY = chain->anchorY - g_Tilemap.scrollY.i.hi;
+                x = anchorX - endX;
+                y = anchorY - endY;
+                angle = ratan2(-y, -x);
+                sin = rsin(angle);
+                cos = rcos(angle);
+                for (j = 0; j < *length;) {
+                    j++;
+                    x = anchorX + (cos * (j * 6) >> 0xC);
+                    y = anchorY + (sin * (j * 6) >> 0xC);
+                    prim->x0 = x;
+                    prim->y0 = y;
+                    prim->drawMode = DRAW_UNK02;
+                    if (x < 0 || x > 0x100 || y < 0x10 || y > 0xF0) {
+                        prim->drawMode |= DRAW_HIDE;
+                    }
+                    if (y > endY) {
+                        prim->drawMode |= DRAW_HIDE;
+                    }
+                    primIndex++;
+                    prim = prim->next;
+                }
+            }
+        }
+        FntPrint("used_work %x\n", primIndex);
+        while (prim->next != NULL) {
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+        prim->tpage = 0x12;
+        prim->clut = 0x200;
+        prim->x0 = prim->y0 = 0;
+        prim->drawMode = DRAW_UNK02;
+        break;
+    }
+}
 
 extern EInit D_us_801804AC;
 extern u8 D_us_80180854[];

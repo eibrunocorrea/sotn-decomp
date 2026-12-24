@@ -836,6 +836,14 @@ typedef struct {
     /* 0xA6 */ s16 rotVel;
 } ET_Beelzebub;
 
+typedef struct {
+    /* 0x7C */ struct Primitive* prim;
+    /* 0x80 */ s32 : 32;
+    /* 0x84 */ s16 lengths[7];
+    /* 0x92 */ char pad_92[0xE];
+    /* 0xA0 */ struct Entity* parent;
+} ET_BeelzebubChains;
+
 typedef struct ET_CastleDoor {
     /* 0x7C */ struct Primitive* prim;
     /* 0x80 */ s16 timer;
@@ -5216,6 +5224,7 @@ typedef union { // offset=0x7C
     ET_80192998 e_80192998;
     ET_ExplosionPuffOpaque opaquePuff;
     ET_Beelzebub beelzebub;
+    ET_BeelzebubChains beelzebubChains;
     ET_FireWarg fireWarg;
     ET_FireWargHelper fireWargHelper;
     ET_ShuttingWindow shuttingWindow;
