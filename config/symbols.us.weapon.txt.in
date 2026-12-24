@@ -33,7 +33,6 @@ g_WeaponCluts = 0x8017B044; // type:func rom:0x131000 allow_duplicated:True
 g_WeaponCluts = 0x8017A2A0; // type:func rom:0x138000 allow_duplicated:True
 g_WeaponCluts = 0x8017A370; // type:func rom:0x13F000 allow_duplicated:True
 g_WeaponCluts = 0x8017AC50; // type:func rom:0x146000 allow_duplicated:True
-g_WeaponCluts = 0x8017A548; // type:func rom:0x14D000 allow_duplicated:True
 g_WeaponCluts = 0x8017B038; // type:func rom:0x154000 allow_duplicated:True
 g_WeaponCluts = 0x8017B144; // type:func rom:0x15B000 allow_duplicated:True
 g_WeaponCluts = 0x8017B068; // type:func rom:0x162000 allow_duplicated:True

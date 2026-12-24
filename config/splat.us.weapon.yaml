@@ -903,7 +903,6 @@ segments:
     subsegments:
       - [0x14D000, .data, w_init]
       - [0x14D040, .data, w_047]
-      - [0x14D228, data, w_047]
       - [0x14D550, .data, left_hand]
       - [0x14D554, .rodata, w_047]
       - [0x14D568, c, w_047]
