@@ -576,7 +576,257 @@ void func_us_801B24CC(void) {
     }
 }
 
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B2690);
+Primitive* func_us_801B2690(OlroxPrim* part, Primitive* prim, u8 side) {
+    u16 clut;
+    s16 scrollY;
+    s16 x0;
+    s16 x1;
+    s16 x2;
+    s16 x3;
+    s16 x4;
+    s16 x5;
+    s16 y0;
+    s16 y1;
+    s16 y2;
+    s16 y3;
+    s16 y4;
+    s16 y5;
+    s32 endX;
+    s32 endY;
+    s16 midAngle;
+    s16 angle1;
+    s16 angle2;
+    s16 angle;
+    s16 length;
+    s16 turn;
+    s32 posX;
+    s32 posY;
+    s32 midX;
+    s32 midY;
+
+    if (!D_us_801CE5B0) {
+        scrollY = g_Tilemap.scrollY.i.hi;
+    } else {
+        scrollY = 0xE0;
+    }
+    if (side) {
+        clut = 0x20B;
+    } else {
+        clut = 0x218;
+    }
+    side *= 2;
+    posX = g_CurrentEntity->posX.i.hi;
+    posY = g_CurrentEntity->posY.i.hi + 4;
+    midX = part->unk28.i.hi;
+    midY = part->unk2C.i.hi;
+    endX = part->unk1C.i.hi;
+    endY = part->unk20.i.hi;
+    angle1 = part->unk0C;
+    if (g_CurrentEntity->facingLeft) {
+        angle1 = -angle1;
+    } else {
+        angle1 += ROT(180);
+    }
+    angle2 = part->unk10;
+    if (g_CurrentEntity->facingLeft) {
+        angle2 = -angle2;
+    } else {
+        angle2 += ROT(180);
+    }
+    midAngle = angle1 + (angle2 - angle1) / 2;
+    x2 = rcos(angle1) * 12 >> 12;
+    x5 = -x2;
+    y2 = -(rsin(angle1) * 12) >> 12;
+    y5 = -y2;
+    x2 += posX;
+    y2 += posY;
+    x5 += posX;
+    y5 += posY;
+    x1 = x4 = midX;
+    y1 = y4 = midY;
+    if (!g_CurrentEntity->facingLeft) {
+        angle = angle1 + ROT(180) - angle2;
+        if (angle > ROT(90)) {
+            angle = ROT(90);
+        }
+    } else {
+        angle = part->unk0C + ROT(180) - part->unk10;
+        if (angle > ROT(90)) {
+            angle = ROT(90);
+        }
+    }
+    length = 12;
+    length += rcos(angle) * 24 >> 12;
+    x1 += rcos(midAngle) * 12 >> 12;
+    y1 += -(rsin(midAngle) * 12) >> 12;
+    x4 -= length * rcos(midAngle) >> 12;
+    y4 -= -(length * rsin(midAngle)) >> 12;
+    x0 = x3 = endX;
+    y0 = y3 = endY;
+    x0 += rcos(angle2) * 6 >> 12;
+    y0 += -(rsin(angle2) * 6) >> 12;
+    x3 += -(rcos(angle2) * 6) >> 12;
+    y3 += rsin(angle2) * 6 >> 12;
+    prim->tpage = 0x14;
+    prim->clut = clut;
+    prim->u0 = 0x4C;
+    prim->u1 = 0x6C;
+    prim->u2 = 0x5C;
+    prim->u3 = 0x6C;
+    prim->v0 = 0x72;
+    prim->v1 = 0x64;
+    prim->v2 = 0x80;
+    prim->v3 = 0x80;
+    prim->x0 = x1;
+    prim->x1 = x2;
+    prim->x2 = x4;
+    prim->x3 = x5;
+    prim->y0 = y1;
+    prim->y1 = y2;
+    prim->y2 = y4;
+    prim->y3 = y5;
+    prim->priority = side + D_us_801CE56C;
+    prim->drawMode = DRAW_UNK02;
+    prim = prim->next;
+    prim->tpage = 0x14;
+    prim->clut = clut;
+    prim->u0 = 0x74;
+    prim->u1 = 0x68;
+    prim->u2 = 0x80;
+    prim->u3 = 0x76;
+    prim->v0 = 0x4E;
+    prim->v1 = 0x30;
+    prim->v2 = 0x46;
+    prim->v3 = 0x20;
+    prim->x0 = x0;
+    prim->x1 = x1;
+    prim->x2 = x3;
+    prim->x3 = x4;
+    prim->y0 = y0;
+    prim->y1 = y1;
+    prim->y2 = y3;
+    prim->y3 = y4;
+    prim->priority = side + D_us_801CE56C;
+    prim->drawMode = DRAW_UNK02;
+    prim = prim->next;
+    angle = part->unk10;
+    if (g_CurrentEntity->facingLeft) {
+        angle = ROT(180) - angle;
+    }
+    x5 = part->unk1C.i.hi;
+    y5 = part->unk20.i.hi;
+    x5 += rcos(angle) * 8 >> 12;
+    y5 += -(rsin(angle) * 8) >> 12;
+    turn = -ROT(90);
+    if (g_CurrentEntity->facingLeft) {
+        turn = -turn;
+    }
+    x5 += rcos(angle + turn) * 4 >> 12;
+    y5 += -(rsin(angle + turn) * 4) >> 12;
+    if ((s16)(y5 + scrollY) >= 0x1CE) {
+        y5 = 0x1D0 - scrollY;
+        angle = g_CurrentEntity->facingLeft ? ROT(180) : 0;
+    }
+    x4 = x5;
+    y4 = y5;
+    y4 -= rsin(angle - ROT(180)) * 16 >> 12;
+    if ((s16)(y4 + scrollY) >= 0x1D0) {
+        y4 = y5 + scrollY - 0x1D0;
+        if (!g_CurrentEntity->facingLeft) {
+            x4 -= SquareRoot0(0x100 - y4 * y4);
+        } else {
+            x4 += SquareRoot0(0x100 - y4 * y4);
+        }
+        angle = ratan2(-y4, x5 - x4);
+        y4 = 0x1D0 - scrollY;
+        turn = ROT(90);
+        if (g_CurrentEntity->facingLeft) {
+            turn = -turn;
+        }
+        x2 = x5 + (rcos(angle + turn) * 16 >> 12);
+        y2 = y5 - (rsin(angle + turn) * 16 >> 12);
+    } else {
+        x4 += rcos(angle - ROT(180)) * 16 >> 12;
+        turn = ROT(90);
+        if (g_CurrentEntity->facingLeft) {
+            turn = -turn;
+        }
+        x2 = x5 + (rcos(angle + turn) * 16 >> 12);
+        y2 = y5 - (rsin(angle + turn) * 16 >> 12);
+    }
+    x1 = x4;
+    y1 = y4;
+    if (!g_CurrentEntity->facingLeft) {
+        x1 += rcos(angle / 2 + ROT(90)) * 16 >> 12;
+        y1 += -(rsin(angle / 2 + ROT(90)) * 16) >> 12;
+    } else {
+        x1 += rcos(angle / 2) * 16 >> 12;
+        y1 += -(rsin(angle / 2) * 16) >> 12;
+    }
+    x3 = x4;
+    y3 = y4;
+    y3 -= rsin(angle + ROT(180)) * 24 >> 12;
+    if ((s16)(y3 + scrollY) >= 0x1D0) {
+        y3 = y4 + scrollY - 0x1D0;
+        if (!g_CurrentEntity->facingLeft) {
+            x3 -= SquareRoot0(0x240 - y3 * y3);
+        } else {
+            x3 += SquareRoot0(0x240 - y3 * y3);
+        }
+        angle = ratan2(-y3, x4 - x3);
+        y3 = 0x1D0 - scrollY;
+    } else {
+        x3 += rcos(angle + ROT(180)) * 24 >> 12;
+    }
+    turn = ROT(90);
+    if (g_CurrentEntity->facingLeft) {
+        turn = -turn;
+    }
+    x0 = x3 + (rcos(angle + turn) * 16 >> 12);
+    y0 = y3 + (-(rsin(angle + turn) * 16) >> 12);
+    prim->tpage = 0x14;
+    prim->clut = clut;
+    prim->u0 = 0xD8;
+    prim->u1 = 0xF0;
+    prim->u2 = 0xD8;
+    prim->u3 = 0xF0;
+    prim->v0 = 0x50;
+    prim->v1 = 0x50;
+    prim->v2 = 0x5E;
+    prim->v3 = 0x5E;
+    prim->x0 = x0;
+    prim->x1 = x1;
+    prim->x2 = x3;
+    prim->x3 = x4;
+    prim->y0 = y0;
+    prim->y1 = y1;
+    prim->y2 = y3;
+    prim->y3 = y4;
+    prim->priority = side + (D_us_801CE56C + 1);
+    prim->drawMode = DRAW_UNK02;
+    prim = prim->next;
+    prim->tpage = 0x14;
+    prim->clut = clut;
+    prim->u0 = 0xF0;
+    prim->u1 = 0xFF;
+    prim->u2 = 0xF0;
+    prim->u3 = 0xFF;
+    prim->v0 = 0x50;
+    prim->v1 = 0x50;
+    prim->v2 = 0x5E;
+    prim->v3 = 0x5E;
+    prim->x0 = x1;
+    prim->x1 = x2;
+    prim->x2 = x4;
+    prim->x3 = x5;
+    prim->y0 = y1;
+    prim->y1 = y2;
+    prim->y2 = y4;
+    prim->y3 = y5;
+    prim->priority = side + (D_us_801CE56C + 1);
+    prim->drawMode = DRAW_UNK02;
+    return prim->next;
+}
 
 Primitive* func_us_801B30AC(Primitive* prim) {
     s16 baseX;
