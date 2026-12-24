@@ -1307,7 +1307,29 @@ void func_us_801BC3E0(Entity* self) {
     self->hitFlags = 0;
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BC4F8);
+extern EInit D_us_80180424;
+
+void func_us_801BC4F8(Entity* self) {
+    if (RIC.step != PL_S_BLADEDASH) {
+        DestroyEntity(self);
+    } else {
+        self->posX.i.hi = RIC.posX.i.hi;
+        self->posY.i.hi = RIC.posY.i.hi;
+        self->facingLeft = RIC.facingLeft;
+        if (self->step == 0) {
+            InitializeEntity(D_us_80180424);
+            self->flags = FLAG_UNK_10000000 | FLAG_POS_CAMERA_LOCKED;
+            self->hitboxWidth = self->hitboxHeight = 20;
+            self->hitboxWidth = self->hitboxHeight = 12;
+            self->hitboxOffX = self->hitboxOffY = 0;
+            self->ext.subweapon.subweaponId = PL_W_BIBLE_BEAM;
+            self->step++;
+        }
+        if (RIC.pose > 18) {
+            DestroyEntity(self);
+        }
+    }
+}
 
 INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BC5C8);
 
