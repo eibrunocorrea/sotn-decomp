@@ -511,7 +511,7 @@ void func_us_801936FC(Entity* self) {
     s32 dx, dy;
     s32 dist;
 
-    self->rotate += 0x10;
+    self->rotate += ROT(1.40625);
     if (g_BossMgrState & BOSS_MGR_DEFEAT) {
         self->flags |= FLAG_DEAD;
     }
@@ -657,8 +657,7 @@ void func_us_80193C2C(Entity* self) {
     case 1:
         parent = self->ext.beelzebub.parent;
         if (parent->flags & FLAG_DEAD) {
-            parent = self->ext.beelzebub.parent =
-                parent->ext.beelzebub.parent;
+            parent = self->ext.beelzebub.parent = parent->ext.beelzebub.parent;
         }
         x = parent->posX.i.hi;
         y = parent->posY.i.hi;
@@ -670,8 +669,7 @@ void func_us_80193C2C(Entity* self) {
     case 2:
         AnimateEntity(D_us_80180870, self);
         MoveEntity();
-        angle =
-            LimitAngleChange(0x18, self->ext.beelzebub.angle, self->rotate);
+        angle = LimitAngleChange(0x18, self->ext.beelzebub.angle, self->rotate);
         self->velocityX = rcos((s16)angle) * 0x18;
         self->velocityY = rsin((s16)angle) * 0x18;
         self->ext.beelzebub.angle = angle;
@@ -736,8 +734,7 @@ void func_us_80193E24(Entity* self) {
         }
         AnimateEntity(D_us_80180878, self);
         MoveEntity();
-        angle =
-            LimitAngleChange(0x20, self->rotate, self->ext.beelzebub.angle);
+        angle = LimitAngleChange(0x20, self->rotate, self->ext.beelzebub.angle);
         self->velocityX = rcos((s16)angle) * 4;
         self->velocityY = rsin((s16)angle) * 4;
         self->rotate = angle;
