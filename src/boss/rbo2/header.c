@@ -23,3 +23,7 @@ AbbreviatedOverlay g_BossOverlay = {
     .gfxBanks = gfxBanks,
     .UpdateStageEntities = UpdateStageEntities,
 };
+
+#if TARGET != TARGET_PSP
+STATIC_PAD_BSS(0x60);
+#endif

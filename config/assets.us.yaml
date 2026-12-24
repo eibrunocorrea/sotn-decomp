@@ -2581,6 +2581,50 @@ files:
     asset_path: assets/boss/rbo2
     src_path: src/boss/rbo2
     splat_config_path: config/splat.us.borbo2.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, us/sprite_banks]
+          - [0x8C, paldef, palette_def]
+          - [0xC8, layers, layers]
+          - [0xF0, gfx_banks, us/graphics_banks]
+          - [0x1F0, layout, entity_layouts]
+          - [0x398, skip]
+          - [0x174C, rooms, rooms]
+          - [0x1768, skip]
+          - [0x1878, cutscene, cutscene_script_psx]
+          - [0x1982, cutscene_events, cutscene_events]
+          - [0x1990, cmpgfx, D_us_80181990, 128, 128, 4] # unused
+          - [0x1CD4, cmpgfx, D_us_80181CD4, 128, 128, 4] # unused
+          - [0x2278, cmpgfx, D_us_80182278, 128, 128, 4]
+          - [0x327C, cmpgfx, D_us_8018327C, 128, 128, 4]
+          - [0x43A4, cmpgfx, D_us_801843A4, 128, 128, 4]
+          - [0x5420, cmpgfx, D_us_80185420, 128, 128, 4]
+          - [0x60D0, cmpgfx, D_us_801860D0, 128, 128, 4]
+          - [0x6FEC, cmpgfx, D_us_80186FEC, 128, 128, 4]
+          - [0x7F1C, cmpgfx, D_us_80187F1C, 128, 128, 4]
+          - [0x8C90, cmpgfx, D_us_80188C90, 128, 128, 4]
+          - [0x92E8, cmpgfx, D_us_801892E8, 128, 128, 4]
+          - [0x9E34, cmpgfx, D_us_80189E34, 128, 128, 4]
+          - [0xA314, cmpgfx, D_us_8018A314, 128, 128, 4]
+          - [0xACC0, cmpgfx, D_us_8018ACC0, 128, 128, 4]
+          - [0xBBB8, cmpgfx, D_us_8018BBB8, 128, 128, 4]
+          - [0xC2A8, cmpgfx, D_us_8018C2A8, 128, 128, 4]
+          - [0xD224, rawgfx, cutscene_death, 48, 72, 8, 0xF3C4]
+          - [0xDFA4, rawgfx, cutscene_alucard, 48, 72, 8, 0xF1C4]
+          - [0xED24, palette, D_us_8018ED24, 16] # 0x2E0
+          - [0xEF24, palette, D_us_8018EF24, 16] # unused
+          - [0xEFE4, palette, D_us_8018EFE4, 16] # 0x200
+          - [0xF1C4, palette, D_us_8018F1C4, 16] # 0x210
+          - [0xF2C4, palette, D_us_8018F2C4, 16] # unused
+          - [0xF3C4, palette, D_us_8018F3C4, 16] # 0x218
+          - [0xF4C4, palette, D_us_8018F4C4, 16] # unused
+          - [0xF5C4, skip] # tilemap referenced by the layers
+          - [0xF9C4, tiledef, rload] # 0x100 tiles per section
+          - [0xFDD4, skip] # tile definition referenced by the layers
+          - [0x13DE4, tiledef, rsave] # 0x1000 tiles per section
+          - [0x17DF4, skip]
   - target: disks/us/BOSS/RBO3/RBO3.BIN
     asset_path: assets/boss/rbo3
     src_path: src/boss/rbo3
