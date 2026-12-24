@@ -2542,6 +2542,36 @@ files:
     asset_path: assets/boss/bo7
     src_path: src/boss/bo7
     splat_config_path: config/splat.us.bobo7.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x40, sprite_banks, us/sprite_banks]
+          - [0xA0, paldef, palette_def]
+          - [0xC4, layers, layers]
+          - [0xEC, gfx_banks, us/graphics_banks]
+          - [0x1BC, layout, entity_layouts]
+          - [0x364, skip]
+          - [0x1404, rooms, rooms]
+          - [0x1420, skip]
+          - [0x1514, cmpgfx, D_us_80181514, 128, 128, 4]
+          - [0x1944, cmpgfx, D_us_80181944, 128, 128, 4]
+          - [0x1E9C, cmpgfx, D_us_80181E9C, 128, 128, 4]
+          - [0x2848, cmpgfx, D_us_80182848, 128, 128, 4]
+          - [0x3740, cmpgfx, D_us_80183740, 128, 128, 4]
+          - [0x3E30, cmpgfx, D_us_80183E30, 128, 128, 4]
+          - [0x4DAC, cmpgfx, D_us_80184DAC, 128, 128, 4]
+          - [0x5388, cmpgfx, D_us_80185388, 128, 128, 4]
+          - [0x5EEC, cmpgfx, D_us_80185EEC, 128, 128, 4]
+          - [0x6B1C, cmpgfx, D_us_80186B1C, 128, 128, 4]
+          - [0x7678, cmpgfx, D_us_80187678, 128, 128, 4]
+          - [0x7D00, palette, D_us_80187D00, 16]
+          - [0x7F00, palette, D_us_80187F00, 16]
+          - [0x7FC0, palette, D_us_80187FC0, 16]
+          - [0x8020, skip]
+          - [0x8420, tiledef, load]
+          - [0x8830, tiledef, save]
+          - [0xC840, skip]
   - target: disks/us/BOSS/RBO0/RBO0.BIN
     asset_path: assets/boss/rbo0
     src_path: src/boss/rbo0
