@@ -940,7 +940,6 @@ segments:
     subsegments:
       - [0x15B000, .data, w_init]
       - [0x15B040, .data, w_049]
-      - [0x15BC00, data, w_049]
       - [0x15C148, .data, left_hand]
       - [0x15C14C, c, w_049]
       - [0x15D8CC, .bss, w_049]
