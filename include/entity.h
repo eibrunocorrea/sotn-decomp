@@ -933,7 +933,7 @@ typedef struct {
     /* 0xB4 */ u16 unkB4[2];
 } ET_Galamoth;
 
-// func_us_8019C7B8_from_rcen (rbo8), the lightning between two orbs
+// func_us_801983EC and func_us_8019C7B8_from_rcen (rbo8) lightning
 typedef struct {
     /* 0x7C */ struct Primitive* prim;
     /* 0x80 */ struct Primitive* primTwo;
@@ -943,7 +943,7 @@ typedef struct {
     /* 0x89 */ u8 : 8;
     /* 0x8A */ u16 : 16;
     /* 0x8C */ s16 segmentsBeforeAim;
-    /* 0x8E */ u16 : 16;
+    /* 0x8E */ s16 reach;
     /* 0x90 */ u32 : 32;
     /* 0x94 */ u32 : 32;
     /* 0x98 */ u32 : 32;

@@ -1014,7 +1014,186 @@ void func_us_80198210(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_801983EC);
+void func_us_801983EC(Entity* self) {
+    Primitive* prim;
+    Primitive* primTwo;
+    s32 posX;
+    Entity* entity;
+    s32 posY;
+    s16 tempAngle;
+    s16 boltAngle;
+    s32 i;
+    u8 closeToTarget;
+    s16 angle;
+    s32 primIndex;
+    s32 sp34;
+
+    if (D_us_80180C0C != 0) {
+        DestroyEntity(self);
+        return;
+    }
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitInteractable);
+        self->ext.galamothLightning.reach = -0x80;
+        primIndex = g_api.AllocPrimitives(PRIM_GT4, 0x28);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.galamothLightning.prim = prim;
+        self->ext.galamothLightning.primTwo = prim;
+
+        i = 0;
+        while (prim != NULL) {
+            prim->tpage = 0x1A;
+            prim->clut = 0x194;
+            prim->u0 = prim->u1 = (i * 0x10) + 0x90;
+            prim->u2 = prim->u3 = prim->u0 + 0x10;
+            prim->v0 = prim->v2 = 0xD0;
+            prim->v1 = prim->v3 = 0xC0;
+            PGREY(prim, 0) = 0x50;
+            LOW(prim->r1) = LOW(prim->r0);
+            LOW(prim->r2) = LOW(prim->r0);
+            LOW(prim->r3) = LOW(prim->r0);
+            prim->priority = self->zPriority - 1;
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+
+            if (++i > 5) {
+                i = 0;
+            }
+        }
+        // fallthrough
+    case 1:
+        prim = self->ext.galamothLightning.prim;
+        prim->x0 = self->posX.i.hi;
+        prim->y0 = self->posY.i.hi;
+        prim->x1 = prim->x0;
+        prim->y1 = prim->y1 - 0x10;
+        prim->x2 = self->posX.i.hi;
+        prim->y2 = self->posY.i.hi;
+        prim->x3 = prim->x2;
+        prim->y3 = prim->y2 - 0x10;
+        self->ext.galamothLightning.primTwo = prim;
+        self->ext.galamothLightning.boltAngle = ROT(270);
+        self->ext.galamothLightning.segmentsBeforeAim = 0;
+        self->step++;
+        // fallthrough
+    case 2:
+        for (i = 0; i < 6; i++) {
+            prim = self->ext.galamothLightning.primTwo;
+            boltAngle = self->ext.galamothLightning.boltAngle;
+            if (self->facingLeft) {
+                posX = self->posX.i.hi + self->ext.galamothLightning.reach;
+            } else {
+                posX = self->posX.i.hi - self->ext.galamothLightning.reach;
+            }
+            posY = 0x1C0 - g_Tilemap.scrollY.i.hi;
+            posX = posX - prim->x2;
+            posY = posY - prim->y2;
+
+            if (posY < 0) {
+                prim->y2 = prim->y3 = 0x1C0 - g_Tilemap.scrollY.i.hi;
+                self->step = 3;
+                return;
+            }
+
+            if (abs(posX) < 0x40 && abs(posY) < 0x40) {
+                closeToTarget = true;
+            } else {
+                closeToTarget = false;
+            }
+
+            if (!self->ext.galamothLightning.segmentsBeforeAim) {
+                self->ext.galamothLightning.segmentsBeforeAim = 4;
+
+                if (closeToTarget) {
+                    self->ext.galamothLightning.segmentsBeforeAim = 2;
+                }
+
+                angle = ratan2(-posY, posX);
+                tempAngle = angle - boltAngle;
+                if (tempAngle > ROT(180)) {
+                    tempAngle = tempAngle - ROT(360);
+                }
+
+                if (tempAngle < ROT(-180)) {
+                    tempAngle = tempAngle + ROT(360);
+                }
+
+                if (!closeToTarget) {
+                    tempAngle /= 4;
+                } else {
+                    tempAngle /= 2;
+                }
+                self->ext.galamothLightning.angleStep = tempAngle;
+            }
+
+            boltAngle += self->ext.galamothLightning.angleStep;
+            if (!closeToTarget) {
+                boltAngle += (0xC0 - ((Random() & 3) << 7));
+            }
+            boltAngle &= 0xFFF;
+
+            primTwo = prim->next;
+            if (primTwo == NULL) {
+                self->step = 3;
+                return;
+            }
+
+            LOW(primTwo->x0) = LOW(prim->x2);
+            LOW(primTwo->x1) = LOW(prim->x3);
+            self->ext.galamothLightning.boltAngle = boltAngle;
+            self->ext.galamothLightning.primTwo = primTwo;
+            posX = (rcos(boltAngle) * 0xC) >> 0xC;
+            posY = -((rsin(boltAngle) * 0xC) >> 0xC);
+            primTwo->x2 = primTwo->x0 + posX;
+            primTwo->y2 = primTwo->y0 + posY;
+
+            tempAngle = boltAngle - ROT(90);
+            sp34 = 0x10;
+            posX = (sp34 * rcos(tempAngle)) >> 0xC;
+            posY = -((sp34 * rsin(tempAngle)) >> 0xC);
+            primTwo->drawMode = DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS |
+                                DRAW_UNK02 | DRAW_TRANSP;
+            posX = primTwo->x3 = primTwo->x2 + posX;
+            posY = primTwo->y3 = primTwo->y2 + posY;
+
+            entity = &PLAYER;
+            posX = posX - entity->posX.i.hi;
+            posY = posY - entity->posY.i.hi;
+
+            if (abs(posX) < 12 && abs(posY) < 12) {
+                entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+                if (entity != NULL) {
+                    CreateEntityFromCurrentEntity(E_ID(UNK_1D), entity);
+                    entity->posX.i.hi = primTwo->x3;
+                    entity->posY.i.hi = primTwo->y3;
+                }
+            }
+            self->ext.galamothLightning.segmentsBeforeAim--;
+        }
+        break;
+
+    case 3:
+        prim = self->ext.galamothLightning.prim;
+        while (prim != NULL) {
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+        self->ext.galamothLightning.reach += 8;
+        self->step = 1;
+        if (self->ext.galamothLightning.reach > 0x80) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 void func_us_80198964(Entity* self) {
     Entity* entity;
