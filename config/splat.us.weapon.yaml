@@ -472,7 +472,6 @@ segments:
     subsegments:
       - [0xAC000, .data, w_init]
       - [0xAC040, .data, w_024]
-      - [0xAC804, data, w_024]
       - [0xACD50, .data, left_hand]
       - [0xACD54, .rodata, w_024]
       - [0xACDE0, c, w_024]
