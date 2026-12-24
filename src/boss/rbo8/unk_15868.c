@@ -1067,8 +1067,7 @@ void func_us_80197B1C(Entity* self) {
                 g_api.enemyDefs[ENEMY_GALAMOTH_UNK_CA].attackElement;
         } else {
             self->attack = g_api.enemyDefs[ENEMY_GALAMOTH].attack;
-            self->attackElement =
-                g_api.enemyDefs[ENEMY_GALAMOTH].attackElement;
+            self->attackElement = g_api.enemyDefs[ENEMY_GALAMOTH].attackElement;
         }
         FntPrint("attack %x\n", self->attackElement);
         break;
