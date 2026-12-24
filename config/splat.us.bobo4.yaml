@@ -71,12 +71,12 @@ segments:
       - [0x136C, .data, unk_49A6C]
       - [0x14B0, .data, unk_49A6C] # factory blueprint
       - [0x2028, .data, doppleganger_anim] # animation
-      - [0x4098, data, doppleganger_anim]
+      - [0x4098, .data, dop_weapon_anim]
       - [0x4290, .data, e_life_up]
       - [0x42E4, .data, gen/e_layout]
       - [0x435C, .data, spritesheets] # doppleganger_sprites, bat_form_sprites
       - [0x2BEA0, .data, stage_data]
-      - [0x30A78, data] # small animationframe sets, unimportable
+      - [0x30A78, .data, spriteparts]
       - [0x340E4, .rodata, doors]
       - [0x34188, .rodata, unk_365FC]
       - [0x341A8, .rodata, e_red_door]
@@ -117,7 +117,7 @@ segments:
       - [0x52850, c, e_life_up]
       - [0x53104, .bss, doors]
       - [0x53110, .bss, create_entity]
-      - [0x53120, bss] # unused
+      - [0x53120, .bss, bss_unused]
       - [0x53D24, .bss, doppleganger]
       - [0x53D30, .bss, unk_465F0]
       - [0x53D4C, .bss, unk_49A6C]
