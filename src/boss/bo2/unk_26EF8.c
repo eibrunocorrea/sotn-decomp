@@ -5,11 +5,128 @@ extern EInit g_EInitSpawner;
 extern EInit g_EInitCommon;
 extern u32 g_CutsceneFlags;
 extern s32 g_SkipCutscene;
+extern s32 D_us_80180AAC;
+extern s32 D_us_80180B74;
 extern AnimateEntityFrame D_us_80180C28[];
 extern AnimateEntityFrame D_us_80180C30[];
 extern AnimateEntityFrame D_us_80180C50[];
+extern AnimateEntityFrame D_us_80180C8C[];
+extern AnimateEntityFrame D_us_80180C98[];
 
-INCLUDE_ASM("boss/bo2/nonmatchings/unk_26EF8", func_us_801A6EF8);
+// Walks the player in, runs the intro cutscene and hands the control back
+void func_us_801A6EF8(Entity* self) {
+    Tilemap* tilemap = &g_Tilemap;
+    Entity* player = &PLAYER;
+    s16 x = player->posX.i.hi + tilemap->scrollX.i.hi;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitSpawner);
+        self->animSet = ANIMSET_DRA(0);
+        break;
+    case 1:
+        if (x > 0x60 || self->params) {
+            if (!self->params) {
+                D_us_80180B74 = 1;
+                player->posX.i.hi = 0x60;
+            }
+            g_PauseAllowed = false;
+            g_unkGraphicsStruct.pauseEnemies = 1;
+            if (g_Player.status & PLAYER_STATUS_BAT_FORM) {
+                g_Player.padSim = PAD_R1;
+            } else if (g_Player.status & PLAYER_STATUS_MIST_FORM) {
+                g_Player.padSim = PAD_L1;
+            } else if (g_Player.status & PLAYER_STATUS_WOLF_FORM) {
+                g_Player.padSim = PAD_R2;
+            } else {
+                g_Player.padSim = PAD_NONE;
+            }
+            g_Player.demo_timer = 1;
+            if (self->params) {
+                self->step = 6;
+            } else {
+                g_CutsceneFlags |= 1;
+                self->step++;
+            }
+        }
+        break;
+    case 2:
+        g_Player.padSim = PAD_NONE;
+        if (g_Player.status & PLAYER_STATUS_WOLF_FORM) {
+            if (g_Timer & 1) {
+                g_Player.padSim = PAD_R2;
+            }
+        } else if (g_CutsceneFlags & 0x80) {
+            g_Player.padSim = PAD_RIGHT;
+            self->step++;
+        }
+        g_Player.demo_timer = 1;
+        break;
+    case 3:
+        if (x < 0xE8) {
+            g_Player.padSim = PAD_RIGHT;
+        } else {
+            g_Player.padSim = PAD_NONE;
+            player->posX.i.hi = 0xE8 - tilemap->scrollX.i.hi;
+            if (g_Status.wornEquipment[1] != ITEM_AXE_LORD_ARMOR) {
+                AnimateEntity(D_us_80180C8C, self);
+                player->animCurFrame = self->animCurFrame;
+            }
+            self->step = 4;
+        }
+        g_Player.demo_timer = 1;
+        break;
+    case 4:
+        if (g_Status.wornEquipment[1] != ITEM_AXE_LORD_ARMOR) {
+            AnimateEntity(D_us_80180C8C, self);
+            player->animCurFrame = self->animCurFrame;
+        }
+        g_Player.padSim = PAD_NONE;
+        g_Player.demo_timer = 1;
+        if (g_CutsceneFlags & 0x40) {
+            SetStep(5);
+        }
+        break;
+    case 5:
+        if (!AnimateEntity(D_us_80180C98, self)) {
+            g_PauseAllowed = true;
+            g_unkGraphicsStruct.pauseEnemies = 0;
+            D_us_80180AAC = 1;
+            DestroyEntity(self);
+            break;
+        }
+        if (g_Status.wornEquipment[1] != ITEM_AXE_LORD_ARMOR) {
+            player->animCurFrame = self->animCurFrame;
+        }
+        g_Player.padSim = PAD_NONE;
+        g_Player.demo_timer = 1;
+        break;
+    case 6:
+        if (g_Player.status & PLAYER_STATUS_WOLF_FORM && g_Timer & 1) {
+            g_Player.padSim = PAD_R2;
+        }
+        if (g_Player.vram_flag & TOUCHING_GROUND) {
+            g_CutsceneFlags |= 1;
+            self->step++;
+        }
+        g_Player.padSim = PAD_NONE;
+        g_Player.demo_timer = 1;
+        break;
+    case 7:
+        if (g_Player.status & PLAYER_STATUS_WOLF_FORM && g_Timer & 1) {
+            g_Player.padSim = PAD_R2;
+        }
+        if (g_CutsceneFlags & 0x1000) {
+            g_PauseAllowed = true;
+            g_unkGraphicsStruct.pauseEnemies = 0;
+            DestroyEntity(self);
+            break;
+        }
+        g_Player.padSim = PAD_NONE;
+        g_Player.demo_timer = 1;
+        break;
+    }
+}
 
 // Actor shown during the intro cutscene
 void func_us_801A7340(Entity* self) {
