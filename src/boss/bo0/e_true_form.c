@@ -5,22 +5,99 @@
 extern s16* sprites_bo0_5[];
 extern EInit D_us_80180708;
 extern EInit D_us_80180714;
-extern s32 D_us_80181190;
 extern s32 D_us_801CE5B0;
+
+#if TARGET == TARGET_PSP
+extern s32 D_us_80181190;
 extern s32 D_us_801CE56C;
-extern s16 D_us_80181194[][7];
-extern s16 D_us_801811CC[][4];
-extern s16 D_us_801811D0[][4];
-extern s16 D_us_801811EC[][4];
-extern u8 D_us_8018120C[];
-extern u8 D_us_80181220[];
-extern u8 D_us_80181234[];
 extern s16 D_us_80181288[];
 extern s16 D_us_80181298[];
 extern s16 D_us_801812A8[];
 extern s16 D_us_801812B8[];
 extern s16* D_us_801812D0[];
 extern s16 D_us_801812D8[];
+#else
+// set when the boss dies, read by the boss doors
+s32 D_us_80181190 = 0;
+
+static s16 D_us_80181194[][7] = {
+    {0x0002, 0x0000, 0x0050, 0x0010, -0x0360, 0x000E, -0x00E0},
+    {0x0002, 0x0028, 0x0050, 0x0010, -0x0360, 0x000E, -0x00E0},
+    {-0x0001, 0x0040, 0x0020, 0x0010, -0x0360, 0x0013, -0x00B0},
+    {-0x0002, 0x00D7, 0x0000, 0x000E, -0x02C0, 0x0012, -0x0160},
+};
+
+static s16 D_us_801811CC[][4] = {
+    {0x0040, 0x0180, -0x0200, 0},
+    {0x0100, -0x00C0, -0x0030, 0},
+    {0x0080, 0x0200, -0x0180, 0},
+    {0x00C0, -0x0080, -0x0010, 0},
+};
+
+static s16 D_us_801811EC[][4] = {
+    {0x0080, 0x0140, 0x0004, 0x0014},
+    {0x0100, 0x01C0, 0x0008, 0x0010},
+    {0x0180, 0x0200, 0x000C, 0x000C},
+    {0x0200, 0x0300, 0x001C, 0x0004},
+};
+
+static u8 D_us_8018120C[] = {
+    0x30, 0x01, 0x0C, 0x01, 0x0C, 0x02, 0x0C, 0x01, 0x0C,
+    0x02, 0x0C, 0x01, 0x0C, 0x01, 0x0C, 0x01, 0x00, 0x00,
+};
+
+static u8 D_us_80181220[] = {
+    0x08, 0x01, 0x08, 0x02, 0x08, 0x03, 0x08, 0x02, 0x08,
+    0x04, 0x08, 0x05, 0x08, 0x06, 0x08, 0x03, 0x00, 0x00,
+};
+
+static u8 D_us_80181234[] = {
+    0x08, 0x01, 0x08, 0x02, 0x08, 0x03, 0x08, 0x04, 0x08,
+    0x03, 0x08, 0x05, 0x08, 0x03, 0x08, 0x02, 0xFF, 0x00,
+};
+
+// angles of the tail segments, one set per pose
+static s16 D_us_80181248[] = {
+    -0x0200, -0x00C0, 0x00C0, 0x0280, 0x0180, -0x0100, -0x0200, -0x0300,
+};
+
+static s16 D_us_80181258[] = {
+    0x0000, 0x0200, 0x0100, 0x0000, -0x0200, -0x0300, 0x0000, 0x0200,
+};
+
+static s16 D_us_80181268[] = {
+    -0x0340, -0x0220, -0x01C0, -0x0080, 0x0180, 0x0240, 0x0040, -0x0140,
+};
+
+static s16 D_us_80181278[] = {
+    -0x0100, 0x01C0, 0x0300, 0x0180, 0x0000, -0x0200, -0x0400, -0x0480,
+};
+
+static s16 D_us_80181288[] = {
+    -0x01A0, -0x0200, -0x0280, -0x02C0, -0x0300, -0x0340, -0x0380, -0x0400,
+};
+
+static s16 D_us_80181298[] = {
+    -0x0180, -0x01C0, -0x0240, -0x02C0, -0x0300, -0x0320, -0x0300, -0x0200,
+};
+
+static s16 D_us_801812A8[] = {
+    -0x0080, 0x0000, 0x0080, 0x0100, 0x0200, 0x0240, 0x0200, 0x0180,
+};
+
+static s16 D_us_801812B8[] = {
+    -0x0180, -0x0280, -0x0380, -0x0400, -0x0480, -0x0500, -0x0580, -0x0600,
+};
+
+// unused
+static s16* D_us_801812C8[] = {D_us_80181248, D_us_80181258};
+
+static s16* D_us_801812D0[] = {D_us_80181268, D_us_80181278};
+
+static s16 D_us_801812D8[] = {0, 3, 7, 8, 9, 4};
+
+s32 D_us_801CE56C;
+#endif
 
 Primitive* FindFirstUnkPrim2(Primitive* prim, u8 index);
 s32 func_us_801B163C(s16* value, s16 target, s16 speed);
@@ -1978,7 +2055,7 @@ void func_us_801B551C(Entity* self) {
     case 2:
         self->animCurFrame = 2;
         if (func_801CDC80(
-                &self->rotate, D_us_801811D0[self->ext.et_801B551C.unkA8][0],
+                &self->rotate, D_us_801811CC[self->ext.et_801B551C.unkA8][2],
                 0x10)) {
             self->ext.et_801B551C.unkA9 = 1;
             self->step = 3;
