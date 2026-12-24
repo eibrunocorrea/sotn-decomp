@@ -1675,7 +1675,104 @@ void func_us_801C3FB0_from_no4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C4228_from_no4);
+void func_us_801C4228_from_no4(Entity* self) {
+    s32 scrollY;
+    s32 scrollX;
+    s32 primIndex;
+    s32 yOffset;
+    s32 yMax;
+    s32 xOffset;
+    Primitive* prim;
+
+    if (!self->step) {
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = 0;
+        primIndex = g_api.AllocPrimitives(PRIM_G4, 4);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.et_801C12B0.prim = prim;
+
+        while (prim != NULL) {
+            prim->priority = 0xC0;
+            prim->r0 = prim->r2 = prim->g0 = prim->g2 = prim->r1 = prim->r3 =
+                prim->g1 = prim->g3 = 0x10;
+            prim->b0 = prim->b2 = prim->b1 = prim->b3 = 0;
+            prim = prim->next;
+        }
+    }
+
+    prim = self->ext.et_801C12B0.prim;
+    scrollX = g_Tilemap.scrollX.i.hi;
+    scrollY = g_Tilemap.scrollY.i.hi;
+    if (scrollX < 0x70) {
+        xOffset = PLAYER.posX.i.hi - 0x10;
+    } else {
+        xOffset = 0xE0 - scrollX;
+    }
+    yOffset = 0x30 - scrollY;
+    yMax = yOffset + 0x80;
+    if (yMax > 0 && xOffset >= -0xF) {
+        // Prim 1
+        prim->x0 = prim->x2 = xOffset;
+        prim->x1 = prim->x3 = xOffset - 0x30;
+        prim->y0 = prim->y1 = yOffset;
+        prim->y2 = prim->y3 = yMax;
+        prim->r1 = prim->r3 = prim->g1 = prim->g3 = prim->b1 = prim->b3 = 0xFF;
+        prim->r0 = prim->r2 = prim->g0 = prim->g2 = prim->b0 = prim->b2 = 0;
+        prim->drawMode =
+            DRAW_UNK_40 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        prim = prim->next;
+
+        // Prim 2
+        prim->x0 = prim->x2 = xOffset - 1;
+        xOffset -= 3;
+        prim->x1 = prim->x3 = xOffset;
+        prim->y0 = prim->y1 = yOffset;
+        prim->y2 = prim->y3 = yMax;
+        prim->r0 = prim->r2 = prim->g0 = prim->g2 = 7;
+        prim->b0 = prim->b2 = prim->b1 = prim->b3 = 0;
+        prim->r1 = prim->r3 = prim->g1 = prim->g3 = 8;
+        prim->drawMode =
+            DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        prim->priority = 0xC1;
+        prim = prim->next;
+
+        // Prim 3
+        prim->x0 = prim->x2 = xOffset;
+        xOffset -= 0x2D;
+        prim->x1 = prim->x3 = xOffset;
+        prim->y0 = prim->y1 = yOffset;
+        prim->y2 = prim->y3 = yMax;
+
+        prim->r0 = prim->r2 = prim->g0 = prim->g2 = prim->r1 = prim->r3 =
+            prim->g1 = prim->g3 = 0x10;
+        prim->b0 = prim->b2 = prim->b1 = prim->b3 = 0;
+        prim->drawMode =
+            DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        prim->priority = 0xC1;
+        prim = prim->next;
+
+        // Prim 4
+        if (xOffset >= -0xF) {
+            prim->x0 = prim->x2 = -0x10;
+            prim->x1 = prim->x3 = xOffset;
+            prim->y0 = prim->y1 = yOffset;
+            prim->y2 = prim->y3 = yMax;
+            prim->drawMode = DRAW_UNK02;
+            prim = prim->next;
+        }
+    }
+
+    while (prim != NULL) {
+        prim->drawMode = DRAW_HIDE;
+        prim = prim->next;
+    }
+}
 
 void EntityWaterBox(Entity* self) {
     Entity* player;
