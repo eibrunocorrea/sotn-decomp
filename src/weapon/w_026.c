@@ -17,7 +17,7 @@ extern s16 D_BA000_8017AA9A;
 extern s32 D_BA000_8017AA9C[];
 extern u8 D_BA000_8017AADC[];
 
-extern s32 D_BA000_8017CC3C;
+static s32 D_BA000_8017CC3C;
 
 void EntityWeaponAttack(Entity* self) {
     s32 anim1;

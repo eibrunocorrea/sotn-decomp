@@ -15,7 +15,7 @@ extern s16 D_15B000_8017B03C[];
 extern AnimationFrame D_15B000_8017B074[];
 extern AnimationFrame D_15B000_8017B0D4[];
 extern AnimationFrame D_15B000_8017B10C[];
-extern s32 D_15B000_8017C8CC;
+static s32 D_15B000_8017C8CC;
 
 /* near-duplicate of EntityWeaponAttack_w_048 */
 void EntityWeaponAttack(Entity* self) {

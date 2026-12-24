@@ -10,7 +10,7 @@ extern u16* g_WeaponCluts[];
 #define g_Animset2 w_048_2
 
 extern WeaponAnimation D_154000_8017AFC0[];
-extern s32 D_154000_8017C3B4;
+static s32 D_154000_8017C3B4;
 
 /* near-duplicate of EntityWeaponAttack_w_049 */
 void EntityWeaponAttack(Entity* self) {

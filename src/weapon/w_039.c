@@ -68,7 +68,7 @@ void EntityWeaponAttack(Entity* self) {
     }
 }
 
-extern s32 D_115000_8017BA28;
+static s32 D_115000_8017BA28;
 extern s16 D_115000_8017BA2C[];
 extern s16 D_115000_8017BA6C[];
 

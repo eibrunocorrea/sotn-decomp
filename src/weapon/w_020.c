@@ -22,7 +22,7 @@ extern u16 D_90000_8017AA10[];
 extern u8 D_90000_8017AA1C;
 extern s32 D_90000_8017AADC[];
 extern s32 D_90000_8017AB44[];
-extern s32 D_90000_8017C238;
+static s32 D_90000_8017C238;
 
 void EntityWeaponAttack(Entity* self) {
     Collider sp10;

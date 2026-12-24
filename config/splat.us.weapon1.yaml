@@ -320,6 +320,7 @@ segments:
       - [0x6D478, data, w_015]
       - [0x6D7E0, .data, right_hand]
       - [0x6D7E4, c, w_015]
+      - [0x6EFC8, .bss, w_015]
   - name: f1_016
     type: grey4
     start: 0x70000
@@ -339,6 +340,7 @@ segments:
       - [0x745F4, .data, right_hand]
       - [0x745F8, .rodata, w_016]
       - [0x7460C, c, w_016]
+      - [0x75D74, .bss, w_016]
   - name: f1_017
     type: grey4
     start: 0x77000
@@ -413,6 +415,7 @@ segments:
       - [0x90B9C, .data, right_hand]
       - [0x90BA0, .rodata, w_020]
       - [0x90BC8, c, w_020]
+      - [0x92238, .bss, w_020]
   - name: f1_021
     type: grey4
     start: 0x93000
@@ -526,6 +529,7 @@ segments:
       - [0xBAAEC, .data, right_hand]
       - [0xBAAF0, .rodata, w_026]
       - [0xBAB9C, c, w_026]
+      - [0xBCC3C, .bss, w_026]
   - name: f1_027
     type: grey4
     start: 0xBD000
@@ -545,6 +549,7 @@ segments:
       - [0xC1CC8, .data, right_hand]
       - [0xC1CCC, .rodata, w_027]
       - [0xC1D54, c, w_027]
+      - [0xC36EC, .bss, w_027]
   - name: f1_028
     type: grey4
     start: 0xC4000
@@ -583,6 +588,7 @@ segments:
       - [0xCFD50, .data, right_hand]
       - [0xCFD54, .rodata, w_029]
       - [0xCFDD8, c, w_029]
+      - [0xD19A0, .bss, w_029]
   - name: f1_030
     type: grey4
     start: 0xD2000
@@ -602,6 +608,7 @@ segments:
       - [0xD667C, .data, right_hand]
       - [0xD6680, .rodata, w_030]
       - [0xD66DC, c, w_030]
+      - [0xD8C44, .bss, w_030]
   - name: f1_031
     type: grey4
     start: 0xD9000
@@ -743,6 +750,7 @@ segments:
       - [0x10EC08, data, w_038]
       - [0x10EDE8, .data, right_hand]
       - [0x10EDEC, c, w_038]
+      - [0x10F844, .bss, w_038]
   - name: f1_039
     type: grey4
     start: 0x111000
@@ -761,6 +769,7 @@ segments:
       - [0x115C08, data, w_039]
       - [0x115DE8, .data, right_hand]
       - [0x115DEC, c, w_039]
+      - [0x116A28, .bss, w_039]
   - name: f1_040
     type: grey4
     start: 0x118000
@@ -907,6 +916,7 @@ segments:
       - [0x14D550, .data, right_hand]
       - [0x14D554, .rodata, w_047]
       - [0x14D568, c, w_047]
+      - [0x14E6A4, .bss, w_047]
   - name: f1_048
     type: grey4
     start: 0x150000
@@ -925,6 +935,7 @@ segments:
       - [0x154A44, data, w_048]
       - [0x15504C, .data, right_hand]
       - [0x155050, c, w_048]
+      - [0x1563B4, .bss, w_048]
   - name: f1_049
     type: grey4
     start: 0x157000
@@ -943,6 +954,7 @@ segments:
       - [0x15BC00, data, w_049]
       - [0x15C148, .data, right_hand]
       - [0x15C14C, c, w_049]
+      - [0x15D8CC, .bss, w_049]
   - name: f1_050
     type: grey4
     start: 0x15E000
@@ -1108,5 +1120,6 @@ segments:
       - [0x19ABC8, .data, right_hand]
       - [0x19ABCC, .rodata, w_058]
       - [0x19AC50, c, w_058]
+      - [0x19BB40, .bss, w_058]
   - [0x19D000]
 

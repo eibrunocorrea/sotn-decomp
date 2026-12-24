@@ -68,7 +68,7 @@ void EntityWeaponAttack(Entity* self) {
     }
 }
 
-extern s32 D_10E000_8017B844;
+static s32 D_10E000_8017B844;
 
 s32 func_ptr_80170004(Entity* self) {
     Primitive* prim;

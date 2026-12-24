@@ -16,7 +16,7 @@ extern s16 D_6D000_8017A6FC[];
 extern s16 D_6D000_8017A71C[];
 extern AnimationFrame D_6D000_8017A770[];
 extern s16 D_6D000_8017A78C[];
-extern s32 D_6D000_8017BFC8;
+static s32 D_6D000_8017BFC8;
 
 void EntityWeaponAttack(Entity* self) {
     switch (self->step) {

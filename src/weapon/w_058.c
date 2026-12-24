@@ -12,7 +12,7 @@ extern u16* g_WeaponCluts[];
 
 extern s8 D_19A000_8017AB3C;
 extern AnimationFrame* D_19A000_8017AB84;
-extern s32 D_19A000_8017BB40;
+static s32 D_19A000_8017BB40;
 
 void EntityWeaponAttack(Entity* self) {
     s32 anim1;

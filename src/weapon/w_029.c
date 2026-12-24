@@ -32,7 +32,7 @@ typedef struct {
     s16 state;
 } FireShieldDragon;
 
-extern FireShieldDragon D_CF000_8017C9A0[][20];
+static FireShieldDragon D_CF000_8017C9A0[2][20];
 
 void EntityWeaponAttack(Entity* self) {
     s32 anim;

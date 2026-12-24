@@ -21,7 +21,7 @@ extern u8 D_D6000_8017A650[];
 extern u8 D_D6000_8017A658[];
 extern u16 D_D6000_8017A660[];
 extern s16 D_D6000_8017A66C[16];
-extern s32 D_D6000_8017CC44;
+static s32 D_D6000_8017CC44;
 
 void EntityWeaponAttack(Entity* self) {
     WeaponAnimation* anim;

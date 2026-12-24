@@ -14,7 +14,7 @@ extern AnimationFrame D_14D000_8017A528[];
 extern s16 D_14D000_8017A468[0x20];
 extern s16 D_14D000_8017A488[0x20];
 extern unsigned long D_14D000_8017A4A8[]; // image data
-extern s32 D_14D000_8017B6A4;
+static s32 D_14D000_8017B6A4;
 
 void EntityWeaponAttack(Entity* self) {
     Collider collider;

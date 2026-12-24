@@ -14,7 +14,7 @@ extern s8 D_C1000_8017AC0C[];
 extern s32 D_C1000_8017AC54[];
 extern AnimationFrame D_C1000_8017AC8C[];
 extern AnimationFrame D_C1000_8017ACB4[];
-extern s32 D_C1000_8017C6EC; // g_DebugWaitInfoTimer
+static s32 D_C1000_8017C6EC; // g_DebugWaitInfoTimer
 
 static void DebugShowWaitInfo(const char* msg) {
     g_CurrentBuffer = g_CurrentBuffer->next;
