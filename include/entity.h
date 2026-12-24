@@ -2036,6 +2036,16 @@ typedef struct {
     /* 0x80 */ s16 timer;
 } ET_DebugCerberusGate;
 
+// BO7 Cerberus
+typedef struct {
+    /* 0x7C */ char pad_7C[0x4];
+    /* 0x80 */ s16 timer;
+    /* 0x82 */ char pad_82[0x2];
+    /* 0x84 */ u8 retreat;
+    /* 0x85 */ u8 flameCount;
+    /* 0x86 */ u8 howlCount;
+} ET_Cerberos;
+
 // CHI Room3, Middle, Falling Stairs
 typedef struct {
     /* 0x7C */ struct Primitive* prim7C;
@@ -5280,6 +5290,7 @@ typedef union { // offset=0x7C
 
     ET_DemonSwitchWall demonSwitchWall;
     ET_DebugCerberusGate debugCerberusGate;
+    ET_Cerberos cerberos;
     ET_FallingStairs fallingStairs;
     ET_SalemWitch salemWitch;
     ET_SalemWitchTribolt salemWitchTribolt;
