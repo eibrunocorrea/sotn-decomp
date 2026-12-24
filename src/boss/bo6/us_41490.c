@@ -1,32 +1,79 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+u32 D_us_801D0874;
+s32 D_us_801D0878;
+
+Point16 D_us_801824EC[] = {
+    {7, -2}, {16, -2}, {5, -18}, {-14, -18}, {-23, -6}, {-24, -6}, {-25, -6},
+};
+Point16 D_us_80182508[] = {
+    {7, 11}, {16, 11}, {5, -5}, {-14, -5}, {-23, 11}, {-24, 11}, {-25, 11},
+};
+Point16 D_us_80182524[] = {
+    {-15, -4}, {-14, -14}, {-9, -6}, {-18, -6}, {-9, 2},
+    {-11, -9}, {-16, -10}, {-7, 0},  {-14, 0},
+};
+s16 D_us_80182548[] = {15, 14, 18, 9, 9, 16, 11, 14, 7, 0};
+Point16 D_us_8018255C[] = {
+    {-15, 9}, {-14, -1}, {-9, 7},  {-18, 9},  {-9, 15},
+    {-11, 4}, {-16, 3},  {-7, 13}, {-14, 13},
+};
+s16 D_us_80182580[] = {15, 14, 18, 9, 9, 16, 11, 14, 7, 0};
+Point16 D_us_80182594[] = {
+    {-15, -6},  {-14, -16}, {-9, -8}, {-18, -6}, {-9, 0},
+    {-11, -11}, {-16, -12}, {-7, -2}, {-14, -2},
+};
+s16 D_us_801825B8[] = {15, 14, 18, 9, 9, 16, 11, 14, 7, 0};
+// unused
+s16 D_us_801825CC[] = {1, 0, 5, 0, 2, 0, 7, 0, 4, 0, 8, 0, 3, 0, 6, 0};
+Point32 D_us_801825EC[] = {
+    {FIX(4), FIX(2)}, {FIX(4), FIX(-2.5)}, {FIX(16), 0},  {FIX(16), 0},
+    {FIX(-20), 0},    {FIX(-32), 0},       {FIX(-52), 0},
+};
+Point32 D_us_80182624[] = {
+    {0, 0},
+    {FIX(-2.5), 0},
+    {FIX(-0.125), FIX(2)},
+    {FIX(-0.125), FIX(-2)},
+    {FIX(0.5), 0},
+    {FIX(-2), FIX(1.5)},
+    {FIX(-2), FIX(-1.5)},
+    {FIX(0.5), FIX(1.5)},
+    {FIX(0.5), FIX(-1.5)},
+};
+s32 D_us_8018266C[] = {1, 1, 5, 6, 0, 1, 1, 0, 0};
+s32 D_us_80182690[] = {2, 5, 2, 0, 7, 2, 0, 2, 0};
+s32 D_us_801826B4[] = {3, 6, 0, 3, 8, 0, 3, 0, 3};
+s32 D_us_801826D8[] = {4, 0, 7, 8, 4, 0, 0, 4, 4};
+s32 D_us_801826FC[] = {5, 5, 5, 0, 0, 5, 1, 2, 0};
+s32 D_us_80182720[] = {6, 6, 0, 6, 0, 1, 6, 0, 3};
+s32 D_us_80182744[] = {7, 0, 7, 0, 7, 1, 0, 7, 4};
+s32 D_us_80182768[] = {8, 0, 0, 8, 8, 4, 3, 7, 8};
+s32 D_us_8018278C[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+u16 D_us_801827B0[] = {0x8239, 0x823A, 0x823B, 0x0};
+s16 D_us_801827B8[] = {
+    0x10, 0xE, 0xC, 0xA, 0x8, 0x6, 0x4, 0x2,
+    0xF,  0xD, 0xB, 0x9, 0x7, 0x5, 0x3, 0xFF,
+};
+u16 D_us_801827D8[] = {0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15};
+s16 D_us_801827F8[] = {0xA, 0xB, 0xD, 0x11, 0xF, 0xC, 0x12, 0xE, 0x10, 0x0};
+s16 D_us_8018280C[] = {0xA, 0xB, 0x11, 0xD, 0xF, 0x12, 0xC, 0x10, 0xE, 0x0};
+s16 D_us_80182820[] = {0x1, 0x2, 0x4, 0x8, 0x6, 0x3, 0x9, 0x5, 0x7, 0x0};
+s16 D_us_80182834[] = {0x1, 0x2, 0x8, 0x4, 0x6, 0x9, 0x3, 0x7, 0x5, 0x0};
+s16 D_us_80182848[] = {
+    0x13, 0x14, 0x16, 0x1A, 0x18, 0x15, 0x1B, 0x17, 0x19, 0x0,
+};
+s16 D_us_8018285C[] = {
+    0x13, 0x14, 0x1A, 0x16, 0x18, 0x1B, 0x15, 0x19, 0x17, 0x0,
+};
+s16 D_us_80182870[] = {
+    0x50, 0x58, 0x51, 0x59, 0x52, 0x5A, 0x53, 0x5B,
+    0x54, 0x5C, 0x55, 0x5D, 0x56, 0x5E, 0x57, 0x0,
+};
+
 extern EInit D_us_8018040C;
 extern EInit D_us_80180418;
-extern Point16 D_us_801824EC[];
-extern Point16 D_us_80182508[];
-extern Point16 D_us_80182524[];
-extern s16 D_us_80182548[];
-extern Point16 D_us_8018255C[];
-extern s16 D_us_80182580[];
-extern Point16 D_us_80182594[];
-extern s16 D_us_801825B8[];
-extern Point32 D_us_801825EC[];
-extern Point32 D_us_80182624[];
-extern s32 D_us_8018266C[];
-extern s32 D_us_80182690[];
-extern s32 D_us_801826B4[];
-extern s32 D_us_801826D8[];
-extern s32 D_us_801826FC[];
-extern s32 D_us_80182720[];
-extern s32 D_us_80182744[];
-extern s32 D_us_80182768[];
-extern s32 D_us_8018278C[];
-extern u16 D_us_801827B0[];
-extern s16 D_us_801827B8[];
-extern u16 D_us_801827D8[];
-extern u32 D_us_801D0874;
-extern s32 D_us_801D0878;
 void RicEntityWhip(Entity* self) {
     byte stackpad[40];
     s16 sp4E;
@@ -438,14 +485,6 @@ void RicEntityWhip(Entity* self) {
     }
 }
 
-extern u32 D_us_801D0874;
-extern s16 D_us_8018280C[];
-extern s16 D_us_801827F8[];
-extern s16 D_us_80182834[];
-extern s16 D_us_80182820[];
-extern s16 D_us_8018285C[];
-extern s16 D_us_80182848[];
-
 void RicEntityArmBrandishWhip(Entity* entity) {
     if (g_Ric.unk46 == 0) {
         DestroyEntity(entity);
@@ -480,7 +519,6 @@ void RicEntityArmBrandishWhip(Entity* entity) {
     entity->posY.val = RIC.posY.val;
 }
 
-extern s16 D_us_80182870[];
 // same as `ric` `func_80167964` except `g_Ric`/`g_Player` reference and lookup
 // table
 void func_us_801C2688(Entity* entity) {

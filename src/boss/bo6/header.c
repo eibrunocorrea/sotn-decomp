@@ -26,3 +26,8 @@ AbbreviatedOverlay2 g_BossOverlay = {
     .unk2C = richter_sprites,
     .unk30 = richter_sprites,
 };
+
+#if TARGET != TARGET_PSP
+// unused
+STATIC_PAD_BSS(0x60);
+#endif

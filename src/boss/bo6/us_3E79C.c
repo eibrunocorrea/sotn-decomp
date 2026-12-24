@@ -1,6 +1,79 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+s32 D_us_801D0850;
+s32 D_us_801D0854[8];
+
+s16 D_us_80181CAC[][6] = {
+    {0x0, 0x0, 0x100, 0x100, 0x100, 0x100},
+    {0x500, 0xA00, 0x100, 0x100, 0x100, 0x0},
+    {0x0, 0x0, 0x100, 0x7000, 0x7000, 0x200},
+    {0x0, 0x0, 0x7100, 0x7100, 0x100, 0x1000},
+    {0x0, 0x0, 0x7100, 0x100, 0x7000, 0x800},
+    {0x0, 0x0, 0x100, 0x7100, 0x100, 0x400},
+    {0x500, 0xA00, 0x100, 0x100, 0x100, 0x100},
+    {0x500, 0xA00, 0x100, 0x200, 0x7100, 0x100},
+};
+Point16 D_us_80181D0C = {-2, -24};
+Point16 D_us_80181D10 = {0, -8};
+Point16 D_us_80181D14 = {2, 8};
+Point16 D_us_80181D18 = {0, 24};
+Point16 D_us_80181D1C = {6, -12};
+Point16 D_us_80181D20 = {8, 0};
+Point16 D_us_80181D24 = {7, 12};
+Point16 D_us_80181D28 = {-8, -12};
+Point16 D_us_80181D2C = {-9, 0};
+Point16 D_us_80181D30 = {-7, 12};
+Point16 D_us_80181D34 = {-14, -6};
+Point16 D_us_80181D38 = {-15, 7};
+Point16 D_us_80181D3C = {13, -7};
+Point16 D_us_80181D40 = {16, 8};
+Point16 D_us_80181D44 = {-7, -22};
+Point16 D_us_80181D48 = {6, -21};
+Point16 D_us_80181D4C = {-8, 21};
+Point16 D_us_80181D50 = {7, 22};
+Point16* D_us_80181D54[] = {
+    &D_us_80181D0C, &D_us_80181D1C, &D_us_80181D10, &D_us_80181D1C,
+    &D_us_80181D20, &D_us_80181D10, &D_us_80181D20, &D_us_80181D14,
+    &D_us_80181D10, &D_us_80181D20, &D_us_80181D24, &D_us_80181D14,
+    &D_us_80181D24, &D_us_80181D18, &D_us_80181D14, &D_us_80181D14,
+    &D_us_80181D18, &D_us_80181D30, &D_us_80181D14, &D_us_80181D30,
+    &D_us_80181D2C, &D_us_80181D10, &D_us_80181D14, &D_us_80181D2C,
+    &D_us_80181D10, &D_us_80181D2C, &D_us_80181D28, &D_us_80181D10,
+    &D_us_80181D28, &D_us_80181D0C, &D_us_80181D1C, &D_us_80181D3C,
+    &D_us_80181D20, &D_us_80181D3C, &D_us_80181D40, &D_us_80181D20,
+    &D_us_80181D40, &D_us_80181D24, &D_us_80181D20, &D_us_80181D28,
+    &D_us_80181D2C, &D_us_80181D34, &D_us_80181D2C, &D_us_80181D38,
+    &D_us_80181D34, &D_us_80181D2C, &D_us_80181D30, &D_us_80181D38,
+    &D_us_80181D0C, &D_us_80181D28, &D_us_80181D44, &D_us_80181D0C,
+    &D_us_80181D48, &D_us_80181D1C, &D_us_80181D18, &D_us_80181D4C,
+    &D_us_80181D30, &D_us_80181D24, &D_us_80181D50, &D_us_80181D18,
+    &D_us_80181D44, &D_us_80181D28, &D_us_80181D34, &D_us_80181D48,
+    &D_us_80181D3C, &D_us_80181D1C, &D_us_80181D38, &D_us_80181D30,
+    &D_us_80181D4C, &D_us_80181D40, &D_us_80181D50, &D_us_80181D24,
+};
+u16 D_us_80181E74[] = {0x194, 0x199};
+AnimationFrame D_us_80181E78[] = {
+    POSE(9, 36, 0), POSE(8, 37, 0),  POSE(7, 38, 0),
+    POSE(6, 39, 0), POSE(5, 40, 0),  POSE(4, 41, 0),
+    POSE(3, 42, 0), POSE(21, 43, 0), POSE_LOOP(0),
+};
+u8 D_us_80181E9C[] = {
+    10, 10, 14, 10, 18, 10, 22, 10, 10, 14, 14, 14, 18, 14, 22, 14,
+    10, 18, 14, 18, 18, 18, 22, 18, 10, 22, 14, 22, 18, 22, 22, 22,
+};
+// unused
+AnimationFrame D_us_80181EBC[] = {
+    POSE(1, 1, 0), POSE(1, 3, 0),  POSE(1, 5, 0),  POSE(1, 7, 0),
+    POSE(1, 9, 0), POSE(1, 11, 0), POSE(1, 13, 0), POSE_END,
+};
+AnimationFrame D_us_80181EDC[] = {
+    POSE(1, 1, 0),  POSE(1, 2, 0),  POSE(1, 3, 0),  POSE(1, 4, 0),
+    POSE(1, 5, 0),  POSE(1, 6, 0),  POSE(1, 7, 0),  POSE(1, 8, 0),
+    POSE(1, 9, 0),  POSE(1, 10, 0), POSE(1, 11, 0), POSE(1, 12, 0),
+    POSE(1, 13, 0), POSE_END,
+};
+
 void func_us_801BE79C(Entity* self) {
     Primitive* prim;
 
@@ -58,7 +131,6 @@ void func_us_801BE79C(Entity* self) {
         prim->g2 = prim->b2 = prim->r3 = prim->g3 = prim->b3;
 }
 
-extern s16 D_us_80181CAC[][6];
 void RicEntityShrinkingPowerUpRing(Entity* self) {
     s16 variant;
     s16 rMod;
@@ -214,8 +286,6 @@ void RicEntityShrinkingPowerUpRing(Entity* self) {
         prim1 = prim1->next;
     }
 }
-
-extern Point16* D_us_80181D54[];
 
 void RicEntityHitByIce(Entity* self) {
     const int PrimCount = 24;
@@ -419,7 +489,6 @@ void RicEntityHitByIce(Entity* self) {
     }
 }
 
-extern u16 D_us_80181E74[];
 void RicEntityHitByLightning(Entity* self) {
     s16 x;
     s16 y;
@@ -562,9 +631,6 @@ void RicEntityHitByLightning(Entity* self) {
 }
 
 extern EInit D_us_801804B4;
-extern AnimationFrame D_us_80181E78[];
-extern s32 D_us_801D0850;
-extern s32 D_us_801D0854[];
 extern s32 D_us_801D169C;
 
 // possibly ShaftOrb?
@@ -952,7 +1018,6 @@ void EntityShaft(Entity* self) {
 
 // TODO: rename ShaftOrb
 Entity* RicGetFreeEntity(s16, s16);
-extern u8 D_us_80181E9C[];
 
 void func_us_801C0FE8(Entity* self) {
     Entity* entity;
@@ -1050,8 +1115,6 @@ void func_us_801C0FE8(Entity* self) {
     prim->y0 = prim->y1 = posY - 2;
     prim->y2 = prim->y3 = posY + 2;
 }
-
-extern AnimationFrame D_us_80181EDC[];
 
 void func_us_801C13A8(Entity* self) {
     s16 params = self->params & 0x7F00;

@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
-extern s32 D_us_80182A0C[];
+// Agunea
+Point16 D_us_801D10D0[6];
+u16 D_us_801D10E8;
+STATIC_PAD_BSS(2);
+s32 D_us_801D10EC;
+s32 D_us_801D10F0[8];
+
+s32 D_us_80182A0C[] = {0xF80, 0x100, 0x700, 0x880};
+s16 D_us_80182A1C[] = {0x400, 0x6AB, 0x955, 0xC00, 0xEAB, 0x1155};
 
 // same as RIC func_8016D9C4
 void func_us_801C8618(Entity* self) {
@@ -313,8 +321,6 @@ void RicEntityCrashReboundStone(Entity* entity) {
 }
 
 extern EInit D_us_801804CC;
-extern u16 D_us_801D10E8;
-extern Point16 D_us_801D10D0[6];
 
 void RicEntityCrashBibleBeam(Entity* self) {
     Primitive* prim;
@@ -422,9 +428,6 @@ void RicEntityCrashBibleBeam(Entity* self) {
     self->hitboxWidth = abs(self->hitboxOffX);
     self->hitboxHeight = var_s7 - self->posY.i.hi;
 }
-
-extern s32 D_us_801D10EC;
-extern s16 D_us_80182A1C[6];
 
 void RicEntityCrashBible(Entity* self) {
     Primitive* prim;
@@ -897,7 +900,6 @@ void RicEntityAguneaLightning(Entity* self) {
 }
 
 extern EInit D_us_801804C0;
-extern s32 D_us_801D10F0[];
 static void AguneaShuffleParams(s32 bufSize, s32* buf);
 void RicEntityAguneaCircle(Entity* self) {
     Primitive* prim;

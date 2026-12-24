@@ -1,6 +1,414 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+u8 D_us_801D07FC;
+STATIC_PAD_BSS(3);
+u8 D_us_801D0800;
+STATIC_PAD_BSS(3);
+u8 D_us_801D0804;
+STATIC_PAD_BSS(3);
+u8 D_us_801D0808;
+STATIC_PAD_BSS(3);
+Point16 D_us_801D080C[16];
+u32 D_us_801D084C;
+
+u8 D_us_80181284[] = {
+    10, 8, 8, 6, 6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0xFF, 0xFF, 0, 0,
+};
+u8 D_us_80181298[] = {4, 4, 4, 4, 6, 6, 6, 6, 8, 8, 16, 16, 16, 16, 16, 16};
+u8 D_us_801812A8[] = {
+    8, 12, 16, 20, 24, 28, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
+};
+u8 D_us_801812B8[][4] = {
+    {16, 127, 63, 0},  {16, 127, 0, 0},   {16, 63, 63, 127},
+    {16, 63, 127, 63}, {16, 47, 63, 127},
+};
+SubweaponDef subweapons_def[] = {
+    // PL_W_NONE
+    {0, 30000, 0, 0, 0, 0, 0, BP_SKID_SMOKE, 2, 1, PL_W_FLAMEWHIP, 0, 0},
+    // PL_W_DAGGER
+    {20, 1, ELEMENT_CUT | ELEMENT_HOLY, 3, 2, 4, 0, BP_SUBWPN_DAGGER, 2, 129,
+     PL_W_21, 0, 32},
+    // PL_W_AXE
+    {50, 1, ELEMENT_CUT | ELEMENT_HOLY, 3, 20, 4, 0, BP_AXE, 2, 129, PL_W_20, 0,
+     32},
+    // PL_W_HOLYWATER
+    {5, 1, ELEMENT_HIT, 1, 1, 4, 0, BP_SUBWPN_HOLYWATER, 2, 1, PL_W_HYDROSTORM,
+     0, 0},
+    // PL_W_CROSS
+    {40, 1, ELEMENT_HIT | ELEMENT_HOLY, 4, 20, 4, 0, BP_SUBWPN_CROSS, 2, 129,
+     PL_W_CRASH_CROSS, 0, 0},
+    // PL_W_BIBLE
+    {5, 1, ELEMENT_HOLY, 2, 10, 4, 0, BP_BIBLE, 2, 1, PL_W_CRASH_AGUNEA, 0, 0},
+    // PL_W_STOPWATCH
+    {0, 10, 0, 1, 0, 0, 0, BP_SUBWPN_STOPWATCH, 0, 0, PL_W_27, 0, 0},
+    // PL_W_REBNDSTONE
+    {40, 1, ELEMENT_HIT | ELEMENT_HOLY, 3, 8, 4, 0, BP_REBOUND_STONE, 2, 1,
+     PL_W_CRASH_REBOUND_STONE, 0, 0},
+    // PL_W_VIBHUTI
+    {20, 1, ELEMENT_HOLY, 3, 4, 2, 0, BP_VIBHUTI, 2, 1, PL_W_CRASH_VIBHUTI, 0,
+     0},
+    // PL_W_AGUNEA
+    {20, 10, ELEMENT_HOLY | ELEMENT_THUNDER, 1, 10, 4, 0, BP_AGUNEA, 2, 129,
+     PL_W_28, 0, 0},
+    // PL_W_10
+    {15, 30000, ELEMENT_HOLY, 1, 10, 4, 0, BP_SKID_SMOKE, 2, 1, PL_W_10, 0, 0},
+    // PL_W_HOLYWATER_FLAMES
+    {8, 1, ELEMENT_HOLY | ELEMENT_FIRE, 2, 4, 2, 0, BP_HOLYWATER_FLAMES, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_CRASH_CROSS
+    {40, 20, ELEMENT_HIT | ELEMENT_HOLY, 1, 16, 16, 0, BP_CRASH_CROSS, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_CRASH_CROSS_BEAM
+    {60, 0, ELEMENT_HIT | ELEMENT_HOLY, 1, 8, 8, 0, BP_SKID_SMOKE, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_WHIP
+    {32, 5, ELEMENT_HIT | ELEMENT_HOLY, 1, 32, 8, 0, BP_SKID_SMOKE, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_FLAMEWHIP
+    {64, 15, ELEMENT_HIT | ELEMENT_HOLY | ELEMENT_FIRE, 1, 32, 8, 0,
+     BP_SKID_SMOKE, 2, 1, PL_W_NONE, 0, 32},
+    // PL_W_HYDROSTORM
+    {80, 15, ELEMENT_HIT | ELEMENT_HOLY, 1, 32, 16, 0, BP_HYDROSTORM, 130, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_BIBLE_BEAM
+    {80, 0, ELEMENT_HIT, 1, 16, 4, 0, BP_SKID_SMOKE, 2, 1, PL_W_NONE, 0, 32},
+    // PL_W_KICK
+    {20, 0, ELEMENT_HIT, 1, 16, 4, 0, BP_SKID_SMOKE, 2, 1, PL_W_NONE, 0, 0},
+    // PL_W_19
+    {5, 0, ELEMENT_HIT | ELEMENT_HOLY, 1, 16, 8, 0, BP_SKID_SMOKE, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_20
+    {40, 10, ELEMENT_CUT | ELEMENT_HOLY, 1, 16, 4, 0, BP_CRASH_AXE, 2, 129,
+     PL_W_NONE, 0, 32},
+    // PL_W_21
+    {20, 10, ELEMENT_CUT | ELEMENT_HOLY, 1, 4, 4, 0, BP_CRASH_DAGGER, 2, 129,
+     PL_W_NONE, 0, 32},
+    // PL_W_HIGHJUMP
+    {80, 0, ELEMENT_HIT, 1, 16, 4, 0, BP_SKID_SMOKE, 2, 1, PL_W_NONE, 0, 32},
+    // PL_W_23
+    {60, 0, ELEMENT_HIT, 1, 16, 4, 0, BP_SKID_SMOKE, 2, 1, PL_W_NONE, 0, 128},
+    // PL_W_CRASH_VIBHUTI
+    {20, 10, ELEMENT_HIT | ELEMENT_HOLY, 1, 16, 4, 0, BP_CRASH_VITHUBI, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_CRASH_REBOUND_STONE
+    {20, 0, ELEMENT_HIT, 1, 4, 4, 0, BP_CRASH_REBOUND_STONE, 2, 1, PL_W_NONE, 0,
+     0},
+    // PL_W_CRASH_AGUNEA
+    {80, 15, ELEMENT_HIT | ELEMENT_HOLY, 1, 16, 4, 0, BP_CRASH_BIBLE, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_27
+    {0, 30000, ELEMENT_HIT, 1, 4, 4, 0, BP_CRASH_STOPWATCH, 2, 1, PL_W_NONE, 0,
+     0},
+    // PL_W_28
+    {80, 20, ELEMENT_HIT | ELEMENT_THUNDER, 1, 16, 4, 0, BP_CRASH_AGUNEA, 2, 1,
+     PL_W_NONE, 0, 0},
+    // PL_W_CRASH_REBOUND_EXPLOSION
+    {10, 30000, ELEMENT_HIT, 1, 4, 4, 0, BP_SKID_SMOKE, 2, 1, PL_W_NONE, 0, 0},
+};
+u8 D_us_80181524[][8] = {
+    {0x0, 0x50, 0x10, 0x50, 0x0, 0x60, 0x10, 0x60},
+    {0x10, 0x50, 0x20, 0x50, 0x10, 0x60, 0x20, 0x60},
+    {0x70, 0x40, 0x80, 0x40, 0x70, 0x50, 0x80, 0x50},
+    {0x70, 0x30, 0x78, 0x30, 0x70, 0x38, 0x78, 0x38},
+    {0x78, 0x30, 0x80, 0x30, 0x78, 0x38, 0x80, 0x38},
+    {0x70, 0x38, 0x78, 0x38, 0x77, 0x40, 0x78, 0x40},
+};
+AnimationFrame D_us_80181554[] = {
+    POSE(2, 1, 0),  POSE(2, 2, 0),  POSE(2, 3, 0),  POSE(2, 4, 0),
+    POSE(2, 5, 0),  POSE(2, 6, 0),  POSE(2, 7, 0),  POSE(2, 8, 0),
+    POSE(2, 9, 0),  POSE(2, 10, 0), POSE(2, 11, 0), POSE(2, 12, 0),
+    POSE(2, 13, 0), POSE_END,
+};
+void func_us_801BBBC0(Entity*);
+void RicEntityFactory(Entity*);
+void func_us_801BC678(Entity*);
+void RicEntitySubwpnCross(Entity*);
+void func_us_801C488C(Entity*);
+void RicEntityHitByCutBlood(Entity*);
+void RicEntitySubwpnCrossTrail(Entity*);
+void RicEntitySubwpnHolyWater(Entity*);
+void RicEntitySubwpnHolyWaterFlame(Entity*);
+void func_us_801BD0B8(Entity*);
+void RicEntityWhip(Entity*);
+void RicEntityCrashHydroStorm(Entity*);
+void RicEntityCrashCrossBeam(Entity*);
+void RicEntitySubwpnCrashCross(Entity*);
+void RicEntityArmBrandishWhip(Entity*);
+void func_us_801C2688(Entity*);
+void func_us_801BD384(Entity*);
+void func_us_801C2784(Entity*);
+void func_us_801BC2F0(Entity*);
+void func_us_801BC4F8(Entity*);
+void func_us_801BC5C8(Entity*);
+void RicEntityPlayerBlinkWhite(Entity*);
+void RicEntitySubwpnCrashCrossParticles(Entity*);
+void func_us_801BE79C(Entity*);
+void RicEntityShrinkingPowerUpRing(Entity*);
+void RicEntitySubwpnHolyWaterBreakGlass(Entity*);
+void RicEntitySubwpnThrownAxe(Entity*);
+void RicEntityCrashAxe(Entity*);
+void RicEntitySubwpnKnife(Entity*);
+void func_us_801BC3E0(Entity*);
+void RicEntityHitByIce(Entity*);
+void RicEntityHitByLightning(Entity*);
+void RicEntitySubwpnReboundStone(Entity*);
+void RicEntitySubwpnThrownVibhuti(Entity*);
+void RicEntitySubwpnAgunea(Entity*);
+void RicEntityAguneaHitEnemy(Entity*);
+void RicEntityCrashVibhuti(Entity*);
+void RicEntityVibhutiCrashCloud(Entity*);
+void RicEntityCrashReboundStone(Entity*);
+void func_us_801C8618(Entity*);
+void RicEntityCrashReboundStoneExplosion(Entity*);
+void RicEntityCrashBible(Entity*);
+void RicEntityCrashBibleBeam(Entity*);
+void RicEntitySubwpnBible(Entity*);
+void RicEntitySubwpnBibleTrail(Entity*);
+void EntityStopWatch(Entity*);
+void RicEntitySubwpnStopwatchCircle(Entity*);
+void func_us_801CA340(Entity*);
+void func_us_801C9DE8(Entity*);
+void RicEntityAguneaCircle(Entity*);
+void RicEntityAguneaLightning(Entity*);
+void func_us_801C8590(Entity*);
+void RicEntityHitByDark(Entity*);
+void RicEntityHitByHoly(Entity*);
+void func_us_801C03E8(Entity*);
+void func_us_801C0FE8(Entity*);
+void func_us_801C13A8(Entity*);
+void EntityShaft(Entity*);
+PfnEntityUpdate D_us_8018158C[] = {
+    func_us_801BBBC0,
+    RicEntityFactory,
+    func_us_801BC678,
+    RicEntitySubwpnCross,
+    func_us_801C488C,
+    RicEntityHitByCutBlood,
+    RicEntitySubwpnCrossTrail,
+    RicEntitySubwpnHolyWater,
+    RicEntitySubwpnHolyWaterFlame,
+    func_us_801BD0B8,
+    RicEntityWhip,
+    RicEntityCrashHydroStorm,
+    RicEntityCrashCrossBeam,
+    RicEntitySubwpnCrashCross,
+    func_us_801BBBC0,
+    func_us_801BBBC0,
+    RicEntityArmBrandishWhip,
+    func_us_801C2688,
+    func_us_801BBBC0,
+    func_us_801BD384,
+    func_us_801C2784,
+    func_us_801BBBC0,
+    func_us_801BBBC0,
+    func_us_801BC2F0,
+    func_us_801BC4F8,
+    func_us_801BBBC0,
+    func_us_801BBBC0,
+    func_us_801BBBC0,
+    func_us_801BBBC0,
+    func_us_801BC5C8,
+    func_us_801BBBC0,
+    RicEntityPlayerBlinkWhite,
+    RicEntitySubwpnCrashCrossParticles,
+    func_us_801BE79C,
+    RicEntityShrinkingPowerUpRing,
+    RicEntitySubwpnHolyWaterBreakGlass,
+    RicEntitySubwpnThrownAxe,
+    RicEntityCrashAxe,
+    RicEntitySubwpnKnife,
+    func_us_801BC3E0,
+    RicEntityHitByIce,
+    RicEntityHitByLightning,
+    RicEntitySubwpnReboundStone,
+    RicEntitySubwpnThrownVibhuti,
+    RicEntitySubwpnAgunea,
+    RicEntityAguneaHitEnemy,
+    RicEntityCrashVibhuti,
+    RicEntityVibhutiCrashCloud,
+    RicEntityCrashReboundStone,
+    func_us_801C8618,
+    RicEntityCrashReboundStoneExplosion,
+    RicEntityCrashBible,
+    RicEntityCrashBibleBeam,
+    RicEntitySubwpnBible,
+    RicEntitySubwpnBibleTrail,
+    EntityStopWatch,
+    RicEntitySubwpnStopwatchCircle,
+    func_us_801CA340,
+    func_us_801C9DE8,
+    RicEntityAguneaCircle,
+    RicEntityAguneaLightning,
+    func_us_801C8590,
+    RicEntityHitByDark,
+    RicEntityHitByHoly,
+    func_us_801C03E8,
+    RicEntityWhip,
+    func_us_801C0FE8,
+    func_us_801C13A8,
+    EntityShaft,
+};
+// childId indexes D_us_8018158C. Same layout as B_MAKE in src/ric
+FactoryBlueprint D_us_801816A0[] = {
+    {0x02, 5, 0xC1, 2, 0x00, 0},   // BP_SKID_SMOKE
+    {0x02, 3, 0xC1, 4, 0x20, 0},   // BP_SMOKE_PUFF
+    {0x03, 1, 0xC1, 0, 0x19, 8},   // BP_SUBWPN_CROSS
+    {0x04, 3, 0xC1, 2, 0x00, 0},   // BP_SUBWPN_CROSS_PARTICLES
+    {0x05, 1, 0xC1, 0, 0x00, 0},   // BP_EMBERS
+    {0x06, 4, 0xC1, 4, 0x00, 4},   // BP_5
+    {0x07, 1, 0xC1, 0, 0x19, 8},   // BP_SUBWPN_HOLYWATER
+    {0x08, 1, 0xC1, 0, 0x01, 0},   // BP_HOLYWATER_FIRE
+    {0x09, 6, 0xC1, 12, 0x38, 0},  // BP_HIT_BY_FIRE
+    {0x09, 128, 0xC1, 3, 0x38, 8}, // BP_HOLYWATER_FLAMES
+    {0x0A, 15, 0xCF, 0, 0x1A, 0},  // BP_WHIP
+    {0x05, 72, 0xC1, 2, 0x13, 0},  // BP_MULTIPLE_EMBERS
+    {0x0B, 32, 0xC1, 6, 0x11, 48}, // BP_HYDROSTORM
+    {0x0D, 1, 0xC1, 0, 0x09, 0},   // BP_CRASH_CROSS
+    {0x0C, 6, 0xC1, 24, 0x09, 0},  // BP_CRASH_CROSSES_ONLY
+    {0x00, 16, 0xD0, 0, 0x18, 0},  // BP_NOT_IMPLEMENTED_1
+    {0x00, 15, 0xCF, 0, 0x18, 0},  // BP_NOT_IMPLEMENTED_2
+    {0x10, 1, 0xC1, 0, 0x1C, 0},   // BP_ARM_BRANDISH_WHIP
+    {0x11, 1, 0xC1, 0, 0x08, 0},   // BP_18
+    {0x24, 1, 0xC1, 0, 0x19, 8},   // BP_AXE
+    {0x13, 1, 0xC1, 0, 0x40, 0},   // BP_20
+    {0x14, 1, 0xC1, 0, 0x00, 0},   // BP_NOT_IMPLEMENTED_3
+    {0x00, 1, 0xC1, 0, 0x03, 0},   // BP_REVIVAL_COLUMN
+    {0x00, 4, 0xC1, 24, 0x03, 0},  // BP_MARIA_POWERS_APPLIED
+    {0x02, 1, 0xC1, 0, 0x00, 0},   // BP_SLIDE
+    {0x17, 1, 0xC1, 0, 0x01, 0},   // BP_25
+    {0x18, 1, 0xC1, 0, 0x01, 0},   // BP_BLADE_DASH
+    {0x00, 1, 0xC1, 0, 0x03, 0},   // BP_BLUE_CIRCLE
+    {0x00, 1, 0xC1, 0, 0x03, 0},   // BP_BLUE_SPHERE
+    {0x00, 1, 0xC1, 0, 0x05, 0},   // BP_MARIA
+    {0x00, 4, 0xC1, 4, 0x03, 0},   // BP_MARIA_POWERS_INVOKED
+    {0x27, 1, 0xC1, 0, 0x01, 0},   // BP_31
+    {0x00, 1, 0xC1, 0, 0x00, 0},   // BP_NOT_IMPLEMENTED_4
+    {0x1F, 1, 0xC1, 0, 0x00, 0},   // BP_RIC_BLINK
+    {0x20, 1, 0xC1, 0, 0x00, 0},   // BP_CRASH_CROSS_PARTICLES
+    {0x21, 1, 0xC1, 0, 0x00, 0},   // BP_35
+    {0x22, 1, 0xC1, 0, 0x00, 0},   // BP_36
+    {0x22, 1, 0xC1, 0, 0x00, 4},   // BP_37
+    {0x22, 1, 0xC1, 0, 0x00, 8},   // BP_38
+    {0x22, 1, 0xC1, 0, 0x00, 12},  // BP_39
+    {0x23, 1, 0xC1, 0, 0x00, 0},   // BP_HOLYWATER_GLASS
+    {0x25, 8, 0xC8, 0, 0x11, 32},  // BP_CRASH_AXE
+    {0x05, 3, 0xC1, 3, 0x00, 0},   // BP_42
+    {0x26, 1, 0xC1, 0, 0x19, 8},   // BP_SUBWPN_DAGGER
+    {0x26, 128, 0xC1, 4, 0x4E, 8}, // BP_CRASH_DAGGER
+    {0x1D, 1, 0xC1, 0, 0x01, 0},   // BP_HIGH_JUMP
+    {0x05, 12, 0xC1, 2, 0x38, 0},  // BP_HIT_BY_CUT
+    {0x28, 1, 0xC1, 0, 0x00, 0},   // BP_HIT_BY_ICE
+    {0x29, 1, 0xC1, 0, 0x00, 0},   // BP_HIT_BY_THUNDER
+    {0x2B, 1, 0xC1, 0, 0x11, 8},   // BP_VIBHUTI
+    {0x2A, 1, 0xC1, 0, 0x11, 4},   // BP_REBOUND_STONE
+    {0x2C, 1, 0xC1, 0, 0x11, 4},   // BP_AGUNEA
+    {0x2D, 1, 0xC1, 0, 0x10, 0},   // BP_AGUNEA_HIT_ENEMY
+    {0x09, 72, 0xC1, 2, 0x13, 16}, // BP_DEATH_BY_FIRE
+    {0x2E, 1, 0xC1, 0, 0x00, 18},  // BP_CRASH_VITHUBI
+    {0x2F, 1, 0xC1, 0, 0x06, 0},   // BP_VITHUBI_CRASH_CLOUD
+    {0x30, 1, 0xC1, 0, 0x00, 0},   // BP_CRASH_REBOUND_STONE
+    {0x31, 1, 0xC1, 0, 0x01, 0},   // BP_57
+    {0x32, 1, 0xC1, 0, 0x01, 0},   // BP_CRASH_REBOUND_STONE_EXPLOSION
+    {0x33, 1, 0xC1, 0, 0x01, 0},   // BP_CRASH_BIBLE
+    {0x34, 1, 0xC1, 0, 0x01, 0},   // BP_CRASH_BIBLE_BEAM
+    {0x35, 1, 0xC1, 0, 0x01, 0},   // BP_BIBLE
+    {0x36, 1, 0xC1, 0, 0x00, 0},   // BP_BIBLE_TRAIL
+    {0x37, 1, 0xC1, 0, 0x01, 0},   // BP_SUBWPN_STOPWATCH
+    {0x38, 1, 0xC1, 0, 0x00, 0},   // BP_STOPWATCH_CIRCLE
+    {0x39, 1, 0xC1, 0, 0x00, 0},   // BP_CRASH_STOPWATCH
+    {0x3A, 2, 0xC1, 2, 0x00, 0},   // BP_66
+    {0x3B, 1, 0xC1, 0, 0x01, 20},  // BP_CRASH_AGUNEA
+    {0x3C, 1, 0xC1, 0, 0x00, 0},   // BP_CRASH_AGUNEA_THUNDER
+    {0x3D, 1, 0xC1, 0, 0x03, 0},   // BP_CRASH_REBOUND_STONE_PARTICLES
+    {0x3E, 96, 0xC1, 4, 0x18, 0},  // BP_HIT_BY_DARK
+    {0x3F, 1, 0xC1, 0, 0x00, 0},   // BP_HIT_BY_HOLY
+    {0x40, 1, 0x41, 0, 0x05, 0},   // BP_AGUNEA_THUNDER
+    {0x42, 16, 0x50, 0, 0x03, 0},  // BP_CRASH_STOPWATCH_LIGHTNING
+    {0x43, 1, 0xC1, 0, 0x03, 0},   // BP_SMOKE_PUFF_2
+    {0x44, 1, 0x41, 0, 0x03, 0},   // BP_SKID_SMOKE_2
+};
+u8 D_us_80181868[][2] = {
+    {0x80, 0x8F}, {0x60, 0x7F}, {0x50, 0x5E}, {0x50, 0x8F},
+    {0x5F, 0x5F}, {0x80, 0x80}, {0x50, 0x6F}, {0x0, 0x0},
+};
+s16 D_us_80181878[] = {0, -4, -8, -12, -16, -20};
+s32 D_us_80181884[] = {
+    FIX(-0.1875), FIX(-0.25), FIX(-0.375), FIX(-0.5), FIX(-0.625), FIX(-0.75),
+};
+s16 D_us_8018189C[] = {0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
+AnimationFrame D_us_801818A8[] = {
+    POSE(1, 1, 0),  POSE(1, 2, 0),  POSE(1, 3, 0),  POSE(1, 4, 0),
+    POSE(1, 5, 0),  POSE(1, 6, 0),  POSE(1, 7, 0),  POSE(1, 8, 0),
+    POSE(1, 9, 0),  POSE(1, 10, 0), POSE(1, 11, 0), POSE(1, 12, 0),
+    POSE(1, 13, 0), POSE(1, 14, 0), POSE(1, 15, 0), POSE(1, 16, 0),
+    POSE(1, 17, 0), POSE(1, 18, 0), POSE(1, 19, 0), POSE(1, 20, 0),
+    POSE(1, 21, 0), POSE(1, 22, 0), POSE(1, 23, 0), POSE(1, 24, 0),
+    POSE_END,
+};
+// unused
+u8 D_us_8018190C[] = {2, 9, 3, 10, 1, 8, 4, 11, 0, 7, 5, 12, 6, 13};
+unkStr_8011E4BC D_us_8018191C = {8, 192, 96, 0, 1, 1, 4, 0x33, 3, 0x8800000};
+unkStr_8011E4BC D_us_8018192C = {
+    16, 127, 127, 127, 1, 1, 2, 0x33, 1, 0x18800000};
+unkStr_8011E4BC D_us_8018193C = {8, 127, 127, 127, 2, 2, 2, 0x33, 0, 0x8800000};
+unkStr_8011E4BC D_us_8018194C = {6, 127, 255, 255, 1, 1, 4, 0x73, 3, 0x8800000};
+unkStr_8011E4BC D_us_8018195C = {12, 192, 96, 0, 1, 1, 4, 0x33, 3, 0x8800000};
+unkStr_8011E4BC D_us_8018196C = {12, 127, 0, 0, 3, 3, 2, 0x2, 4, 0x18800000};
+unkStr_8011E4BC D_us_8018197C = {8, 31, 31, 127, 1, 1, 4, 0x33, 6, 0x18800000};
+unkStr_8011E4BC D_us_8018198C = {
+    20, 127, 127, 192, 1, 1, -2, 0x33, 7, 0x18800000};
+unkStr_8011E4BC D_us_8018199C = {6, 192, 192, 192, 2, 2, 2, 0x7B, 8, 0x8800000};
+unkStr_8011E4BC* D_us_801819AC[] = {
+    &D_us_8018191C, &D_us_8018192C, &D_us_8018193C,
+    &D_us_8018194C, &D_us_8018195C, &D_us_8018196C,
+    &D_us_8018197C, &D_us_8018198C, &D_us_8018199C,
+};
+AnimationFrame D_us_801819D0[] = {
+    POSE(2, 1, 0), POSE(2, 2, 0), POSE(2, 3, 0), POSE(2, 4, 0), POSE(2, 5, 0),
+    POSE(2, 4, 0), POSE(2, 3, 0), POSE(2, 4, 0), POSE(2, 3, 0), POSE(2, 4, 0),
+    POSE(2, 5, 0), POSE(1, 6, 0), POSE(1, 7, 0), POSE(1, 8, 0), POSE_END,
+};
+AnimationFrame D_us_80181A0C[] = {
+    POSE(1, 9, 0),  POSE(2, 10, 0), POSE(2, 11, 0), POSE(2, 12, 0),
+    POSE(2, 13, 0), POSE(2, 14, 0), POSE(2, 15, 0), POSE(2, 16, 0),
+    POSE(2, 17, 0), POSE(2, 18, 0), POSE(3, 19, 0), POSE(4, 20, 0),
+    POSE_END,
+};
+AnimationFrame D_us_80181A40[] = {
+    POSE(2, 1, 0), POSE(2, 2, 0), POSE(2, 3, 0), POSE(2, 4, 0), POSE(2, 5, 0),
+    POSE(2, 6, 0), POSE(2, 7, 0), POSE(2, 8, 0), POSE_END,
+};
+s32 D_us_80181A64[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+s16 D_us_80181AA4[][10] = {
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x100, 0x100, 0x60, 0x31, 0x200},
+    {0x0, 0x2, 0x6, 0x15F, 0x100, 0x100, 0x100, 0x40, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7000, 0x7000, 0x40, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7000, 0x200, 0x10, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7000, 0x7000, 0x10, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7000, 0x200, 0x7000, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7000, 0x100, 0x7002, 0x31, 0x100},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x100, 0x7000, 0x70, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7000, 0x200, 0x7006, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x200, 0x200, 0x400, 0x7001, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x166, 0x100, 0x100, 0x100, 0x7005, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x102, 0x100, 0x7000, 0x7000, 0x40, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x7100, 0x100, 0x7005, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x100, 0x100, 0x7005, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x102, 0x100, 0x7000, 0x200, 0x40, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x102, 0x100, 0x7000, 0x100, 0x40, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x102, 0x100, 0x100, 0x7000, 0x0, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x102, 0x400, 0x100, 0x400, 0x0, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x100, 0x7000, 0x0, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x200, 0x800, 0x800, 0x7007, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x102, 0x100, 0x100, 0x100, 0x0, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0xC0, 0xC0, 0x100, 0x10, 0x31, 0x200},
+    {0x8, 0x0, 0x8, 0x165, 0x100, 0x100, 0x100, 0x7007, 0x51, 0x200},
+    {0x0, 0x0, 0x0, 0x168, 0x7100, 0x7100, 0x200, 0x7007, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x200, 0x800, 0x800, 0x7008, 0x31, 0x200},
+    {0x0, 0x0, 0x0, 0x15F, 0x100, 0x80, 0x100, 0x8, 0x31, 0x200},
+};
+
 extern s32 D_us_80181278;
 extern AnimationFrame D_us_80181F1C[];
 extern AnimationFrame D_us_801823C8[];
@@ -57,7 +465,7 @@ void func_us_801B9144(void) {
 
 void func_us_801B9338(void) {}
 
-extern s16 D_us_8018221C[];
+extern AnimationFrame D_us_8018221C[];
 
 void func_us_801B9340(void) {
     switch (RIC.step_s) {
@@ -97,7 +505,6 @@ void func_us_801B9340(void) {
 // split pl_utils
 
 // maybe func_8015C4AC
-extern u8 D_us_80181284[];
 
 void func_us_801B94CC(void) {
     byte stackpad[40];
@@ -150,8 +557,6 @@ void func_us_801B94CC(void) {
 }
 
 // maybe func_8015C6D4
-extern u8 D_us_80181298[];
-extern u8 D_us_801812A8[];
 
 void func_us_801B96F4(void) {
     byte pad[0x28];
@@ -336,7 +741,7 @@ void RicSetStand(s32 velocityX) {
     RicSetAnimation(ric_anim_stand);
 }
 
-extern s16 D_us_801821F8[];
+extern AnimationFrame D_us_801821F8[];
 
 void func_us_801B9D74(void) {
     g_Ric.unk44 = 0;
@@ -348,7 +753,7 @@ void func_us_801B9D74(void) {
     RicCreateEntFactoryFromEntity(g_CurrentEntity, 0x50001, 0);
 }
 
-extern s16 D_us_80182010[];
+extern AnimationFrame D_us_80182010[];
 
 void func_us_801B9DE4(s32 arg0) {
     if (g_Ric.timers[8] != 0) {
@@ -364,8 +769,8 @@ void func_us_801B9DE4(s32 arg0) {
     }
 }
 
-extern s16 D_us_80182078[];
-extern s16 D_us_80182094[];
+extern AnimationFrame D_us_80182078[];
+extern AnimationFrame D_us_80182094[];
 
 void func_us_801B9E70(void) {
     if ((RicCheckFacing() != 0) || (RIC.step == 0x18)) {
@@ -412,7 +817,7 @@ void RicSetFall(void) {
     }
 }
 
-extern s16 D_us_80182324[];
+extern AnimationFrame D_us_80182324[];
 
 void func_us_801BA050(void) {
     RicSetStep(9);
@@ -938,11 +1343,6 @@ Entity* RicGetFreeEntityReverse(s16 start, s16 end) {
 }
 
 // also passed to UpdateAnim as an AnimationFrame* table by func_us_801BBBD0
-extern u8 D_us_801812B8[][4];
-extern u8 D_us_801D07FC;
-extern u8 D_us_801D0800;
-extern u8 D_us_801D0804;
-extern u8 D_us_801D0808;
 
 void func_us_801BB314(s32 arg0) {
     D_us_801D07FC = D_us_801812B8[arg0][0];
@@ -950,8 +1350,6 @@ void func_us_801BB314(s32 arg0) {
     D_us_801D0804 = D_us_801812B8[arg0][2];
     D_us_801D0808 = D_us_801812B8[arg0][3];
 }
-
-extern SubweaponDef subweapons_def[];
 
 void func_us_801BB370(Entity* entity) {
     SubweaponDef* subwpn = &subweapons_def[entity->ext.subweapon.subweaponId];
@@ -1017,8 +1415,6 @@ s32 RicCheckSubweapon(
     return subweaponId;
 }
 
-extern u8 D_us_80181524[6][8];
-
 s32 func_us_801BB5BC(Primitive* prim, s16 posX, s16 posY) {
     s16 offset;
     s32 ret;
@@ -1062,8 +1458,6 @@ s32 func_us_801BB5BC(Primitive* prim, s16 posX, s16 posY) {
     }
     return ret;
 }
-
-extern Point16 D_us_801D080C[16];
 
 void RicEntityHitByHoly(Entity* entity) {
     Primitive* prim;
@@ -1143,9 +1537,6 @@ void RicEntityHitByHoly(Entity* entity) {
     }
 }
 
-extern u32 D_us_801D084C;
-extern AnimationFrame D_us_80181554[];
-
 void RicEntityHitByDark(Entity* entity) {
     s16 x, y;
 
@@ -1186,15 +1577,9 @@ void RicEntityHitByDark(Entity* entity) {
     }
 }
 
-void func_us_801BBBC0(void) {}
+void func_us_801BBBC0(Entity* self) {}
 
 void func_us_801BBBC8(void) {}
-
-extern PfnEntityUpdate D_us_8018158C[];
-extern u8 D_us_801D0800;
-extern u8 D_us_801D0804;
-extern u8 D_us_801D0808;
-extern u8 D_us_801D07FC;
 
 void func_us_801BBBD0(void) {
     Entity* entity;
@@ -1257,9 +1642,6 @@ Entity* RicCreateEntFactoryFromEntity(
     entity->ext.factory.paramsBase = (factoryParams & 0xFF0000) >> 8;
     return entity;
 }
-
-extern FactoryBlueprint D_us_801816A0[];
-extern u8 D_us_80181868[][2];
 
 void RicEntityFactory(Entity* self) {
     Entity* newEntity;
@@ -1511,11 +1893,6 @@ void func_us_801BC5C8(Entity* self) {
     }
 }
 
-extern s16 D_us_80181878[];
-extern s32 D_us_80181884[];
-extern s16 D_us_8018189C[];
-extern AnimationFrame D_us_801818A8[];
-
 void func_us_801BC678(Entity* self) {
     s16 posX;
 
@@ -1591,7 +1968,6 @@ void func_us_801BC678(Entity* self) {
     }
 }
 
-extern unkStr_8011E4BC* D_us_801819AC[];
 extern s32 D_us_801D11C8[];
 extern s32 D_us_801D1248[];
 
@@ -1827,10 +2203,6 @@ void RicEntityHitByCutBlood(Entity* self) {
     }
 }
 
-extern AnimationFrame D_us_801818A8[];
-extern AnimationFrame D_us_801819D0[];
-extern AnimationFrame D_us_80181A0C[];
-
 void func_us_801BD0B8(Entity* self) {
     s16 paramsLo = self->params & 0xFF;
     s16 paramsHi = (self->params >> 8) & 0xFF;
@@ -1901,8 +2273,6 @@ void func_us_801BD0B8(Entity* self) {
     }
 }
 
-extern AnimationFrame D_us_80181A40[];
-
 void func_us_801BD384(Entity* self) {
     switch (self->step) {
     case 0:
@@ -1943,9 +2313,7 @@ bool func_us_801BD47C(Entity* entity) {
     return false;
 }
 
-extern s32 D_us_80181A64[];
-extern s16 D_us_80181AA4[][10];
-extern s16* D_us_801A39B0[];
+extern s16* sprites_bo6_0[];
 extern u8* richter_sprites[];
 
 void RicEntityPlayerBlinkWhite(Entity* self) {
@@ -1985,7 +2353,7 @@ void RicEntityPlayerBlinkWhite(Entity* self) {
 #if TARGET == TARGET_PSP
     sp44 = D_92641C8[RIC.animCurFrame & 0x7FFF];
 #endif
-    sp44 = D_us_801A39B0[RIC.animCurFrame & 0x7FFF];
+    sp44 = sprites_bo6_0[RIC.animCurFrame & 0x7FFF];
     plSpriteIndex = *sp44++;
     plSpriteIndex &= 0x7FFF;
     selfX = self->posX.i.hi;
