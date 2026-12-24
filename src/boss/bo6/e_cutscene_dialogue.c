@@ -108,11 +108,10 @@ static u16 actor_names_ge[] = {
 static u8 actor_name_len_ge[] = {7, 7, 5, 7, 5, 12, 4, 8, 8, 5};
 // clang-format on
 #else
+// the three PS1 scripts and their events are a single array
 extern u8 cutscene_script_0[];
-extern u8 cutscene_script_1[];
-extern u8 cutscene_script_2[];
-extern s8 D_us_8019A0C8;
-extern s8 D_us_8019A0CC;
+extern s8 D_us_8019A0C8[];
+extern s8 D_us_8019A0CC[];
 #endif
 
 static u8 u_coords[] = {0, 64, 0, 0};
@@ -207,8 +206,8 @@ static const char* actor_names[] = {_S("Alucard"), _S("Richter"), _S("Shaft")};
 #else
 #define SCRIPT_DATA 0
 #define SET_CUTSCENE_DATA(data)
-#define MARIA_FLAG D_us_8019A0C8
-#define SET_ITEM_FLAG(x) D_us_8019A0CC = (x)
+#define MARIA_FLAG D_us_8019A0C8[0]
+#define SET_ITEM_FLAG(x) D_us_8019A0CC[0] = (x)
 #endif
 
 void EntityCutsceneDialogue(Entity* self) {
@@ -281,8 +280,12 @@ void EntityCutsceneDialogue(Entity* self) {
             }
             break;
         case 1:
+#if TARGET == TARGET_PSP
             i = SetCutsceneScript(cutscene_script_1);
             SET_CUTSCENE_DATA(cutscene_data_1);
+#else
+            i = SetCutsceneScript(cutscene_script_0 + 0x211);
+#endif
             break;
         case 2:
         case 3:
@@ -290,8 +293,12 @@ void EntityCutsceneDialogue(Entity* self) {
                 DestroyEntity(self);
                 return;
             }
+#if TARGET == TARGET_PSP
             i = SetCutsceneScript(cutscene_script_2);
             SET_CUTSCENE_DATA(cutscene_data_2);
+#else
+            i = SetCutsceneScript(cutscene_script_0 + 0x22B);
+#endif
             SET_ITEM_FLAG(self->params - 2);
             break;
         }

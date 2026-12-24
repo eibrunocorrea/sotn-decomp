@@ -2532,12 +2532,35 @@ files:
       - start: 0
         vram: 0x80180000
         assets:
-            - [0xDC, layers, layers]
-            - [0x104, gfx_banks, graphics_banks]
-            - [0x180, layout, entity_layouts]
-            - [0x328, skip]
-            - [0x1204, rooms, rooms]
-            - [0x1210, skip]
+          - [0x34, sprite_banks, us/sprite_banks]
+          - [0x94, skip] # palette definitions live in palette_def.c
+          - [0xDC, layers, layers]
+          - [0x104, gfx_banks, graphics_banks]
+          - [0x180, layout, entity_layouts]
+          - [0x328, skip]
+          - [0x1204, rooms, rooms]
+          - [0x1210, skip]
+          - [0x303C, spritesheet, richter]
+          - [0x1A0C8, skip]
+          - [0x1A0D0, cutscene, cutscene_script_0]
+          - [0x1A2E1, cutscene, cutscene_script_1]
+          - [0x1A2FB, cutscene, cutscene_script_2]
+          - [0x1A4C7, cutscene_events, cutscene_events]
+          - [0x1A4F4, cmpgfx, D_8019A4F4, 128, 128, 4]
+          - [0x1ACC4, cmpgfx, D_8019ACC4, 128, 128, 4]
+          - [0x1B528, rawgfx, D_us_8019B528, 48, 72, 8]
+          - [0x1C2A8, rawgfx, D_us_8019C2A8, 48, 72, 8]
+          - [0x1D028, rawgfx, D_us_8019D028, 48, 72, 8]
+          - [0x1DDA8, cmpgfx, D_8019DDA8, 128, 128, 4]
+          - [0x1E9A0, palette, D_us_8019E9A0, 16]
+          - [0x1EFA0, palette, D_us_8019EFA0, 16]
+          - [0x1F1A0, palette, D_us_8019F1A0, 16]
+          - [0x1F2A0, palette, D_us_8019F2A0, 16]
+          - [0x1F3A0, palette, D_us_8019F3A0, 16]
+          - [0x1F4A0, palette, D_us_8019F4A0, 16]
+          - [0x1F5A0, palette, D_us_8019F5A0, 16]
+          - [0x1F6A0, palette, D_us_8019F6A0, 16]
+          - [0x1F7A0, skip] # tilemap and tiledef, extracted by layers
   - target: disks/us/BOSS/BO7/BO7.BIN
     asset_path: assets/boss/bo7
     src_path: src/boss/bo7
