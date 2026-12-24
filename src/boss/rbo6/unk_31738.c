@@ -3,19 +3,73 @@
 #include <scratchpad.h>
 
 extern EInit g_EInitInteractable;
-extern s32 D_us_80181488;
-extern u8 D_us_80181648;
-extern SVECTOR D_us_8018148C[];
-extern SVECTOR* D_us_8018150C[];
-extern s16 D_us_8018162C[][3];
 extern s32 g_BossFlag;
 extern u32 g_CutsceneFlags;
-extern s32 D_us_80181484;
-extern long D_us_801B3F48;
-extern s16 D_us_801B3F44;
-extern s16 D_us_801B3F40;
-extern s16 D_us_801B3F3C;
-extern SVECTOR D_us_801B3F34;
+
+static s32 D_us_80181484 = 0;
+static s32 D_us_80181488 = 0;
+// pad holds the initial angle of each electric arc
+static SVECTOR D_us_8018148C[] = {
+    {0x100, 0x200, 0x300, -0x40},
+    {0, 0, 0, -0x1200},
+    {0, 0, 0x400, -0x4600},
+    {0x200, 0x100, -0x200, -0x6900},
+};
+static SVECTOR D_us_801814AC = {0x66, -0x36, -0x21, 0};
+static SVECTOR D_us_801814B4 = {0x3F, 0x36, -0x57, 0};
+static SVECTOR D_us_801814BC = {0, -0x36, -0x6C, 0};
+static SVECTOR D_us_801814C4 = {0, -0x78, 0, 0};
+static SVECTOR D_us_801814CC = {0x3F, -0x36, 0x57, 0};
+static SVECTOR D_us_801814D4 = {0x66, 0x36, 0x21, 0};
+static SVECTOR D_us_801814DC = {0, 0x78, 0, 0};
+static SVECTOR D_us_801814E4 = {0, 0x36, 0x6C, 0};
+static SVECTOR D_us_801814EC = {-0x66, -0x36, -0x21, 0};
+static SVECTOR D_us_801814F4 = {-0x3F, 0x36, -0x57, 0};
+static SVECTOR D_us_801814FC = {-0x3F, -0x36, 0x57, 0};
+static SVECTOR D_us_80181504 = {-0x66, 0x36, 0x21, 0};
+// three vertices per triangle
+static SVECTOR* D_us_8018150C[] = {
+    &D_us_801814AC, &D_us_801814BC, &D_us_801814C4, &D_us_801814EC,
+    &D_us_801814C4, &D_us_801814BC, &D_us_801814EC, &D_us_801814BC,
+    &D_us_801814F4, &D_us_801814EC, &D_us_801814FC, &D_us_801814C4,
+    &D_us_801814AC, &D_us_801814C4, &D_us_801814CC, &D_us_801814AC,
+    &D_us_801814B4, &D_us_801814BC, &D_us_801814CC, &D_us_801814D4,
+    &D_us_801814AC, &D_us_801814FC, &D_us_801814EC, &D_us_80181504,
+    &D_us_801814B4, &D_us_801814AC, &D_us_801814D4, &D_us_801814C4,
+    &D_us_801814FC, &D_us_801814CC, &D_us_801814BC, &D_us_801814B4,
+    &D_us_801814F4, &D_us_801814F4, &D_us_80181504, &D_us_801814EC,
+    &D_us_80181504, &D_us_801814F4, &D_us_801814DC, &D_us_801814D4,
+    &D_us_801814CC, &D_us_801814E4, &D_us_80181504, &D_us_801814E4,
+    &D_us_801814FC, &D_us_801814D4, &D_us_801814DC, &D_us_801814B4,
+    &D_us_801814E4, &D_us_801814CC, &D_us_801814FC, &D_us_801814DC,
+    &D_us_801814F4, &D_us_801814B4, &D_us_801814D4, &D_us_801814E4,
+    &D_us_801814DC, &D_us_80181504, &D_us_801814DC, &D_us_801814E4,
+    &D_us_801814FC, &D_us_801814E4, &D_us_801814E4, &D_us_801814B4,
+    &D_us_801814DC, &D_us_801814DC, &D_us_801814DC, &D_us_801814E4,
+    &D_us_801814E4, &D_us_801814E4, &D_us_801814DC, &D_us_801814DC,
+};
+// x, y, angle
+static s16 D_us_8018162C[][3] = {
+    {0x40, 9, 0x800},
+    {0xC, 0x64, 0x2AB},
+    {0x74, 0x64, -0x2AB},
+    {0, 0, 0},
+};
+// unused
+static s32 D_us_80181644 = 0;
+static u8 D_us_80181648[] = {
+    2, 1, 2, 2, 2, 3,  2, 4,  2, 5,  2, 6,  2,    7,
+    2, 8, 2, 9, 2, 10, 2, 11, 2, 12, 2, 13, 0xFF, 0,
+};
+
+static SVECTOR D_us_801B3F34;
+static s16 D_us_801B3F3C;
+STATIC_PAD_BSS(2);
+static s16 D_us_801B3F40;
+STATIC_PAD_BSS(2);
+static s16 D_us_801B3F44;
+STATIC_PAD_BSS(2);
+static long D_us_801B3F48;
 
 void func_us_801B1738(Entity* self) {
     s16 var_s7;
@@ -471,7 +525,7 @@ void func_us_801B2864(Entity* self) {
         /* fall through */
     case 1:
         MoveEntity();
-        if (AnimateEntity(&D_us_80181648, self) == 0) {
+        if (AnimateEntity(D_us_80181648, self) == 0) {
             DestroyEntity(self);
         }
         break;

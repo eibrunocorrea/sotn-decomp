@@ -3,9 +3,10 @@
 #include <scratchpad.h>
 
 extern EInit g_EInitInteractable;
-extern SVECTOR D_us_801B3634[0x100];
-extern u8 D_us_801B3E34[0x100];
 extern u32 g_CutsceneFlags;
+
+static SVECTOR D_us_801B3634[0x100];
+static u8 D_us_801B3E34[0x100];
 
 void EntityBackgroundVortex(Entity* self) {
     u8 brightness; // writes into an array, later that array is used for colors

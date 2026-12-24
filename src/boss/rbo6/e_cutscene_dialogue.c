@@ -2,7 +2,12 @@
 #include "rbo6.h"
 #include <cutscene.h>
 
-extern Dialogue g_Dialogue;
+// bss
+s32 g_SkipCutscene;
+Dialogue g_Dialogue;
+STATIC_PAD_BSS(104);
+u32 g_CutsceneFlags; // not static
+s32 g_IsCutsceneDone;
 
 #define CUTSCENE_UNK1_NEXT_X 0
 #include "../../st/cutscene_unk1.h"
@@ -24,12 +29,6 @@ extern Dialogue g_Dialogue;
 
 #include "../../st/cutscene_scale_avatar.h"
 
-// BSS block
-extern u32 g_CutsceneFlags; // not static
-extern s32 g_SkipCutscene;
-extern Dialogue g_Dialogue;
-extern s32 g_IsCutsceneDone;
-
 // Data block
 static u8 D_us_80180864[] = {0, 0x40, 0, 0};
 static u8 D_us_80180868[2] = {0, 0};
@@ -48,10 +47,7 @@ static s16 D_us_8018087C[] = {
 static const char* actor_names[] = {_S("Alucard"), _S("Dracula")};
 
 // Externs
-extern u8* cutscene_1;
-extern u8* cutscene_2;
-extern u8* cutscene_3;
-extern u8* cutscene_4;
+extern u8 cutscene_script[];
 
 extern s32 D_8003C73C;
 
@@ -102,9 +98,9 @@ void EntityCutscene(Entity* self) {
     case 0:
         if (self->params) {
             D_8003C73C = 2;
-            i = SetCutsceneScript(&cutscene_3);
+            i = SetCutsceneScript(cutscene_script + 0x2C7);
         } else {
-            i = SetCutsceneScript(&cutscene_1);
+            i = SetCutsceneScript(cutscene_script);
         }
         if (!i) {
             return;
