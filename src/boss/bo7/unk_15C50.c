@@ -3,8 +3,20 @@
 
 extern EInit g_EInitParticle;
 extern EInit g_EInitInteractable;
-extern s32 D_us_80180848;
-extern EntityConfig D_us_801808A4[];
+
+s32 D_us_80180848 = 0;
+
+// clang-format off
+static u8 D_us_8018084C[] = {3, 1, 3, 2, 3, 3, 3, 4, 3, 5, 3, 6, 3, 7, 3, 8, 3, 9, 3, 10, 3, 11, 3, 12, 3, 13, 0xFF, 0};
+// unused
+static u8 D_us_80180868[] = {3, 1, 3, 2, 3, 3, 3, 4, 3, 5, 3, 6, 3, 7, 3, 8, 3, 9, 3, 10, 3, 11, 3, 12, 3, 13, 0, 0};
+static u8 D_us_80180884[] = {2, 1, 2, 2, 2, 3, 2, 4, 2, 5, 2, 6, 2, 7, 2, 8, 2, 9, 2, 10, 2, 11, 2, 12, 2, 13, 2, 14, 0, 0};
+static EntityConfig D_us_801808A4[] = {
+    {ANIMSET_OVL(4), 0x50, 1, BLEND_TRANSP | BLEND_ADD, D_us_8018084C},
+    {ANIMSET_OVL(3), 0x53, 3, BLEND_TRANSP | BLEND_ADD, D_us_80180884},
+    {ANIMSET_OVL(4), 0x50, 3, BLEND_TRANSP | BLEND_ADD, D_us_8018084C},
+};
+// clang-format on
 
 void func_us_80195C50(Entity* self) {
     RECT clipRect;
