@@ -3,22 +3,20 @@
 #include <scratchpad.h>
 
 extern EInit g_EInitInteractable;
-extern s32 D_pspeu_0926C6C8;
+extern s32 D_us_80181488;
 extern u8 D_pspeu_0926BB70;
-extern SVECTOR D_pspeu_0926B9A8[];
-extern SVECTOR* D_pspeu_0926BA28[];
-extern s16 D_pspeu_0926BB48[][3];
-extern s32 E_ID(UNK_30);
-extern s32 E_ID(CONCLUDE_FIGHT);
+extern SVECTOR D_us_8018148C[];
+extern SVECTOR* D_us_8018150C[];
+extern s16 D_us_8018162C[][3];
 extern s32 g_BossFlag;
 extern u32 g_CutsceneFlags;
-extern s32 D_pspeu_0926C6C0;
+extern s32 D_us_80181484;
 extern SVECTOR D_pspeu_0926C6D0;
-extern long D_pspeu_0926C6D8;
-extern s16 D_pspeu_0926C6E0;
-extern s16 D_pspeu_0926C6E8;
-extern s16 D_pspeu_0926C6F0;
-extern SVECTOR D_pspeu_0926C6F8;
+extern long D_us_801B3F48;
+extern s16 D_us_801B3F44;
+extern s16 D_us_801B3F40;
+extern s16 D_us_801B3F3C;
+extern SVECTOR D_us_801B3F34;
 
 void func_us_801B1738(Entity* self) {
     s16 var_s7;
@@ -108,15 +106,15 @@ void func_us_801B1738(Entity* self) {
             prim = prim->next;
         }
         angles = &self->ext.et_801B1738.unk84[0];
-        rotations = &D_pspeu_0926B9A8[0];
+        rotations = &D_us_8018148C[0];
         for (i = 0; i < 4; i++, angles++, rotations++) {
             *angles = rotations->pad;
         }
         self->scaleX = 0x100;
-        D_pspeu_0926C6F0 = 0x100;
-        D_pspeu_0926C6E8 = 0x200;
-        D_pspeu_0926C6E0 = 0x700;
-        D_pspeu_0926C6D8 = 0;
+        D_us_801B3F3C = 0x100;
+        D_us_801B3F40 = 0x200;
+        D_us_801B3F44 = 0x700;
+        D_us_801B3F48 = 0;
         self->ext.et_801B1738.unkA4 = 4;
         self->ext.et_801B1738.unkA6 = 8;
         self->rotate = 2;
@@ -124,15 +122,15 @@ void func_us_801B1738(Entity* self) {
         break;
     case 1:
         if (g_CutsceneFlags & 0x20) {
-            D_pspeu_0926C6C0 = 1;
-            D_pspeu_0926C6D8 = 0x10;
+            D_us_80181484 = 1;
+            D_us_801B3F48 = 0x10;
             self->step++;
         }
         break;
     case 2:
-        D_pspeu_0926C6D8++;
-        if (D_pspeu_0926C6D8 > 0x80) {
-            D_pspeu_0926C6D8 = 0x80;
+        D_us_801B3F48++;
+        if (D_us_801B3F48 > 0x80) {
+            D_us_801B3F48 = 0x80;
             self->step++;
         }
         break;
@@ -153,7 +151,7 @@ void func_us_801B1738(Entity* self) {
         }
         self->ext.et_801B1738.unkA8 += 0x50;
         if (self->ext.et_801B1738.unkA8 > 0x1200) {
-            D_pspeu_0926C6C8 = 1;
+            D_us_80181488 = 1;
             self->ext.et_801B1738.unkA0 = 0x40;
             entity = &g_Entities[159];
             CreateEntityFromCurrentEntity(E_ID(CONCLUDE_FIGHT), entity);
@@ -161,8 +159,8 @@ void func_us_801B1738(Entity* self) {
         }
         break;
     case 5:
-        if ((s32)D_pspeu_0926C6D8 < 0xA0) {
-            D_pspeu_0926C6D8 += 2;
+        if ((s32)D_us_801B3F48 < 0xA0) {
+            D_us_801B3F48 += 2;
         }
         if (self->ext.et_801B1738.unkA4 > 0x10) {
             self->ext.et_801B1738.unkA4 -= 6;
@@ -178,9 +176,9 @@ void func_us_801B1738(Entity* self) {
         }
         break;
     case 6:
-        D_pspeu_0926C6D8 -= 10;
-        if (D_pspeu_0926C6D8 < 0x10) {
-            D_pspeu_0926C6D8 = 0;
+        D_us_801B3F48 -= 10;
+        if (D_us_801B3F48 < 0x10) {
+            D_us_801B3F48 = 0;
             self->ext.et_801B1738.unkA0 = 0x60;
             self->step++;
         }
@@ -219,13 +217,13 @@ void func_us_801B1738(Entity* self) {
     prim->drawMode = DRAW_UNK_800;
     i = g_Timer & 3;
     if (i < 3 && (rand() & 3)) {
-        spawn = D_pspeu_0926BB48[i];
+        spawn = D_us_8018162C[i];
         entity = AllocEntity(&g_Entities[192], &g_Entities[219]);
         if (entity != NULL) {
             CreateEntityFromCurrentEntity(E_ID(UNK_30), entity);
             entity->zPriority = 0x28;
             entity->rotate = spawn[2];
-            if (D_pspeu_0926C6C8) {
+            if (D_us_80181488) {
                 entity->rotate += (s16)((Random() * 2) - 0x100);
             } else {
                 entity->rotate += (s16)(Random() - 0x80);
@@ -234,34 +232,34 @@ void func_us_801B1738(Entity* self) {
             entity->posY.i.hi = spawn[1];
         }
     }
-    D_pspeu_0926C6F8.vx += self->ext.et_801B1738.unkA4;
-    D_pspeu_0926C6F8.vy += self->ext.et_801B1738.unkA6;
-    D_pspeu_0926C6F8.vz += self->rotate;
-    D_pspeu_0926C6F0 += 2;
-    D_pspeu_0926C6E8 += 4;
-    D_pspeu_0926C6E0 += 3;
+    D_us_801B3F34.vx += self->ext.et_801B1738.unkA4;
+    D_us_801B3F34.vy += self->ext.et_801B1738.unkA6;
+    D_us_801B3F34.vz += self->rotate;
+    D_us_801B3F3C += 2;
+    D_us_801B3F40 += 4;
+    D_us_801B3F44 += 3;
     if (self->ext.et_801B1738.unkA8) {
-        D_pspeu_0926C6F0 += 8;
-        D_pspeu_0926C6E8 += 16;
-        D_pspeu_0926C6E0 += 12;
+        D_us_801B3F3C += 8;
+        D_us_801B3F40 += 16;
+        D_us_801B3F44 += 12;
     }
     m = (MATRIX*)SP(0);
     vec = (SVECTOR*)SP(0x40);
     depths = (s32*)SP(0x90);
     color = (CVECTOR*)SP(0xAC);
     color->r = color->g = color->b = 0x80;
-    color->r = D_pspeu_0926C6D8 +
-               (((D_pspeu_0926C6D8 / 2) * rcos(D_pspeu_0926C6F0)) >> 12);
-    color->g = D_pspeu_0926C6D8 +
-               (((D_pspeu_0926C6D8 / 2) * rsin(D_pspeu_0926C6E8)) >> 12);
-    color->b = D_pspeu_0926C6D8 +
-               (((D_pspeu_0926C6D8 / 2) * rcos(D_pspeu_0926C6E0)) >> 12);
+    color->r =
+        D_us_801B3F48 + (((D_us_801B3F48 / 2) * rcos(D_us_801B3F3C)) >> 12);
+    color->g =
+        D_us_801B3F48 + (((D_us_801B3F48 / 2) * rsin(D_us_801B3F40)) >> 12);
+    color->b =
+        D_us_801B3F48 + (((D_us_801B3F48 / 2) * rcos(D_us_801B3F44)) >> 12);
     color->cd = 5;
     SetGeomScreen(0x600);
     SetGeomOffset(0x80, 0x80);
     SetFarColor(0, 0, 0);
     SetFogNear(0x200, 0x600);
-    *vec = D_pspeu_0926C6F8;
+    *vec = D_us_801B3F34;
     RotMatrix(vec, m);
     SetRotMatrix(m);
     translation.vx = 0;
@@ -272,7 +270,7 @@ void func_us_801B1738(Entity* self) {
     depthBase = translation.vz >> 2;
     gte_ldtr(0, 0, translation.vz);
     prim = self->ext.et_801B1738.prim1;
-    vectors = &D_pspeu_0926BA28[0];
+    vectors = &D_us_8018150C[0];
     for (i = 0; i < 20; i++) {
         gte_ldv3(vectors[0], vectors[1], vectors[2]);
         gte_rtpt();
@@ -308,7 +306,7 @@ void func_us_801B1738(Entity* self) {
         vectors += 3;
         prim = prim->next;
     }
-    if (!D_pspeu_0926C6C0 || (g_BossFlag & 1)) {
+    if (!D_us_80181484 || (g_BossFlag & 1)) {
         while (prim != NULL) {
             prim->drawMode = DRAW_HIDE;
             prim = prim->next;
@@ -327,7 +325,7 @@ void func_us_801B1738(Entity* self) {
     }
     prim = self->ext.et_801B1738.unk80;
     angles = &self->ext.et_801B1738.unk84[0];
-    rotations = &D_pspeu_0926B9A8[0];
+    rotations = &D_us_8018148C[0];
     m = (MATRIX*)SP(0);
     vec = (SVECTOR*)SP(0x40);
     strip = (SVECTOR*)SP(0x48);
@@ -450,7 +448,7 @@ void func_us_801B2864(Entity* self) {
         self->drawFlags |= ENTITY_SCALEY | ENTITY_SCALEX;
         self->scaleX = 0xE0;
         self->scaleY = 0x140;
-        if (D_pspeu_0926C6C8) {
+        if (D_us_80181488) {
             self->scaleX = 0x120;
             self->scaleY = 0x120;
         }

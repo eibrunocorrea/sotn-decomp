@@ -30,7 +30,22 @@ s16 _LimitAngleChange(s16 delta, s16 base, s16 target) {
     return target;
 }
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019B430);
+void func_us_8019B430(void) {
+    Entity* entity;
+    s32 posX;
+    s32 posY;
+
+    if (!(g_Timer & 0xF)) {
+        entity = AllocEntity(&g_Entities[160], &g_Entities[168]);
+        if (entity != NULL) {
+            CreateEntityFromCurrentEntity(E_ID(UNK_17), entity);
+            posX = rand() & 0xFF;
+            posY = (rand() & 0x3F) + 0x20;
+            entity->posX.i.hi = posX;
+            entity->posY.i.hi = posY;
+        }
+    }
+}
 
 #include "../../st/approach_s16.h"
 
@@ -531,7 +546,63 @@ void func_us_8019B52C(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019C718);
+extern EInit D_us_801804A0;
+extern u8 D_us_801806E0[];
+extern u8 D_us_801806F8[];
+
+void func_us_8019C718(Entity* self) {
+    s16 angle;
+    s32 posX;
+    s32 posY;
+    Entity* entity;
+
+    if (g_BossMgrState & 8) {
+        self->flags |= FLAG_DEAD;
+    }
+    if ((self->flags & FLAG_DEAD) && self->step != 3) {
+        PlaySfxPositional(SFX_METAL_CLANG_C);
+        self->hitboxState = 0;
+        SetStep(3);
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804A0);
+        self->facingLeft = Random() & 1;
+        self->hitboxState = 0;
+        // fallthrough
+    case 1:
+        if (!AnimateEntity(D_us_801806E0, self)) {
+            self->hitboxState = 3;
+            self->animCurFrame = 0x4F;
+            self->drawFlags = ENTITY_ROTATE;
+            SetStep(2);
+        }
+        break;
+    case 2:
+        if (!self->step_s) {
+            entity = &PLAYER;
+            posX = entity->posX.i.hi;
+            posY = entity->posY.i.hi;
+            posX += (Random() & 0x3F) - 0x20;
+            posY += (Random() & 0x3F) - 0x20;
+            posX -= self->posX.i.hi;
+            posY -= self->posY.i.hi;
+            angle = ratan2(posY, posX);
+            self->velocityX = (rcos(angle) << 16) >> 12;
+            self->velocityY = (rsin(angle) << 16) >> 12;
+            PlaySfxPositional(SFX_WEAPON_SCRAPE_ECHO);
+            self->step_s++;
+        }
+        MoveEntity();
+        self->rotate += ROT(16.875);
+        break;
+    case 3:
+        if (!AnimateEntity(D_us_801806F8, self)) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 extern EInit D_us_801804AC;
 extern u8 D_us_80180708[];
@@ -864,7 +935,142 @@ void func_us_8019C924(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019D4CC);
+extern EInit D_us_801804B8;
+extern u8 D_us_80180770[];
+
+void func_us_8019D4CC(Entity* self) {
+    Entity* entity;
+    s32 posX;
+    s16 angle;
+    s32 posY;
+    s32 distance;
+
+    FntPrint("skull_step %x\n", self->step);
+    if (g_BossMgrState & 8) {
+        entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+        if (entity != NULL) {
+            CreateEntityFromEntity(E_EXPLOSION, self, entity);
+            entity->params = 1;
+        }
+        DestroyEntity(self);
+        return;
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804B8);
+        self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
+        self->blendMode = BLEND_ADD | BLEND_TRANSP;
+        self->scaleX = self->scaleY = 0;
+        // fallthrough
+    case 1:
+        entity = self->ext.et_8019D4CC.parent;
+        self->posX.i.hi = entity->posX.i.hi;
+        self->posY.i.hi = entity->posY.i.hi;
+        AnimateEntity(D_us_80180770, self);
+        self->scaleX += 12;
+        if (self->scaleX > 0x100) {
+            self->hitboxState = 1;
+            self->drawFlags = ENTITY_DEFAULT;
+            self->ext.et_8019D4CC.unk80 = 0x80;
+            self->ext.et_8019D4CC.unk82 = ROT(90);
+            self->step++;
+        }
+        self->scaleY = self->scaleX;
+        if (g_BossMgrState & 4) {
+            DestroyEntity(self);
+        }
+        break;
+    case 2:
+        AnimateEntity(D_us_80180770, self);
+        MoveEntity();
+        entity = &PLAYER;
+        posX = entity->posX.i.hi;
+        posY = entity->posY.i.hi;
+        posX -= self->posX.i.hi;
+        posY -= self->posY.i.hi;
+        angle = ratan2(posY, posX);
+        angle =
+            LimitAngleChange(ROT(2.8125), self->ext.et_8019D4CC.unk82, angle);
+        self->velocityX = (rcos(angle) * FIX(3)) >> 12;
+        self->velocityY = (rsin(angle) * FIX(3)) >> 12;
+        self->ext.et_8019D4CC.unk82 = angle;
+        self->ext.et_8019D4CC.unk80--;
+        posX = entity->posX.i.hi - self->posX.i.hi;
+        if (self->facingLeft) {
+            posX = -posX;
+        }
+        if (!self->ext.et_8019D4CC.unk80 || posX < 0 ||
+            (self->hitFlags & 0x80)) {
+            self->step++;
+        }
+        if (!(g_Timer & 3)) {
+            entity = AllocEntity(&g_Entities[208], &g_Entities[256]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1A), self, entity);
+                entity->params = self->animCurFrame;
+                entity->facingLeft = self->facingLeft;
+            }
+        }
+        if (g_BossMgrState & 4) {
+            SetStep(5);
+        }
+        break;
+    case 3:
+        AnimateEntity(D_us_80180770, self);
+        MoveEntity();
+        entity = self->ext.et_8019D4CC.unkA0;
+        posX = entity->posX.i.hi;
+        posY = entity->posY.i.hi;
+        posX -= self->posX.i.hi;
+        posY -= self->posY.i.hi;
+        angle = ratan2(posY, posX);
+        distance = SquareRoot0(posX * posX + posY * posY);
+        if (distance > 32) {
+            angle = LimitAngleChange(
+                ROT(8.4375), self->ext.et_8019D4CC.unk82, angle);
+        }
+        self->velocityX = (rcos(angle) * FIX(3)) >> 12;
+        self->velocityY = (rsin(angle) * FIX(3)) >> 12;
+        self->ext.et_8019D4CC.unk82 = angle;
+        if (distance < 4) {
+            self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
+            self->scaleX = self->scaleY = 0x100;
+            self->hitboxState = 0;
+            self->step++;
+        }
+        if (!(g_Timer & 3)) {
+            entity = AllocEntity(&g_Entities[208], &g_Entities[256]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1A), self, entity);
+                entity->params = self->animCurFrame;
+                entity->facingLeft = self->facingLeft;
+            }
+        }
+        if (g_BossMgrState & 4) {
+            SetStep(5);
+        }
+        break;
+    case 4:
+        AnimateEntity(D_us_80180770, self);
+        entity = self->ext.et_8019D4CC.unkA0;
+        self->posX.i.hi = entity->posX.i.hi;
+        self->posY.i.hi = entity->posY.i.hi;
+        self->scaleY = self->scaleX -= 16;
+        if (!self->scaleX) {
+            entity->ext.et_8019C924.unk8C = 1;
+            DestroyEntity(self);
+            break;
+        }
+        if (g_BossMgrState & 4) {
+            DestroyEntity(self);
+        }
+        break;
+    case 5:
+        self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA;
+        MoveEntity();
+        break;
+    }
+}
 
 extern EInit D_us_801804C4;
 
@@ -894,11 +1100,238 @@ void func_us_8019D950(Entity* self) {
     }
 }
 
+typedef struct {
+    s16 eArrayOffset;
+    s16 eArrayParentOffset;
+    u16 length;
+    u16 animCurFrame;
+    u16 zOffset;
+    u16 rotate;
+} unkStr_092650E0;
+
+extern EInit g_EInitDeath2;
+extern unkStr_092650E0 D_us_8018078C[];
+extern s32 D_us_80180784;
+extern s32 D_us_80180788;
+extern EInit D_us_801804E8;
+
 INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019DA04);
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019E558);
+void func_us_8019E558(Entity* self) {
+    u32 pad[10];
+    Entity* entity;
+    s16 angle;
+    unkStr_092650E0* parts;
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019E920);
+    switch (self->step) {
+    case 0:
+        if (self->params == 3 || self->params == 6) {
+            InitializeEntity(D_us_801804E8);
+        } else {
+            InitializeEntity(g_EInitDeath2);
+        }
+        parts = &D_us_8018078C[self->params];
+        self->animCurFrame = parts->animCurFrame;
+        self->drawFlags |= ENTITY_ROTATE;
+        // fallthrough
+    case 1:
+        self->rotate = self->ext.GH_Props.rotate;
+        if (g_BossMgrState & 0x10) {
+            self->step = 2;
+        }
+        break;
+    case 2:
+        self->rotate = self->ext.GH_Props.rotate;
+        if (!(Random() & 0x3F)) {
+            PlaySfxPositional(SFX_EXPLODE_A);
+            entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1F), self, entity);
+                entity->params = 0;
+                entity->zPriority = self->zPriority + 1;
+            }
+        }
+        if (g_BossMgrState & 0x40) {
+            self->animCurFrame = 0;
+            self->step = 3;
+        }
+        break;
+    case 3:
+        self->animCurFrame = 0;
+        self->hitboxState = 0;
+        return;
+    }
+    switch (self->params) {
+    case 3:
+        switch (self->step_s) {
+        case 0:
+            self->animCurFrame = 10;
+            if (D_us_80180784) {
+                entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+                if (entity != NULL) {
+                    CreateEntityFromEntity(E_ID(UNK_1D), self, entity);
+                    entity->facingLeft = self->facingLeft;
+                    entity->ext.et_8019E920.parent = self;
+                    self->ext.GH_Props.unk90 = 0;
+                    self->step_s++;
+                } else {
+                    D_us_80180784 = 0;
+                }
+            }
+            break;
+        case 1:
+            self->animCurFrame = 9;
+            if (self->ext.GH_Props.unk90) {
+                D_us_80180784 = 0;
+                self->step_s = 0;
+            }
+            break;
+        }
+        if ((g_BossMgrState & 0x20) && self->animCurFrame == 10) {
+            entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1D), self, entity);
+                entity->facingLeft = self->facingLeft;
+                entity->rotate = self->rotate;
+                entity->zPriority = self->zPriority;
+                self->animCurFrame = 9;
+                self->step_s = 8;
+            }
+        }
+        // fallthrough
+    case 6:
+        angle = self->rotate;
+        self->hitboxOffX = (rsin(angle) * -12) >> 12;
+        self->hitboxOffY = (rcos(angle) * 12) >> 12;
+        if (D_us_80180788) {
+            self->hitboxState = 1;
+        } else {
+            self->hitboxState = 0;
+        }
+        if ((g_BossMgrState & 0x20) && self->animCurFrame == 14) {
+            entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1D), self, entity);
+                entity->facingLeft = self->facingLeft;
+                entity->rotate = self->rotate;
+                entity->zPriority = self->zPriority;
+                self->animCurFrame = 13;
+            }
+        }
+        break;
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        self->hitboxState = 0;
+        break;
+    }
+}
+
+void func_us_8019E920(Entity* self) {
+    Entity* entity;
+    s16 angle;
+    s32 posX;
+    s32 posY;
+    s32 distance;
+
+    if ((g_BossMgrState & 0x10) && self->step != 3) {
+        self->hitboxState = 0;
+        if (self->step) {
+            SetStep(3);
+        }
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804E8);
+        self->animCurFrame = 15;
+        self->drawFlags = ENTITY_ROTATE;
+        if (self->facingLeft) {
+            self->ext.et_8019E920.unk82 = 0;
+        } else {
+            self->ext.et_8019E920.unk82 = ROT(180);
+        }
+        self->ext.et_8019E920.unk8C = FIX(8);
+        // fallthrough
+    case 1:
+        MoveEntity();
+        self->rotate -= ROT(22.5);
+        if (!(g_Timer & 7)) {
+            PlaySfxPositional(SFX_BONE_SWORD_SWISH_C);
+        }
+        entity = &PLAYER;
+        posX = entity->posX.i.hi;
+        posY = entity->posY.i.hi;
+        posX -= self->posX.i.hi;
+        posY -= self->posY.i.hi;
+        angle = ratan2(posY, posX);
+        angle =
+            LimitAngleChange(ROT(1.40625), self->ext.et_8019E920.unk82, angle);
+        self->velocityX = (self->ext.et_8019E920.unk8C * rcos(angle)) >> 12;
+        self->velocityY = (self->ext.et_8019E920.unk8C * rsin(angle)) >> 12;
+        angle = self->ext.et_8019E920.unk82;
+        if (!(g_Timer & 3)) {
+            entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1E), self, entity);
+                entity->params = self->animCurFrame;
+                entity->facingLeft = self->facingLeft;
+                entity->rotate = self->rotate;
+            }
+        }
+        self->ext.et_8019E920.unk8C -= self->ext.et_8019E920.unk8C >> 4;
+        if (self->ext.et_8019E920.unk8C < FIX(0.25)) {
+            self->ext.et_8019E920.unk80 = 0x20;
+            self->step++;
+        }
+        break;
+    case 2:
+        MoveEntity();
+        self->rotate -= ROT(22.5);
+        if (!(g_Timer & 7)) {
+            PlaySfxPositional(SFX_BONE_SWORD_SWISH_C);
+        }
+        entity = self->ext.et_8019E920.parent;
+        posY = entity->posY.i.hi;
+        posX = entity->posX.i.hi;
+        posX -= self->posX.i.hi;
+        posY -= self->posY.i.hi;
+        angle = ratan2(posY, posX);
+        distance = SquareRoot0(posX * posX + posY * posY);
+        if (distance > 32) {
+            angle = LimitAngleChange(
+                ROT(8.4375), self->ext.et_8019E920.unk82, angle);
+        } else {
+            angle = LimitAngleChange(
+                ROT(4.21875), self->ext.et_8019E920.unk82, angle);
+        }
+        self->velocityX = (rcos(angle) << 18) >> 12;
+        self->velocityY = (rsin(angle) << 18) >> 12;
+        self->ext.et_8019E920.unk82 = angle;
+        if (distance < 8) {
+            PlaySfxPositional(SFX_SWITCH_CLICK);
+            entity->ext.GH_Props.unk90 = 1;
+            DestroyEntity(self);
+        }
+        break;
+    case 3:
+        switch (self->step_s) {
+        case 0:
+            self->hitboxState = 0;
+            self->velocityX = 0;
+            self->velocityY = 0;
+            self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA;
+            self->step_s++;
+            // fallthrough
+        case 1:
+            MoveEntity();
+            self->velocityY += FIX(0.25);
+            self->rotate -= ROT(11.25);
+            break;
+        }
+        break;
+    }
+}
 
 extern EInit D_us_801804DC;
 
@@ -1053,7 +1486,79 @@ static void func_us_8019D260_from_rcen(void) {
     }
 }
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019F260);
+typedef struct {
+    u16 animSet;
+    u16 unk5A;
+    u16 palette;
+    u16 blendMode;
+    AnimateEntityFrame* anim;
+} EInitUnk22;
+
+extern EInitUnk22 D_us_80180B44[];
+extern EInit g_EInitParticle;
+
+void func_us_8019F260(Entity* self) {
+    EInitUnk22* initEntry;
+    Entity* newEntity;
+    s32 params;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitParticle);
+        params = self->params & 0xF;
+        initEntry = &D_us_80180B44[params];
+        self->palette = initEntry->palette + PAL_EXPLOSION_FLAME;
+        self->blendMode = initEntry->blendMode;
+        self->animSet = initEntry->animSet;
+        self->unk5A = initEntry->unk5A;
+        self->ext.et_801A518C.anim = initEntry->anim;
+        self->step = params + 1;
+        if (self->params & 0xFF00) {
+            self->zPriority = (self->params & 0xFF00) >> 8;
+        }
+        if (self->params & 0xF0) {
+            self->palette = PAL_FLAG(PAL_UNK_19F);
+            self->blendMode = BLEND_TRANSP;
+            self->facingLeft = 1;
+        }
+        break;
+    case 1:
+        if (!self->step_s) {
+            self->velocityY = FIX(-0.25);
+            self->step_s++;
+        }
+        MoveEntity();
+        if (!AnimateEntity(self->ext.et_801A518C.anim, self)) {
+            DestroyEntity(self);
+        }
+        break;
+    case 2:
+        if (!self->step_s) {
+            self->drawFlags = ENTITY_OPACITY;
+            self->opacity = 0x60;
+            self->facingLeft = Random() & 1;
+            self->velocityX = (Random() << 8) - FIX(0.5);
+            self->velocityY = FIX(-2.5);
+            self->ext.et_801A518C.acceleration = -(Random() << 4) - FIX(0.0625);
+            self->step_s++;
+        }
+        MoveEntity();
+        self->velocityY += (s32)self->ext.et_801A518C.acceleration;
+        self->opacity += 0xFF;
+        if (self->pose == 8 && !self->poseTimer) {
+            newEntity = AllocEntity(&g_Entities[64], &g_Entities[256]);
+            if (newEntity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1F), self, newEntity);
+                newEntity->params = 1;
+                newEntity->zPriority = self->zPriority - 1;
+            }
+        }
+        if (!AnimateEntity(self->ext.et_801A518C.anim, self)) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 extern EInit g_EInitInteractable;
 extern s32 g_BossMgrState;

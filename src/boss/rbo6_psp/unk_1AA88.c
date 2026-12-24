@@ -3,8 +3,8 @@
 #include <scratchpad.h>
 
 extern EInit g_EInitInteractable;
-extern SVECTOR D_pspeu_0926C700[0x100];
-extern u8 D_pspeu_0926CF00[0x100];
+extern SVECTOR D_us_801B3634[0x100];
+extern u8 D_us_801B3E34[0x100];
 extern u32 g_CutsceneFlags;
 
 void EntityBackgroundVortex(Entity* self) {
@@ -70,12 +70,12 @@ void EntityBackgroundVortex(Entity* self) {
                 xSize = (size * rcos(angle + i * 0x100)) >> 0xC;
                 ySize = (size * rsin(angle + i * 0x100)) >> 0xC;
                 zSize = scale;
-                D_pspeu_0926C700[var_s2].vx = xSize;
-                D_pspeu_0926C700[var_s2].vy = ySize;
-                D_pspeu_0926C700[var_s2].vz = zSize;
+                D_us_801B3634[var_s2].vx = xSize;
+                D_us_801B3634[var_s2].vy = ySize;
+                D_us_801B3634[var_s2].vz = zSize;
                 var_s2++;
             }
-            D_pspeu_0926CF00[j] = brightness;
+            D_us_801B3E34[j] = brightness;
             angle += 0x80;
             size += 0x1C;
             brightness += 0x28;
@@ -207,9 +207,9 @@ void EntityBackgroundVortex(Entity* self) {
         scratchColor = (CVECTOR*)SP(0);
         for (i = 0; i < 16; i++, scratchColor++) {
             var_s2 = ((i & 1) * 2) + 1;
-            scratchColor->b = (scale * (D_pspeu_0926CF00[i] / var_s2)) / 0x80;
+            scratchColor->b = (scale * (D_us_801B3E34[i] / var_s2)) / 0x80;
             scratchColor->r = scratchColor->g =
-                (scale * ((D_pspeu_0926CF00[i] / 2) / var_s2)) / 0x80;
+                (scale * ((D_us_801B3E34[i] / 2) / var_s2)) / 0x80;
             scratchColor->cd = 4;
         }
         prim = self->ext.bgVortex.prim;
@@ -225,28 +225,28 @@ void EntityBackgroundVortex(Entity* self) {
                 var_s2 = i * 0x10;
                 vectorIndex1 = var_s2 + j;
                 vectorIndex2 = var_s2 + ((j + 1) & 0xF);
-                gte_ldv0(&D_pspeu_0926C700[vectorIndex1]);
+                gte_ldv0(&D_us_801B3634[vectorIndex1]);
                 gte_rtps();
                 gte_stsxy((long*)&prim->x0);
                 gte_ldrgb(&scratchColor[i]);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
                 prim->type = PRIM_GT4;
-                gte_ldv0(&D_pspeu_0926C700[vectorIndex2]);
+                gte_ldv0(&D_us_801B3634[vectorIndex2]);
                 gte_rtps();
                 gte_stsxy((long*)&prim->x1);
                 gte_ldrgb(&scratchColor[i]);
                 gte_dpcs();
                 if ((prim->y0 >= 0) || (prim->y1 >= 0)) {
                     gte_strgb(&prim->r1);
-                    gte_ldv0(&D_pspeu_0926C700[vectorIndex1] + 0x10);
+                    gte_ldv0(&D_us_801B3634[vectorIndex1] + 0x10);
                     gte_rtps();
                     if (prim->y0 <= 0x100 || prim->y1 <= 0x100) {
                         gte_stsxy((long*)&prim->x2);
                         gte_ldrgb(&scratchColor[i] + 1);
                         gte_dpcs();
                         gte_strgb(&prim->r2);
-                        gte_ldv0(&D_pspeu_0926C700[vectorIndex2] + 0x10);
+                        gte_ldv0(&D_us_801B3634[vectorIndex2] + 0x10);
                         gte_rtps();
                         gte_stsxy((long*)&prim->x3);
                         gte_ldrgb(&scratchColor[i] + 1);

@@ -67,4 +67,9 @@ typedef enum EntityID {
     NUM_ENTITIES,
 };
 
+#if TARGET == TARGET_PSP
+extern s32 E_ID(UNK_30);
+extern s32 E_ID(CONCLUDE_FIGHT);
+#endif
+
 #endif // RBO6_H

@@ -9,9 +9,8 @@ typedef struct {
     AnimateEntityFrame* anim;
 } EInitUnk22;
 
-extern EInitUnk22 D_pspeu_092658D8[];
+extern EInitUnk22 D_us_80180B44[];
 extern EInit g_EInitParticle;
-extern s32 E_ID(UNK_1F);
 
 void func_us_8019F260(Entity* self) {
     EInitUnk22* initEntry;
@@ -22,7 +21,7 @@ void func_us_8019F260(Entity* self) {
     case 0:
         InitializeEntity(g_EInitParticle);
         params = self->params & 0xF;
-        initEntry = &D_pspeu_092658D8[params];
+        initEntry = &D_us_80180B44[params];
         self->palette = initEntry->palette + PAL_EXPLOSION_FLAME;
         self->blendMode = initEntry->blendMode;
         self->animSet = initEntry->animSet;

@@ -2,24 +2,21 @@
 #include "bo0.h"
 #include <scratchpad.h>
 
-#if TARGET == TARGET_PSP
 extern s16* sprites_bo0_5[];
 extern EInit D_us_80180708;
 extern s32 D_us_80181190;
 extern s32 D_us_801CE5B0;
-extern s32 D_pspeu_092907A8;
-extern s16 D_pspeu_0928FC40[];
-extern s16 D_pspeu_0928FC50[];
-extern s16 D_pspeu_0928FC60[];
-extern s16 D_pspeu_0928FC70[];
-extern s16* D_pspeu_0928FC80[];
-extern s16 D_pspeu_0928FC88[];
+extern s32 D_us_801CE56C;
+extern s16 D_us_80181288[];
+extern s16 D_us_80181298[];
+extern s16 D_us_801812A8[];
+extern s16 D_us_801812B8[];
+extern s16* D_us_801812D0[];
+extern s16 D_us_801812D8[];
 
 Primitive* FindFirstUnkPrim2(Primitive* prim, u8 index);
 s32 func_us_801B163C(s16* value, s16 target, s16 speed);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B13A8(Primitive* prim) {
     s16* data;
     s16 x;
@@ -83,11 +80,7 @@ void func_us_801B13A8(Primitive* prim) {
         prim->v2 = prim->v3 = v + *data++;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B13A8);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B1590(u8 step) {
     OlroxPrim* part;
 
@@ -98,13 +91,9 @@ void func_us_801B1590(u8 step) {
     part = part->unk18;
     part->step = 0;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1590);
-#endif
 
 #include "../../st/approach_s16.h"
 
-#if TARGET == TARGET_PSP
 s32 func_us_801B163C(s16* value, s16 target, s16 speed) {
     s16* velocity;
     s16 delta;
@@ -140,11 +129,7 @@ s32 func_us_801B163C(s16* value, s16 target, s16 speed) {
     *velocity = delta;
     return 0;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B163C);
-#endif
 
-#if TARGET == TARGET_PSP
 s32 func_us_801B171C(OlroxPrim* prim, s16 x, s16 y, s16 speed) {
     s16* value;
     s16* delta;
@@ -178,11 +163,7 @@ s32 func_us_801B171C(OlroxPrim* prim, s16 x, s16 y, s16 speed) {
     }
     return moved ^ 1;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B171C);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B17BC(OlroxPrim* prim) {
     switch (prim->step) {
     case 0:
@@ -202,11 +183,7 @@ void func_us_801B17BC(OlroxPrim* prim) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B17BC);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B1864(OlroxPrim* prim) {
     switch (prim->step) {
     case 0:
@@ -227,11 +204,7 @@ void func_us_801B1864(OlroxPrim* prim) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1864);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B1950(OlroxPrim* prim) {
     switch (prim->step) {
     case 0:
@@ -251,11 +224,7 @@ void func_us_801B1950(OlroxPrim* prim) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1950);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B19FC(OlroxPrim* prim) {
     switch (prim->step) {
     case 0:
@@ -281,11 +250,7 @@ void func_us_801B19FC(OlroxPrim* prim) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B19FC);
-#endif
 
-#if TARGET == TARGET_PSP
 u8 func_us_801B1B30(OlroxPrim* prim) {
     s32 result;
     OlroxPrim* other;
@@ -316,11 +281,7 @@ u8 func_us_801B1B30(OlroxPrim* prim) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1B30);
-#endif
 
-#if TARGET == TARGET_PSP
 s32 func_us_801B1C60(OlroxPrim* part) {
     s32 result;
     OlroxPrim* other;
@@ -334,11 +295,7 @@ s32 func_us_801B1C60(OlroxPrim* part) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1C60);
-#endif
 
-#if TARGET == TARGET_PSP
 u8 func_us_801B1CE0(OlroxPrim* prim) {
     s32 result;
     OlroxPrim* other;
@@ -363,11 +320,7 @@ u8 func_us_801B1CE0(OlroxPrim* prim) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1CE0);
-#endif
 
-#if TARGET == TARGET_PSP
 s32 func_us_801B1DDC(OlroxPrim* part) {
     s32 result;
     OlroxPrim* other;
@@ -381,11 +334,7 @@ s32 func_us_801B1DDC(OlroxPrim* part) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1DDC);
-#endif
 
-#if TARGET == TARGET_PSP
 s32 func_us_801B1E5C(OlroxPrim* part) {
     s32 result;
     OlroxPrim* other;
@@ -399,11 +348,7 @@ s32 func_us_801B1E5C(OlroxPrim* part) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1E5C);
-#endif
 
-#if TARGET == TARGET_PSP
 s32 func_us_801B1EDC(OlroxPrim* part) {
     s32 result;
     OlroxPrim* other;
@@ -417,11 +362,7 @@ s32 func_us_801B1EDC(OlroxPrim* part) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1EDC);
-#endif
 
-#if TARGET == TARGET_PSP
 u8 func_us_801B1F5C(OlroxPrim* prim) {
     s32 result;
     OlroxPrim* other;
@@ -445,11 +386,7 @@ u8 func_us_801B1F5C(OlroxPrim* prim) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B1F5C);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B2044(OlroxPrim* prim) {
     switch (prim->step) {
     case 0:
@@ -469,11 +406,7 @@ void func_us_801B2044(OlroxPrim* prim) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B2044);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B20F4(OlroxPrim* prim) {
     switch (prim->step) {
     case 0:
@@ -488,11 +421,7 @@ void func_us_801B20F4(OlroxPrim* prim) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B20F4);
-#endif
 
-#if TARGET == TARGET_PSP
 s16 func_us_801B2178(OlroxPrim* prim) {
     s16 posY;
     u16 hitKind;
@@ -509,11 +438,7 @@ s16 func_us_801B2178(OlroxPrim* prim) {
     FntPrint("hit_kind %x\n", hitKind);
     return posY;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B2178);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B21F0(void) {
     OlroxPrim* part;
     s16 angle2;
@@ -588,11 +513,7 @@ void func_us_801B21F0(void) {
         part->unk14 = -part->unk14;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B21F0);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B24CC(void) {
     OlroxPrim* part;
     s16 angle1;
@@ -644,9 +565,6 @@ void func_us_801B24CC(void) {
         part = part->unk18;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B24CC);
-#endif
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B2690);
 
@@ -654,7 +572,6 @@ INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B30AC);
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B365C);
 
-#if TARGET == TARGET_PSP
 void func_us_801B5470(Entity* self) {
     OlroxPrim* part;
 
@@ -677,13 +594,9 @@ void func_us_801B5470(Entity* self) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B5470);
-#endif
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B551C);
 
-#if TARGET == TARGET_PSP
 u8 func_us_801B5D6C(s16* values, s16* targets, s16 speed) {
     s32 i;
     u8 ret = true;
@@ -707,11 +620,7 @@ u8 func_us_801B5D6C(s16* values, s16* targets, s16 speed) {
     }
     return ret;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B5D6C);
-#endif
 
-#if TARGET == TARGET_PSP
 u8 func_us_801B5E08(s16* values, s16* targets, s16 speed) {
     s32 i;
     u8 ret = true;
@@ -727,9 +636,6 @@ u8 func_us_801B5E08(s16* values, s16* targets, s16 speed) {
     }
     return ret;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B5E08);
-#endif
 
 #if TARGET == TARGET_PSP
 void func_us_801B5E8C(void) {
@@ -891,27 +797,27 @@ void EntityTrueFormTail(Entity* self) {
     case 3:
         result = func_us_801B5E08(
             &self->ext.et_801B619C.unk88,
-            D_pspeu_0928FC80[LOBU(self->ext.et_801B619C.unk80)], 0x20);
+            D_us_801812D0[LOBU(self->ext.et_801B619C.unk80)], 0x20);
         if (result) {
             LOBU(self->ext.et_801B619C.unk80) ^= 1;
         }
         break;
     case 4:
-        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_pspeu_0928FC40, 0x20);
+        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_us_80181288, 0x20);
         break;
     case 6:
-        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_pspeu_0928FC50, 0x60);
+        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_us_80181298, 0x60);
         break;
     case 7:
-        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_pspeu_0928FC60, 0x80);
+        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_us_801812A8, 0x80);
         break;
     case 8:
-        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_pspeu_0928FC70, 0x60);
+        func_us_801B5E08(&self->ext.et_801B619C.unk88, D_us_801812B8, 0x60);
         break;
     case 9:
         result = func_us_801B5D6C(
             &self->ext.et_801B619C.unk88,
-            D_pspeu_0928FC80[LOBU(self->ext.et_801B619C.unk80)], 0x40);
+            D_us_801812D0[LOBU(self->ext.et_801B619C.unk80)], 0x40);
         if (result) {
             LOBU(self->ext.et_801B619C.unk80) ^= 1;
         }
@@ -1040,7 +946,7 @@ Primitive* func_us_801B65C0(f32 pos, s16* angles, Primitive* prim, u8 side) {
     prim->y1 = rootY1;
     prim->y2 = midY2;
     prim->y3 = rootY3;
-    prim->priority = D_pspeu_092907A8 - 3 + side;
+    prim->priority = D_us_801CE56C - 3 + side;
     prim->drawMode = DRAW_UNK02;
     prim = prim->next;
     if (!g_CurrentEntity->facingLeft) {
@@ -1110,7 +1016,7 @@ Primitive* func_us_801B65C0(f32 pos, s16* angles, Primitive* prim, u8 side) {
     prim->y1 = midY0;
     prim->y2 = tipY2;
     prim->y3 = midY2;
-    prim->priority = D_pspeu_092907A8 - 3 + side;
+    prim->priority = D_us_801CE56C - 3 + side;
     prim->drawMode = DRAW_UNK02;
     prim = prim->next;
     return prim;
@@ -1548,7 +1454,6 @@ INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B6CA4);
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", EntityTrueFormHands);
 
-#if TARGET == TARGET_PSP
 void func_us_801B7BAC(Entity* self) {
     OlroxPrim* part;
 
@@ -1566,11 +1471,7 @@ void func_us_801B7BAC(Entity* self) {
     self->posX.i.hi = part->unk28.i.hi;
     self->posY.i.hi = part->unk2C.i.hi;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B7BAC);
-#endif
 
-#if TARGET == TARGET_PSP
 Primitive* func_us_801B7C44(Primitive* prim, u8 count) {
     s32 i;
     Primitive* current = prim;
@@ -1595,9 +1496,6 @@ Primitive* func_us_801B7C44(Primitive* prim, u8 count) {
     }
     return NULL;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B7C44);
-#endif
 
 #if TARGET == TARGET_PSP
 void func_us_801B7CC8(Entity* self) {
@@ -1612,7 +1510,7 @@ void func_us_801B7CC8(Entity* self) {
     switch (self->step) {
     case 0:
         InitializeEntity(D_us_80180708);
-        self->zPriority = D_pspeu_092907A8 + 8;
+        self->zPriority = D_us_801CE56C + 8;
         self->animCurFrame = 0;
         self->flags |= FLAG_POS_CAMERA_LOCKED;
         primIndex = g_api.func_800EDB58(PRIM_GT4, 0x108);
@@ -1722,14 +1620,14 @@ void func_us_801B7CC8(Entity* self) {
             prim->g2 = 0xF0;
             prim->b2 = 0xF0;
             LOW(prim->r3) = LOW(prim->r2);
-            prim->priority = D_pspeu_092907A8 + 0x10;
+            prim->priority = D_us_801CE56C + 0x10;
             prim->drawMode = DRAW_UNK_40 | DRAW_TPAGE2 | DRAW_TPAGE |
                              DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
             prim = prim->next;
             self->ext.et_801B7CC8.prim = prim;
             for (i = 0; i < 6; i++, entity++) {
                 entity = self - 10;
-                entity += D_pspeu_0928FC88[i];
+                entity += D_us_801812D8[i];
                 src = entity->ext.prim;
                 while (src) {
                     next = prim->next;

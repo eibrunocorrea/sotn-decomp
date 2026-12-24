@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#ifndef BOSS_ROOM_BLOCK_STATE
 extern s32 g_BossFlag;
+#define BOSS_ROOM_BLOCK_STATE g_BossFlag
+#endif
 extern EInit g_EInitBossDoor;
 
 #ifndef BOSS_ROOM_BLOCK_FLAG_CLOSE
@@ -17,7 +20,7 @@ void EntityBossRoomBlock(Entity* self) {
         self->animCurFrame = 8;
 
     case 1:
-        if (g_BossFlag & BOSS_ROOM_BLOCK_FLAG_CLOSE) {
+        if (BOSS_ROOM_BLOCK_STATE & BOSS_ROOM_BLOCK_FLAG_CLOSE) {
             self->ext.GS_Props.timer = 16;
             self->step++;
         }
@@ -42,7 +45,7 @@ void EntityBossRoomBlock(Entity* self) {
 
     case 3:
         GetPlayerCollisionWith(self, 8, 8, 5);
-        if (g_BossFlag & BOSS_ROOM_BLOCK_FLAG_OPEN) {
+        if (BOSS_ROOM_BLOCK_STATE & BOSS_ROOM_BLOCK_FLAG_OPEN) {
             self->step++;
         }
         break;

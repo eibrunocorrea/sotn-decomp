@@ -114,4 +114,7 @@ void EntityBossFightManager(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/e_boss_room", EntityBossRoomBlock);
+#define BOSS_ROOM_BLOCK_STATE g_BossMgrState
+#define BOSS_ROOM_BLOCK_FLAG_CLOSE BOSS_MGR_DOORS_CLOSE
+#define BOSS_ROOM_BLOCK_FLAG_OPEN BOSS_MGR_DOORS_OPEN
+#include "../../st/e_boss_room_block.h"

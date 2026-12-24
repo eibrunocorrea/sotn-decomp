@@ -4,8 +4,6 @@
 extern s32 g_BossMgrState;
 extern EInit D_us_801804C4;
 
-extern s32 E_ID(UNK_17);
-
 void func_pspeu_09246448(Entity* self) {
     s16 angle = self->ext.GH_Props.rotate;
     Entity* src;
@@ -651,8 +649,8 @@ void func_us_8019B52C(Entity* self) {
 }
 
 extern EInit D_us_801804A0;
-extern u8 D_pspeu_09265000[];
-extern u8 D_pspeu_09265018[];
+extern u8 D_us_801806E0[];
+extern u8 D_us_801806F8[];
 
 void func_us_8019C718(Entity* self) {
     s16 angle;
@@ -675,7 +673,7 @@ void func_us_8019C718(Entity* self) {
         self->hitboxState = 0;
         // fallthrough
     case 1:
-        if (!AnimateEntity(D_pspeu_09265000, self)) {
+        if (!AnimateEntity(D_us_801806E0, self)) {
             self->hitboxState = 3;
             self->animCurFrame = 0x4F;
             self->drawFlags = ENTITY_ROTATE;
@@ -701,7 +699,7 @@ void func_us_8019C718(Entity* self) {
         self->rotate += ROT(16.875);
         break;
     case 3:
-        if (!AnimateEntity(D_pspeu_09265018, self)) {
+        if (!AnimateEntity(D_us_801806F8, self)) {
             DestroyEntity(self);
         }
         break;
@@ -1039,7 +1037,7 @@ void func_us_8019C924(Entity* self) {
 }
 
 extern EInit D_us_801804B8;
-extern u8 D_pspeu_09265098[];
+extern u8 D_us_80180770[];
 
 void func_us_8019D4CC(Entity* self) {
     Entity* entity;
@@ -1069,7 +1067,7 @@ void func_us_8019D4CC(Entity* self) {
         entity = self->ext.et_8019D4CC.parent;
         self->posX.i.hi = entity->posX.i.hi;
         self->posY.i.hi = entity->posY.i.hi;
-        AnimateEntity(D_pspeu_09265098, self);
+        AnimateEntity(D_us_80180770, self);
         self->scaleX += 12;
         if (self->scaleX > 0x100) {
             self->hitboxState = 1;
@@ -1084,7 +1082,7 @@ void func_us_8019D4CC(Entity* self) {
         }
         break;
     case 2:
-        AnimateEntity(D_pspeu_09265098, self);
+        AnimateEntity(D_us_80180770, self);
         MoveEntity();
         entity = &PLAYER;
         posX = entity->posX.i.hi;
@@ -1119,7 +1117,7 @@ void func_us_8019D4CC(Entity* self) {
         }
         break;
     case 3:
-        AnimateEntity(D_pspeu_09265098, self);
+        AnimateEntity(D_us_80180770, self);
         MoveEntity();
         entity = self->ext.et_8019D4CC.unkA0;
         posX = entity->posX.i.hi;
@@ -1154,7 +1152,7 @@ void func_us_8019D4CC(Entity* self) {
         }
         break;
     case 4:
-        AnimateEntity(D_pspeu_09265098, self);
+        AnimateEntity(D_us_80180770, self);
         entity = self->ext.et_8019D4CC.unkA0;
         self->posX.i.hi = entity->posX.i.hi;
         self->posY.i.hi = entity->posY.i.hi;

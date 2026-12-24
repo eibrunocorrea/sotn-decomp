@@ -16,13 +16,10 @@ typedef struct {
 } unkStr_092650E0;
 
 extern EInit g_EInitDeath2;
-extern unkStr_092650E0 D_pspeu_092650E0[];
-extern s32 D_pspeu_09265CD8;
-extern s32 D_pspeu_09265CE0;
-extern s32 E_ID(UNK_1D);
+extern unkStr_092650E0 D_us_8018078C[];
+extern s32 D_us_80180784;
+extern s32 D_us_80180788;
 extern EInit D_us_801804E8;
-extern s32 E_ID(UNK_1F);
-extern s32 E_ID(UNK_1E);
 
 INCLUDE_ASM("boss/rbo2_psp/nonmatchings/rbo2_psp/unk_12BA0", func_us_8019DA04);
 
@@ -38,7 +35,7 @@ void func_us_8019E558(Entity* self) {
         } else {
             InitializeEntity(g_EInitDeath2);
         }
-        parts = &D_pspeu_092650E0[self->params];
+        parts = &D_us_8018078C[self->params];
         self->animCurFrame = parts->animCurFrame;
         self->drawFlags |= ENTITY_ROTATE;
         // fallthrough
@@ -74,7 +71,7 @@ void func_us_8019E558(Entity* self) {
         switch (self->step_s) {
         case 0:
             self->animCurFrame = 10;
-            if (D_pspeu_09265CD8) {
+            if (D_us_80180784) {
                 entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (entity != NULL) {
                     CreateEntityFromEntity(E_ID(UNK_1D), self, entity);
@@ -83,14 +80,14 @@ void func_us_8019E558(Entity* self) {
                     self->ext.GH_Props.unk90 = 0;
                     self->step_s++;
                 } else {
-                    D_pspeu_09265CD8 = 0;
+                    D_us_80180784 = 0;
                 }
             }
             break;
         case 1:
             self->animCurFrame = 9;
             if (self->ext.GH_Props.unk90) {
-                D_pspeu_09265CD8 = 0;
+                D_us_80180784 = 0;
                 self->step_s = 0;
             }
             break;
@@ -111,7 +108,7 @@ void func_us_8019E558(Entity* self) {
         angle = self->rotate;
         self->hitboxOffX = (rsin(angle) * -12) >> 12;
         self->hitboxOffY = (rcos(angle) * 12) >> 12;
-        if (D_pspeu_09265CE0) {
+        if (D_us_80180788) {
             self->hitboxState = 1;
         } else {
             self->hitboxState = 0;
