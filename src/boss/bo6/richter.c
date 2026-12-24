@@ -1133,7 +1133,134 @@ void RicStepRun(void) {
     }
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepJump);
+extern AnimationFrame D_us_801820B0[];
+extern AnimationFrame D_us_801820E4[];
+extern AnimationFrame D_us_801822C8[];
+
+void RicStepJump(void) {
+    s32 facing;
+
+    if ((g_Ric.vram_flag & TOUCHING_CEILING) &&
+        (RIC.velocityY < FIX(-1))) {
+        RIC.velocityY = FIX(-0.25);
+        g_Ric.unk44 |= 0x20;
+    }
+    if (RicCheckInput(
+            CHECK_GROUND | CHECK_FACING | CHECK_ATTACK | CHECK_GRAVITY_JUMP)) {
+        return;
+    }
+    switch (RIC.step_s) {
+    case 0:
+        DecelerateX(FIX(0.0625));
+        facing = RicCheckFacing();
+        if (facing) {
+            if (g_Ric.unk44 & 0x10) {
+                RicSetSpeedX(FIX(2.25));
+            } else {
+                RicSetSpeedX(FIX(1.25));
+            }
+            g_Ric.unk44 &= ~4;
+        } else {
+            g_Ric.unk44 &= ~0x10;
+            if ((RIC.pose < 2) && !(g_Ric.unk44 & 8) &&
+                (g_Ric.unk44 & 4) && (g_Ric.padTapped & PAD_CROSS)) {
+                RicSetAnimation(D_us_801820E4);
+                RicSetSpeedX(FIX(-1.5));
+                RIC.velocityY = FIX(-2.625);
+                g_Ric.unk44 |= 0xA;
+                g_Ric.unk44 &= ~4;
+                RIC.step_s = 2;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 0x40:
+        DisableAfterImage(1, 1);
+        if (RIC.pose < 3) {
+            facing = RicCheckFacing();
+            if (facing) {
+                if (g_Ric.unk44 & 0x10) {
+                    RicSetSpeedX(FIX(2.25));
+                } else {
+                    RicSetSpeedX(FIX(1.25));
+                }
+                g_Ric.unk44 &= ~4;
+            } else {
+                g_Ric.unk44 &= ~0x10;
+            }
+        } else {
+            if (((g_Ric.padPressed & PAD_RIGHT) && RIC.facingLeft == 0) ||
+                ((g_Ric.padPressed & PAD_LEFT) && RIC.facingLeft)) {
+                if (g_Ric.unk44 & 0x10) {
+                    RicSetSpeedX(FIX(2.25));
+                } else {
+                    RicSetSpeedX(FIX(1.25));
+                }
+                RicSetSpeedX(FIX(1.25));
+                g_Ric.unk44 &= ~4;
+            } else {
+                g_Ric.unk44 &= ~0x10;
+            }
+        }
+        if (RIC.poseTimer < 0) {
+            if (g_Ric.padPressed & PAD_SQUARE) {
+                RIC.step_s += 1;
+                g_Ric.unk46 = 2;
+                RicSetAnimation(D_us_801822C8);
+                RicCreateEntFactoryFromEntity(
+                    g_CurrentEntity, BP_ARM_BRANDISH_WHIP, 0);
+            } else {
+                g_Ric.unk46 = 0;
+                RIC.step_s = 0;
+                RicSetAnimation(D_us_801820B0);
+            }
+        }
+        break;
+    case 0x41:
+        DisableAfterImage(1, 1);
+        if (!(g_Ric.padPressed & PAD_SQUARE)) {
+            g_Ric.unk46 = 0;
+            RIC.step_s = 0;
+            RicSetAnimation(D_us_801820B0);
+        }
+        break;
+    case 0x42:
+        DisableAfterImage(1, 1);
+        if (RIC.pose < 3) {
+            facing = RicCheckFacing();
+            if (facing) {
+                if (g_Ric.unk44 & 0x10) {
+                    RicSetSpeedX(FIX(2.25));
+                } else {
+                    RicSetSpeedX(FIX(1.25));
+                }
+                g_Ric.unk44 &= ~4;
+            } else {
+                g_Ric.unk44 &= ~0x10;
+            }
+        } else {
+            if (((g_Ric.padPressed & PAD_RIGHT) && RIC.facingLeft == 0) ||
+                ((g_Ric.padPressed & PAD_LEFT) && RIC.facingLeft)) {
+                if (g_Ric.unk44 & 0x10) {
+                    RicSetSpeedX(FIX(2.25));
+                } else {
+                    RicSetSpeedX(FIX(1.25));
+                }
+                RicSetSpeedX(FIX(1.25));
+                g_Ric.unk44 &= ~4;
+            } else {
+                g_Ric.unk44 &= ~0x10;
+            }
+        }
+        if (RIC.poseTimer < 0) {
+            g_Ric.unk46 = 0;
+            RIC.step_s = 0;
+            RicSetAnimation(D_us_801820B0);
+        }
+        break;
+    }
+}
 
 void RicStepFall(void) {
     if (RicCheckInput(
