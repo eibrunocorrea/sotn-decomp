@@ -1094,7 +1094,77 @@ void EntityRichter(Entity* self) {
 
 // possible file split - pl_setstep
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepStand);
+extern AnimationFrame D_us_80181F1C[];
+extern AnimationFrame D_us_80182130[];
+extern AnimationFrame D_us_801822B8[];
+
+void RicStepStand(void) {
+    if (!RicCheckInput(CHECK_FALL | CHECK_FACING | CHECK_JUMP | CHECK_CRASH |
+                       CHECK_ATTACK | CHECK_CROUCH | CHECK_SLIDE)) {
+        DecelerateX(FIX(0.125));
+        switch (RIC.step_s) {
+        case 0:
+            if (RicCheckFacing()) {
+                func_us_801B9DE4(0);
+            } else if (g_Ric.padPressed & PAD_UP) {
+                RicSetAnimation(D_us_80181F1C);
+                RIC.step_s = 1;
+                break;
+            }
+            break;
+        case 1:
+            if (RicCheckFacing()) {
+                func_us_801B9DE4(0);
+            } else if (g_Ric.padPressed & PAD_UP) {
+            } else {
+                RicSetStand(0);
+            }
+            break;
+        case 64:
+            DisableAfterImage(1, 1);
+            if (RIC.pose < 3) {
+                RicCheckFacing();
+                if (g_Ric.padPressed & PAD_DOWN) {
+                    RIC.step = PL_S_CROUCH;
+                    RIC.anim = D_us_80182130;
+                    break;
+                }
+            }
+
+            if (RIC.poseTimer < 0) {
+                if (g_Ric.padPressed & PAD_SQUARE) {
+                    RIC.step_s++;
+                    g_Ric.unk46 = 2;
+                    RicSetAnimation(D_us_801822B8);
+                    RicCreateEntFactoryFromEntity(
+                        g_CurrentEntity, BP_ARM_BRANDISH_WHIP, 0);
+                    break;
+                }
+                g_Ric.unk46 = 0;
+                RicSetStand(0);
+            }
+            break;
+        case 65:
+            DisableAfterImage(1, 1);
+            if (g_Ric.padPressed & PAD_SQUARE) {
+                break;
+            }
+            g_Ric.unk46 = 0;
+            RicSetStand(0);
+            break;
+        case 66:
+            DisableAfterImage(1, 1);
+            if (RIC.pose < 3) {
+                RicCheckFacing();
+            }
+            if (RIC.poseTimer < 0) {
+                g_Ric.unk46 = 0;
+                RicSetStand(0);
+            }
+            break;
+        }
+    }
+}
 
 void RicStepWalk(void) {
     if (RicCheckInput(CHECK_FALL | CHECK_FACING | CHECK_JUMP | CHECK_CRASH |
