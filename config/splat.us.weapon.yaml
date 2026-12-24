@@ -131,7 +131,6 @@ segments:
     subsegments:
       - [0x27000, .data, w_init]
       - [0x27040, .data, w_005]
-      - [0x27EAC, data, w_005]
       - [0x28318, .data, left_hand]
       - [0x2831C, c, w_005]
   - name: f_006
