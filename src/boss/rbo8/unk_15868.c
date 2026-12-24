@@ -39,7 +39,7 @@ extern s32 abs(s32 value);
 
 #include "func_us_80195ad8.h"
 
-s32 func_us_801955F8(Entity* self, u16 facing);
+s32 func_us_801955F8(Entity* self, s32 facing);
 extern EInit g_EInitGalamothLvl50;
 extern s32 D_us_80180C0C;
 extern s16 D_us_80180C10[];

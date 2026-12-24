@@ -35,7 +35,23 @@ void EntityBreakable(Entity* self) {
 
 #include "func_us_801955a0.h"
 
-INCLUDE_ASM("boss/rbo8/nonmatchings/unk_1546C", func_us_801955F8);
+s32 func_us_801955F8(Entity* self, s32 facing) {
+    Collider collider; // unused
+    s32 x;
+    s32 ret;
+
+    x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+    ret = 0;
+    if (facing) {
+        x += 0x50;
+    } else {
+        x -= 0x50;
+    }
+    if (x < 0x30 || x > 0x1F0) {
+        ret |= 2;
+    }
+    return ret;
+}
 
 void func_801CE1E8(s32 step) {
     s32 i;
