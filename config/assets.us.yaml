@@ -1900,6 +1900,84 @@ files:
           - [0x2BC8, skip] # tile definitions
           - [0x6FE8, skip] # sprites
   - target: disks/us/ST/TE1/TE1.BIN
+    asset_path: assets/st/te1
+    src_path: src/st/te1
+    splat_config_path: config/splat.us.stte1.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, sprite_banks]
+          - [0xB0, paldef, palette_def]
+          - [0x1AC, skip]
+          - [0x1BC, layers, layers]
+          - [0x3EC, gfx_banks, graphics_banks]
+          - [0x630, layout, entity_layouts]
+          - [0x7D8, skip]
+          - [0x3070, rooms, rooms]
+          - [0x30E4, skip]
+          - [0x34E4, skip]
+          - [0x3768, cmpgfx, gfx_richter_subweapons, 128, 128, 4]
+          - [0x4360, cmpgfx, gfx_dodo, 128, 128, 4, 0x1997C]
+          - [0x4BD4, cmpgfx, gfx_bone_scimitar, 128, 128, 4, 0x1999C]
+          - [0x57B0, cmpgfx, gfx_toad_frog, 128, 128, 4, 0x199FC]
+          - [0x628C, cmpgfx, gfx_bone_archer, 128, 128, 4, 0x19A3C]
+          - [0x69C8, cmpgfx, gfx_grave_keeper, 128, 128, 4, 0x19A5C]
+          - [0x762C, cmpgfx, gfx_grave_keeper_tombstone, 128, 128, 4, 0x19A5C]
+          - [0x7F20, cmpgfx, gfx_crow, 128, 128, 4, 0x19A9C]
+          - [0x85B4, cmpgfx, gfx_jacko_bones, 128, 128, 4, 0x19ADC]
+          - [0x8FE4, cmpgfx, gfx_bone_halberd, 128, 128, 4, 0x19B1C]
+          - [0x9AE8, cmpgfx, gfx_yorick, 128, 128, 4, 0x19B3C]
+          - [0xA6F4, cmpgfx, gfx_blade_master_1, 128, 128, 4, 0x19B5C]
+          - [0xB064, cmpgfx, gfx_blade_master_2, 128, 128, 4, 0x19B5C]
+          - [0xB97C, cmpgfx, gfx_blade_master_3, 128, 128, 4, 0x19B5C]
+          - [0xBC28, cmpgfx, gfx_blade_soldier, 128, 128, 4, 0x19B9C]
+          - [0xC71C, cmpgfx, gfx_nova_skeleton, 128, 128, 4, 0x19BDC]
+          - [0xD504, cmpgfx, gfx_nova_laser, 128, 128, 4, 0x19BDC]
+          - [0xDE50, cmpgfx, gfx_bone_musket, 128, 128, 4, 0x19C7C]
+          - [0xE98C, cmpgfx, gfx_winged_guard, 128, 128, 4, 0x19CFC]
+          - [0xF354, cmpgfx, gfx_spectral_sword_1, 128, 128, 4, 0x19D1C]
+          - [0xFC48, cmpgfx, gfx_spectral_sword_2, 128, 128, 4, 0x19D1C]
+          - [0x10764, cmpgfx, gfx_valhalla_knight_1, 128, 128, 4, 0x19F1C]
+          - [0x115B4, cmpgfx, gfx_valhalla_knight_2, 128, 128, 4, 0x19F1C]
+          - [0x12798, cmpgfx, gfx_valhalla_knight_3, 128, 128, 4, 0x19F1C]
+          - [0x13594, cmpgfx, gfx_dragon_rider_1, 128, 128, 4, 0x19F7C]
+          - [0x13D0C, cmpgfx, gfx_dragon_rider_2, 128, 128, 4, 0x19F7C]
+          - [0x14994, cmpgfx, gfx_venus_weed_1, 128, 128, 4, 0x19FFC]
+          - [0x15520, cmpgfx, gfx_venus_weed_2, 128, 128, 4, 0x19FFC]
+          - [0x16648, cmpgfx, gfx_bomb_knight_1, 128, 128, 4, 0x1AA3C]
+          - [0x17374, cmpgfx, gfx_bomb_knight_2, 128, 128, 4, 0x1AA3C]
+          - [0x17B78, cmpgfx, gfx_bomb_knight_3, 128, 128, 4, 0x1AA3C]
+          - [0x18A1C, cmpgfx, gfx_bomb_knight_4, 128, 128, 4, 0x1AA3C]
+          - [0x18BD0, cmpgfx, gfx_thornweed_corpseweed, 128, 128, 4, 0x1AAFC]
+          - [0x1995C, palette, pal_1995C, 16] # unused
+          - [0x1997C, palette, pal_dodo, 16] # 0x200
+          - [0x1999C, palette, pal_bone_scimitar, 16] # 0x201
+          - [0x199BC, palette, pal_199BC, 16] # guessed: unused, no palette def refers to it
+          - [0x199FC, palette, pal_toad_frog, 16] # 0x202
+          - [0x19A3C, palette, pal_bone_archer, 16] # 0x204
+          - [0x19A5C, palette, pal_grave_keeper, 16] # 0x208
+          - [0x19A9C, palette, pal_crow, 16] # 0x22F
+          - [0x19ADC, palette, pal_jacko_bones, 16] # 0x20C
+          - [0x19B1C, palette, pal_bone_halberd, 16] # 0x20E
+          - [0x19B3C, palette, pal_yorick, 16] # 0x20F
+          - [0x19B5C, palette, pal_blade_master, 16] # 0x210
+          - [0x19B9C, palette, pal_blade_soldier, 16] # 0x212
+          - [0x19BDC, palette, pal_nova_skeleton, 16] # 0x214
+          - [0x19C7C, palette, pal_bone_musket, 16] # 0x219
+          - [0x19CFC, palette, pal_winged_guard, 16] # 0x21D
+          - [0x19D1C, palette, pal_spectral_sword, 16] # 0x21E
+          - [0x19F1C, palette, pal_valhalla_knight, 16] # 0x22E
+          - [0x19F7C, palette, pal_dragons, 16] # 0x231
+          - [0x19FFC, palette, pal_venus_weed, 16] # 0x240
+          - [0x1A51C, palette, pal_1A51C, 16] # guessed: unused, no palette def refers to it
+          - [0x1AA3C, palette, pal_bomb_knight, 16] # 0x236
+          - [0x1AAFC, palette, pal_thornweed_corpseweed, 16] # 0x23C
+          - [0x1AB7C, skip] # tile data
+          - [0x2CB8C, tiledef, load]
+          - [0x2CF9C, tiledef, save]
+          - [0x30FAC, skip] # unused sprites
+          - [0x31B30, skip] # sprites
   - target: disks/us/ST/TE2/TE2.BIN
   - target: disks/us/ST/TE3/TE3.BIN
   - target: disks/us/ST/TE4/TE4.BIN
