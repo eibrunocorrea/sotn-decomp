@@ -356,7 +356,86 @@ void _SsContRpn2(s16 arg0, s16 arg1, u8 arg2) {
     score->delta_value = _SsReadDeltaValue(arg0, arg1);
 }
 
-INCLUDE_ASM("main/nonmatchings/psxsdk/libsnd/seqread", _SsContDataEntry);
+void _SsContDataEntry(s16 arg0, s16 arg1, u8 arg2) {
+    struct SeqStruct* score = &_ss_score[arg0][arg1];
+    u8 channel = score->channel;
+    ProgAtr progAtr;
+    VagAtr vagAtr;
+    struct Unk adsr;
+    s32 toneNum;
+    u16 tune;
+    s32 range;
+
+    SsUtGetProgAtr(score->unk4c, score->programs[channel], &progAtr);
+    if (score->unk27 == 1 && score->unk10 == 0) {
+        score->unk28 = arg2;
+        score->unk10 = 1;
+        score->delta_value = _SsReadDeltaValue(arg0, arg1);
+    } else if (score->unk29 == 2) {
+        if (score->unk13 == 0 && score->unk14 == 0) {
+            for (toneNum = 0; toneNum < progAtr.tones; toneNum++) {
+                SsUtGetVagAtr(
+                    score->unk4c, score->programs[channel], toneNum, &vagAtr);
+                range = arg2 & 0x7F;
+                vagAtr.pbmax = range;
+                vagAtr.pbmin = range;
+                SsUtSetVagAtr(
+                    score->unk4c, score->programs[channel], toneNum, &vagAtr);
+            }
+        }
+        if (score->unk13 == 1 && score->unk14 == 0) {
+            // overwritten right below, the lower half ends up with no tuning
+            if (arg2 < 0x40) {
+                tune = arg2 * 100 / 0x2000 * 0x2000;
+            }
+            if (arg2 > 0x40 && arg2 < 0x80) {
+                tune = arg2 * 100 / 0x2000 * 0x2000;
+            } else {
+                tune = 0;
+            }
+            for (toneNum = 0; toneNum < progAtr.tones; toneNum++) {
+                SsUtGetVagAtr(
+                    score->unk4c, score->programs[channel], toneNum, &vagAtr);
+                vagAtr.shift += tune;
+                SsUtSetVagAtr(
+                    score->unk4c, score->programs[channel], toneNum, &vagAtr);
+            }
+        }
+        if (score->unk13 == 2 && score->unk14 == 0) {
+            if (arg2 < 0x40) {
+                tune = arg2 * 100 * 0x40;
+            }
+            if (arg2 >= 0x40 && arg2 < 0x80) {
+                tune = arg2 * 100 * 0x40;
+            } else {
+                tune = 0;
+            }
+            for (toneNum = 0; toneNum < progAtr.tones; toneNum++) {
+                SsUtGetVagAtr(
+                    score->unk4c, score->programs[channel], toneNum, &vagAtr);
+                vagAtr.center += tune;
+                SsUtSetVagAtr(
+                    score->unk4c, score->programs[channel], toneNum, &vagAtr);
+            }
+        }
+        score->delta_value = _SsReadDeltaValue(arg0, arg1);
+        score->unk29 = 0;
+    } else if (score->unk2a == 2) {
+        if (score->unk16 == 0x10) {
+            for (toneNum = 0; toneNum < progAtr.tones; toneNum++) {
+                _SsSndSetVabAttr(score->unk4c, score->programs[channel],
+                                 toneNum, vagAtr, adsr, score->unk15, arg2);
+            }
+        } else {
+            _SsSndSetVabAttr(score->unk4c, score->programs[channel],
+                             score->unk16, vagAtr, adsr, score->unk15, arg2);
+        }
+        score->delta_value = _SsReadDeltaValue(arg0, arg1);
+        score->unk2a = 0;
+    } else {
+        score->delta_value = _SsReadDeltaValue(arg0, arg1);
+    }
+}
 
 #define DE_PRIORITY 0
 #define DE_MODE 1
