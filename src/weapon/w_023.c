@@ -2,23 +2,219 @@
 // Weapon ID #23. Used by weapons:
 // Herald shield, Unknown#207
 #include "weapon_private.h"
-extern u16* g_WeaponCluts[];
 #include "gen/w_023_1.h"
 #include "gen/w_023_2.h"
 #define g_Animset w_023_1
 #define g_Animset2 w_023_2
-#include "shared.h"
 #include "sfx.h"
 
-extern s8 D_A5000_8017AAD8;
-extern AnimationFrame* D_A5000_8017AB20;
+static SVECTOR D_A5000_8017C97C[16];
 
-extern s32 D_A5000_8017AB70[];
+static u16 D_A5000_8017A8A4[N_ARRAY_PAL][COLORS_PER_PAL] = {
+    {0x0000, 0x9821, 0x8D2F, 0x9594, 0xA219, 0x92FF, 0x9099, 0x98DF, 0xB4E8,
+     0x9084, 0xA109, 0xAD6C, 0xBA11, 0xC654, 0xD2D8, 0xE35C},
+    {0x0000, 0x9463, 0xB527, 0xCDAC, 0xDA52, 0xEB18, 0xBF5C, 0xB555, 0xCE3F,
+     0x9CC8, 0x910E, 0x9973, 0xAA1A, 0xAE9E, 0xC6FE, 0xE35D},
+    {0x0000, 0x815B, 0x819C, 0x921D, 0x969E, 0xAF5F, 0xD7DF, 0xFFFF, 0xE900,
+     0xED40, 0xF180, 0xF604, 0xFA85, 0xFF4B, 0xFFD5, 0xFFDC},
+    {0x0000, 0x8400, 0x8420, 0x8421, 0x8821, 0x8841, 0x8842, 0x8C42, 0x8C62,
+     0x8C63, 0x9063, 0x9083, 0x9084, 0x9484, 0x94A4, 0x94A5},
+};
 
-extern u8 D_A5000_8017ABB0[];
-extern s32 D_A5000_8017AC50[];
-extern SVECTOR* D_A5000_8017AC90[];
-extern VECTOR D_A5000_8017ACD8;
+static AnimationFrame D_A5000_8017A924[] = {
+    POSE(2, 1, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017A92C[] = {
+    POSE(2, 2, 2),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017A934[] = {
+    POSE(2, 3, 3),  POSE(2, 4, 3),  POSE(2, 5, 3), POSE(2, 6, 3),
+    POSE(2, 7, 3),  POSE(2, 8, 3),  POSE(2, 9, 4), POSE(2, 10, 1),
+    POSE(2, 11, 1), POSE(2, 12, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017A960[] = {
+    POSE(3, 13, 1),  POSE(3, 14, 7),  POSE(3, 15, 8),  POSE(3, 16, 9),
+    POSE(3, 17, 10), POSE(3, 18, 11), POSE(3, 19, 12), POSE(3, 20, 13),
+    POSE(3, 21, 14), POSE(3, 22, 13), POSE(3, 23, 12), POSE(3, 24, 11),
+    POSE(3, 25, 10), POSE(3, 26, 9),  POSE(3, 27, 8),  POSE(3, 28, 7),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017A9A4[] = {
+    POSE(1, 36, 1), POSE(1, 37, 1), POSE(1, 38, 1), POSE(1, 39, 1),
+    POSE(1, 40, 1), POSE(1, 41, 1), POSE(1, 42, 1), POSE(1, 43, 1),
+    POSE(1, 44, 1), POSE(1, 45, 1), POSE(1, 46, 1), POSE(1, 47, 1),
+    POSE(1, 48, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017A9DC[] = {
+    POSE(1, 42, 1), POSE(1, 43, 1), POSE(1, 44, 1), POSE(1, 45, 1),
+    POSE(1, 46, 1), POSE(1, 47, 1), POSE(1, 48, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017A9FC[] = {
+    POSE(2, 33, 1), POSE(2, 34, 1), POSE(2, 35, 1), POSE(2, 36, 1),
+    POSE(2, 37, 1), POSE(2, 38, 1), POSE(2, 39, 1), POSE(2, 40, 1),
+    POSE(2, 41, 1), POSE(2, 42, 1), POSE(2, 43, 1), POSE(2, 44, 1),
+    POSE(2, 45, 1), POSE(2, 46, 1), POSE(2, 47, 1), POSE(2, 48, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017AA40[] = {
+    POSE(2, 49, 1),
+    POSE(2, 50, 1),
+    POSE(2, 51, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_A5000_8017AA50[] = {
+    POSE(2, 52, 2),
+    POSE(2, 53, 2),
+    POSE(2, 54, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_A5000_8017AA60[] = {
+    POSE(2, 51, 1),
+    POSE(2, 50, 1),
+    POSE(2, 49, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_A5000_8017AA70[] = {
+    POSE(2, 54, 2),
+    POSE(2, 53, 2),
+    POSE(2, 52, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_A5000_8017AA80[] = {
+    POSE(4, 29, 1),
+    POSE(4, 30, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017AA8C[] = {
+    POSE(2, 31, 6),
+    POSE(2, 32, 6),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_A5000_8017AA98[] = {
+    POSE(3, 55, 17), POSE(3, 56, 17), POSE(3, 56, 17), POSE(3, 56, 16),
+    POSE(3, 56, 15), POSE(3, 57, 1),  POSE(3, 58, 1),  POSE(3, 59, 1),
+    POSE(3, 60, 1),  POSE(3, 61, 1),  POSE(3, 1, 1),   POSE(3, 1, 1),
+    POSE(3, 1, 1),   POSE(3, 1, 1),   POSE(3, 1, 1),   POSE_LOOP(0),
+};
+
+static s8 D_A5000_8017AAD8[][4] = {
+    {0x00, 0x00, 0x00, 0x00}, {0x0E, 0xF9, 0x04, 0x0C},
+    {0x0E, 0x0D, 0x04, 0x0C}, {0xF5, 0xF9, 0x04, 0x0C},
+    {0x01, 0xFB, 0x04, 0x0C}, {0xE0, 0xE1, 0x00, 0x00},
+    {0x16, 0xFA, 0x04, 0x0C}, {0x0F, 0xFA, 0x04, 0x0C},
+    {0x10, 0xFB, 0x04, 0x0C}, {0x11, 0xFC, 0x04, 0x0C},
+    {0x12, 0xFD, 0x04, 0x0C}, {0x13, 0xFE, 0x04, 0x0C},
+    {0x14, 0xFF, 0x04, 0x0C}, {0x15, 0x00, 0x04, 0x0C},
+    {0x16, 0x01, 0x04, 0x0C}, {0x0C, 0xFB, 0x04, 0x0C},
+    {0x0A, 0xFD, 0x04, 0x0C}, {0x08, 0xFF, 0x04, 0x0C},
+};
+
+static AnimationFrame* D_A5000_8017AB20[] = {
+    D_A5000_8017A924, D_A5000_8017A92C, D_A5000_8017AA8C, D_A5000_8017AA98,
+    D_A5000_8017AA80, D_A5000_8017A9FC, D_A5000_8017A9DC, D_A5000_8017A9A4,
+    D_A5000_8017A960, D_A5000_8017A934, D_A5000_8017AA40, D_A5000_8017AA50,
+    D_A5000_8017AA60, D_A5000_8017AA70,
+};
+
+static AnimationFrame D_A5000_8017AB58[] = {
+    POSE(2, 63, 6), POSE(2, 64, 6), POSE(2, 65, 6),
+    POSE(2, 66, 6), POSE(3, 67, 6), POSE_LOOP(0),
+};
+
+static s32 D_A5000_8017AB70[] = {
+    0x0,    0x200,  0x400,  0x600,  0x800,  0xA00,  0xC00,  0xE00,
+    0x1000, 0x1200, 0x1400, 0x1600, 0x1800, 0x1A00, 0x1C00, 0x1E00,
+};
+
+static u8 D_A5000_8017ABB0[] = {
+    0x80, 0x00, 0xBF, 0x00, 0x80, 0x3F, 0xBF, 0x3F, 0xBF, 0x00, 0x80,
+    0x00, 0xBF, 0x3F, 0x80, 0x3F, 0x80, 0x3F, 0xBF, 0x3F, 0x80, 0x00,
+    0xBF, 0x00, 0xBF, 0x3F, 0x80, 0x3F, 0xBF, 0x00, 0x80, 0x00,
+};
+
+static SVECTOR D_A5000_8017ABD0 = {-48, 0, 32, 0};
+
+static SVECTOR D_A5000_8017ABD8 = {0, 0, 32, 0};
+
+static SVECTOR D_A5000_8017ABE0 = {-48, 0, 0, 0};
+
+static SVECTOR D_A5000_8017ABE8 = {0, 0, 0, 0};
+
+static SVECTOR D_A5000_8017ABF0 = {0, 0, 32, 0};
+
+static SVECTOR D_A5000_8017ABF8 = {48, 0, 32, 0};
+
+static SVECTOR D_A5000_8017AC00 = {0, 0, 0, 0};
+
+static SVECTOR D_A5000_8017AC08 = {48, 0, 0, 0};
+
+static SVECTOR D_A5000_8017AC10 = {-48, 0, 0, 0};
+
+static SVECTOR D_A5000_8017AC18 = {0, 0, 0, 0};
+
+static SVECTOR D_A5000_8017AC20 = {-48, 0, -32, 0};
+
+static SVECTOR D_A5000_8017AC28 = {0, 0, -32, 0};
+
+static SVECTOR D_A5000_8017AC30 = {0, 0, 0, 0};
+
+static SVECTOR D_A5000_8017AC38 = {48, 0, 0, 0};
+
+static SVECTOR D_A5000_8017AC40 = {0, 0, -32, 0};
+
+static SVECTOR D_A5000_8017AC48 = {48, 0, -32, 0};
+
+static SVECTOR* D_A5000_8017AC50[] = {
+    &D_A5000_8017ABD0, &D_A5000_8017ABD8, &D_A5000_8017ABE8, &D_A5000_8017ABE0,
+    &D_A5000_8017ABF0, &D_A5000_8017ABF8, &D_A5000_8017AC08, &D_A5000_8017AC00,
+    &D_A5000_8017AC10, &D_A5000_8017AC18, &D_A5000_8017AC28, &D_A5000_8017AC20,
+    &D_A5000_8017AC30, &D_A5000_8017AC38, &D_A5000_8017AC48, &D_A5000_8017AC40,
+};
+
+static SVECTOR* D_A5000_8017AC90[] = {
+    &D_A5000_8017C97C[0],
+    &D_A5000_8017C97C[1],
+    &D_A5000_8017C97C[3],
+    &D_A5000_8017C97C[2],
+    &D_A5000_8017C97C[4],
+    &D_A5000_8017C97C[5],
+    &D_A5000_8017C97C[7],
+    &D_A5000_8017C97C[6],
+    &D_A5000_8017C97C[8],
+    &D_A5000_8017C97C[9],
+    &D_A5000_8017C97C[11],
+    &D_A5000_8017C97C[10],
+    &D_A5000_8017C97C[12],
+    &D_A5000_8017C97C[13],
+    &D_A5000_8017C97C[15],
+    &D_A5000_8017C97C[14],
+    NULL,
+    NULL,
+};
+
+static VECTOR D_A5000_8017ACD8 = {0, 0, 640, 0};
+
+static u16* g_WeaponCluts[] = {
+    D_A5000_8017A8A4,
+    D_A5000_8017A8A4,
+};
+
+#include "shared.h"
 
 void EntityWeaponAttack(Entity* self) {
     s32 anim1;
@@ -159,7 +355,7 @@ void EntityWeaponAttack(Entity* self) {
         break;
     }
     if (self->step != 4) {
-        g_api.PlayAnimation(&D_A5000_8017AAD8, &D_A5000_8017AB20);
+        g_api.PlayAnimation(D_A5000_8017AAD8[0], D_A5000_8017AB20);
     }
     self->drawFlags = PLAYER.drawFlags;
     self->scaleY = PLAYER.scaleY;
@@ -586,8 +782,6 @@ void func_ptr_80170024(Entity* self) {
         }
     }
 }
-
-extern AnimationFrame D_A5000_8017AB58[];
 
 void func_ptr_80170028(Entity* self) {
 
