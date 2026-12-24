@@ -292,7 +292,6 @@ segments:
     subsegments:
       - [0x66000, .data, w_init]
       - [0x66040, .data, w_014]
-      - [0x662B0, data, w_014]
       - [0x665B8, .data, left_hand]
       - [0x665BC, c, w_014]
   - name: f_015
