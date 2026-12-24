@@ -933,6 +933,24 @@ typedef struct {
     /* 0xB4 */ u16 unkB4[2];
 } ET_Galamoth;
 
+// func_us_8019C7B8_from_rcen (rbo8), the lightning between two orbs
+typedef struct {
+    /* 0x7C */ struct Primitive* prim;
+    /* 0x80 */ struct Primitive* primTwo;
+    /* 0x84 */ s16 boltAngle;
+    /* 0x86 */ s16 angleStep;
+    /* 0x88 */ u8 unk88;
+    /* 0x89 */ u8 : 8;
+    /* 0x8A */ u16 : 16;
+    /* 0x8C */ s16 segmentsBeforeAim;
+    /* 0x8E */ u16 : 16;
+    /* 0x90 */ u32 : 32;
+    /* 0x94 */ u32 : 32;
+    /* 0x98 */ u32 : 32;
+    /* 0x9C */ u32 : 32;
+    /* 0xA0 */ struct Entity* sourceOrb;
+} ET_GalamothLightning;
+
 typedef struct {
     /* 0x7C */ s32 : 32;
     /* 0x80 */ s16 unk80;
@@ -5216,6 +5234,7 @@ typedef union { // offset=0x7C
     ET_8019E920 et_8019E920;
     ET_8019C924 et_8019C924;
     ET_Galamoth galamoth;
+    ET_GalamothLightning galamothLightning;
     ET_TransparentWater transparentWater;
     ET_HeartRoomGoldDoor heartRoomGoldDoor;
     ET_CastleDoorTransition castleDoorTransition;
