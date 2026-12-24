@@ -66,7 +66,11 @@ void EntityBoneMusket(Entity* self) {
 
     case 2:
         if (!self->params) {
+#if VERSION < VER_BETA_HD
+            if (GetDistanceToPlayerX() < 0x60) {
+#else
             if (GetDistanceToPlayerX() < 0xC0) {
+#endif
                 tempEntity = self;
                 for (i = 0; i < LEN(D_us_80182A60); i++, tempEntity++) {
                     tempEntity->step = D_us_80182A60[i][0];

@@ -18,7 +18,7 @@ void EntityBreakable(Entity* entity) {
         AnimateEntity(g_eBreakableAnimations[breakableType], entity);
         if (entity->hitParams) { // If the candle is destroyed
             Entity* entityDropItem;
-#if VERSION < VER_BETA_MAD
+#if VERSION < VER_BETA_MAD || defined(SFX_BREAKABLE_HIT_ALT)
             if (breakableType == 1) {
                 g_api.PlaySfx(SFX_BREAKABLE_HIT_ALT);
             } else {

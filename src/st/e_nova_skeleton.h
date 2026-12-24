@@ -48,7 +48,8 @@ static s16 death_parts_xPos[] = {-4, 0, 4, -4, -4, 4, -6, 6};
 static s16 death_parts_yPos[] = {-16, -8, -4, -4, 9, 9, 2, -2};
 // laser cooldown
 static u8 laser_cooldowns[] = {128, 8, 8, 64, 240, 192, 160, 128};
-static s8 unused[] = {-12, -1, 16, 0, 0, 0, -16, -1, 0, 0, -16, -1};
+// only early builds look for a ledge to jump off, see TryShoot
+static s16 sensors_ledge[] = {-12, 16, 0, -16, 0, -16};
 // vectors
 static SVECTOR vec_negneg = {-32, -32, 0, 0};
 static SVECTOR vec_posneg = {32, -32, 0, 0};
@@ -56,6 +57,14 @@ static SVECTOR vec_negpos = {-32, 32, 0, 0};
 static SVECTOR vec_pospos = {32, 32, 0, 0};
 // uv data
 static u8 primData[] = {96, 127, 128, 128, 32, 95, 64, 128, 0, 31, 32, 64};
+
+#if VERSION < VER_BETA_HD
+#define NOVA_SHOOT_DISTANCE 0x70
+#define NOVA_RETREAT_DISTANCE 0x60
+#else
+#define NOVA_SHOOT_DISTANCE 0x80
+#define NOVA_RETREAT_DISTANCE 0x70
+#endif
 
 typedef enum {
     NOVA_INIT,
@@ -70,11 +79,20 @@ typedef enum {
 } NovaSkeletonSteps;
 
 static void TryShoot(void) {
+#if VERSION < VER_BETA_HD
+    if (UnkCollisionFunc2(&sensors2) == 0x80) {
+        if (UnkCollisionFunc(&sensors_ledge, 3) & 2) {
+            SetStep(NOVA_5);
+        }
+        return;
+    }
+#else
     // return value not used, but function has side effects
     s32 unused = UnkCollisionFunc2(&sensors2);
+#endif
     // if cooldown has expired...
     if (!g_CurrentEntity->ext.nova.cooldown) {
-        if (GetDistanceToPlayerX() >= 0x80) {
+        if (GetDistanceToPlayerX() >= NOVA_SHOOT_DISTANCE) {
             return;
         }
         if ((g_CurrentEntity->facingLeft) ^ (GetSideToPlayer() & 1)) {
@@ -197,7 +215,7 @@ void EntityNovaSkeleton(Entity* self) {
     case NOVA_IDLE:
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
         AnimateEntity(&anim_idle, self);
-        if (GetDistanceToPlayerX() < 0x70) {
+        if (GetDistanceToPlayerX() < NOVA_RETREAT_DISTANCE) {
             SetStep(NOVA_WALK_BACK);
         }
         break;
@@ -405,7 +423,11 @@ void EntityNovaLaser(Entity* self) {
         }
         self->hitboxWidth = self->ext.nova.laserLength / 2 + 0x10;
         self->hitboxOffX = -self->ext.nova.laserLength / 2 - 0x10;
+#if VERSION < VER_BETA_HD
+        self->hitboxHeight = 16;
+#else
         self->hitboxHeight = 8;
+#endif
         other = self - 1;
         if (other->entityId != E_NOVA_SKELETON) {
             self->ext.nova.laserTimer = 1;
@@ -476,7 +498,11 @@ void EntityNovaLaserPulse(Entity* self) {
 
     switch (self->step) {
     case 0:
+#if VERSION < VER_BETA_HD
+        InitializeEntity(g_EInitNovaSkeleton);
+#else
         InitializeEntity(g_EInitNovaSkeleton2);
+#endif
         self->hitboxState = 0;
         self->animCurFrame = 0x24;
         self->drawFlags |= ENTITY_SCALEY | ENTITY_SCALEX;
@@ -505,13 +531,16 @@ void EntityNovaLaserPulse(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        // okay now let's just play with this number. we're not going to use
-        // it but math is fun, I guess? Everyone likes some nice bit shifts.
+        // early builds shrink the pulse as it reaches the end of the laser.
+        // Later on only the assignment got removed, leaving the math unused.
         temp_s0 >>= 0x10;
         temp_s0 <<= 3;
         if (temp_s0 > 0x100) {
             temp_s0 = 0x100;
         }
+#if VERSION < VER_BETA_HD
+        self->scaleX = self->scaleY = temp_s0;
+#endif
         break;
     }
 }

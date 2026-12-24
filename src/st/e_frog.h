@@ -106,7 +106,7 @@ void EntityFrog(Entity* self) {
             entity->params = 0;
         }
         DestroyEntity(self);
-#if VERSION >= VER_BETA_MAD
+#if VERSION > VER_BETA_MAD
         return;
 #endif
     }

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 extern EInit g_EInitGraveKeeper;
 static s16 sensors_ground[] = {0, 23, 0, 4, 8, -4, -16, 0};
+#if VERSION < VER_BETA_HD
+static s16 D_us_801826CC[] = {0, 23, 12, 0};
+#else
 static s16 D_us_801826CC[] = {0, 23, 8, 0};
+#endif
 static s16 D_us_801826D4[] = {-12, 16, 0, -16};
 static u8 anim_walk[] = {
     0x0C, 0x01, 0x06, 0x02, 0x0C, 0x03, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00};
@@ -75,6 +79,11 @@ static void SpawnDustParticles(void) {
     }
 }
 
+#if VERSION < VER_BETA_HD
+#define GRAVE_KEEPER_PLAY_SFX(x) g_api.PlaySfx(x)
+#else
+#define GRAVE_KEEPER_PLAY_SFX(x) PlaySfxPositional(x)
+
 void func_us_801D12E0(u32 resetColliderEffects) {
     Collider collider;
     s32 posX;
@@ -128,6 +137,7 @@ void func_us_801D12E0(u32 resetColliderEffects) {
         }
     }
 }
+#endif
 
 void EntityGraveKeeper(Entity* self) {
     Entity* entity;
@@ -136,7 +146,9 @@ void EntityGraveKeeper(Entity* self) {
     s32 playerMovingSameDirection;
     s32 distanceToPlayer;
     s32 var_s5;
+#if VERSION >= VER_BETA_HD
     s32 pad[9];
+#endif
 
     if (self->flags & FLAG_DEAD && self->step != 0xC) {
         entity = self + 1;
@@ -278,6 +290,9 @@ void EntityGraveKeeper(Entity* self) {
         break;
     case GRAVE_KEEPER_DUCK:
         if (!self->step_s) {
+#if VERSION < VER_BETA_HD
+            GRAVE_KEEPER_PLAY_SFX(SFX_STOMP_HARD_B);
+#endif
             SpawnDustParticles();
             self->step_s++;
         }
@@ -306,11 +321,15 @@ void EntityGraveKeeper(Entity* self) {
         case 1:
             if (UnkCollisionFunc3(sensors_ground) & 1) {
                 // We've hit the ground so return back to walk phase
-                PlaySfxPositional(SFX_STOMP_HARD_B);
+                GRAVE_KEEPER_PLAY_SFX(SFX_STOMP_HARD_B);
                 SetStep(GRAVE_KEEPER_WALK_TOWARD);
+#if VERSION < VER_BETA_HD
+            }
+#else
             } else {
                 func_us_801D12E0(self->ext.graveKeeper.resetColliderEffects);
             }
+#endif
         }
         break;
     case GRAVE_KEEPER_PUNCH_CLOSE:
@@ -323,16 +342,20 @@ void EntityGraveKeeper(Entity* self) {
             }
         }
 
+#if VERSION >= VER_BETA_HD
         if (self->pose == 2 && !self->poseTimer) {
             PlaySfxPositional(SFX_GRAVE_KEEPER_HIYAH);
         }
+#endif
         break;
     case GRAVE_KEEPER_PUNCH_DASH:
         // Player is farther away, we need to dash punch
         switch (self->step_s) {
         case 0:
             if (!AnimateEntity(anim_dash, self)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_GRAVE_KEEPER_HIYAH);
+#endif
                 if (self->facingLeft) {
                     self->velocityX = FIX(2.0);
                 } else {
@@ -351,18 +374,22 @@ void EntityGraveKeeper(Entity* self) {
                 break;
             }
             if (self->pose == 2 && !self->poseTimer) {
-                PlaySfxPositional(SFX_WEAPON_SWISH_C);
+                GRAVE_KEEPER_PLAY_SFX(SFX_WEAPON_SWISH_C);
             }
             if (self->pose == 4) {
                 self->velocityX = 0;
             }
             // fallthrough
         case 1:
+#if VERSION < VER_BETA_HD
+            UnkCollisionFunc2(D_us_801826CC);
+#else
             collisionDetected = UnkCollisionFunc2(D_us_801826CC);
             if (collisionDetected & 0x80) {
                 self->ext.graveKeeper.unk82 = 0;
                 SetStep(GRAVE_KEEPER_JUMP_KICK);
             }
+#endif
 
             if (!--self->ext.graveKeeper.walkTimer) {
                 SetStep(GRAVE_KEEPER_WALK_TOWARD);
@@ -382,7 +409,9 @@ void EntityGraveKeeper(Entity* self) {
         switch (self->step_s) {
         case 0:
             if (!AnimateEntity(anim_jump, self)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_GRAVE_KEEPER_GRAAH);
+#endif
                 if (self->ext.graveKeeper.unk82 & 1) {
                     // Player is jumping away, do a bigger jump
                     self->velocityX = FIX(3.0);
@@ -395,18 +424,26 @@ void EntityGraveKeeper(Entity* self) {
                 if (!self->facingLeft) {
                     self->velocityX = -self->velocityX;
                 }
+#if VERSION >= VER_BETA_HD
                 self->ext.graveKeeper.kickHitPlayer = 0;
+#endif
                 self->step_s++;
             }
             break;
         case 1:
             entity = self + 1;
+#if VERSION < VER_BETA_HD
+            if (entity->hitParams) {
+#else
             if (entity->hitFlags & 0x80) {
+#endif
                 // We hit the player, bounce back slightly and land
-                PlaySfxPositional(SFX_WEAPON_HIT_A);
+                GRAVE_KEEPER_PLAY_SFX(SFX_WEAPON_HIT_A);
                 self->velocityX = -self->velocityX / 2;
                 self->velocityY = FIX(-3.0);
+#if VERSION >= VER_BETA_HD
                 self->ext.graveKeeper.kickHitPlayer = 1;
+#endif
                 self->step_s++;
             }
             // fallthrough
@@ -416,11 +453,17 @@ void EntityGraveKeeper(Entity* self) {
                 self->animCurFrame = 0xA;
             }
 
+#if VERSION < VER_BETA_HD
+            if (UnkCollisionFunc3(sensors_ground) & 1) {
+                GRAVE_KEEPER_PLAY_SFX(SFX_STOMP_HARD_B);
+                SetStep(GRAVE_KEEPER_JUMP_LANDED);
+            }
+#else
             if (self->velocityY > FIX(1.0)) {
                 collisionDetected = UnkCollisionFunc3(sensors_ground);
                 if (collisionDetected & 1) {
                     self->ext.graveKeeper.resetColliderEffects = 0;
-                    PlaySfxPositional(SFX_STOMP_HARD_B);
+                    GRAVE_KEEPER_PLAY_SFX(SFX_STOMP_HARD_B);
                     SetStep(GRAVE_KEEPER_JUMP_LANDED);
                     break;
                 }
@@ -432,6 +475,7 @@ void EntityGraveKeeper(Entity* self) {
             if (!self->ext.graveKeeper.kickHitPlayer) {
                 func_us_801D12E0(self->ext.graveKeeper.resetColliderEffects);
             }
+#endif
             break;
         }
         break;
@@ -452,7 +496,9 @@ void EntityGraveKeeper(Entity* self) {
             self->step_s++;
         }
         if (self->pose == 4 && !self->poseTimer) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_GRAVE_KEEPER_HIYAH);
+#endif
             if (self->facingLeft) {
                 self->velocityX = FIX(2.0);
             } else {
@@ -478,7 +524,9 @@ void EntityGraveKeeper(Entity* self) {
             if ((GetSideToPlayer() & 1) ^ 1) {
                 self->velocityX = -self->velocityX;
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_GRAVE_KEEPER_DEATH);
+#endif
             self->step_s++;
             break;
         case 1:
@@ -494,7 +542,7 @@ void EntityGraveKeeper(Entity* self) {
                 CreateEntityFromEntity(E_EXPLOSION, self, entity);
                 entity->params = 3;
             }
-            PlaySfxPositional(SFX_FM_EXPLODE_B);
+            GRAVE_KEEPER_PLAY_SFX(SFX_FM_EXPLODE_B);
             DestroyEntity(self);
             break;
         }

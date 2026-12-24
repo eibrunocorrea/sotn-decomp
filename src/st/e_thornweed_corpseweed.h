@@ -575,7 +575,9 @@ void EntityCorpseweed(Entity* self) {
                 entity = self - 1;
                 entity->flags |= FLAG_DEAD;
 
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
+#endif
                 self->step_s++;
             }
             break;

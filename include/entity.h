@@ -3511,6 +3511,7 @@ typedef struct {
     /* 0xA4 */ s32 pad[2];
     /* 0xAC */ struct Entity* poltergeist;
     /* 0xB0 */ u8 unkB0;
+    /* 0xB1 */ u8 unkB1;
 } ET_SpectralSword;
 
 typedef struct {

@@ -27,7 +27,11 @@ static s16 death_parts_xPos[] = {
 };
 static s16 death_parts_yPos[] = {-16, -8, -4, -4, 9, 9, 0, 0};
 // Select throw speed table with self->params & 1.
+#if VERSION < VER_BETA_HD
+static u8 throw_timers[][4] = {{128, 8, 8, 64}, {240, 192, 160, 128}};
+#else
 static u8 throw_timers[][4] = {{96, 8, 8, 64}, {128, 64, 32, 48}};
+#endif
 static s16 sensors1[] = {0, 20, 0, 4, 8, -4, -16, 0};
 static u16 sensors2[] = {0, 20, 12, 0};
 static s16 sensors3[] = {-12, 16, 0, -16, 0, -16};
@@ -80,7 +84,9 @@ void EntityJackOBones(Entity* self) {
         if (self->params) {
             self->palette++;
         }
+#if VERSION >= VER_BETA_HD
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+#endif
         // Cooldown for throwing jacks
         self->ext.jackoBones.throwTimer = 0x50;
         // When walking forward, this tells us if facing left. When walking
@@ -143,7 +149,9 @@ void EntityJackOBones(Entity* self) {
         if ((var_s2 & 0x80) && (self->animCurFrame == 0xB)) {
             other = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (other != NULL) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_BONE_THROW);
+#endif
                 CreateEntityFromCurrentEntity(E_JACKO_JACK, other);
                 if (self->params) {
                     xShift = -16;
@@ -202,7 +210,9 @@ void EntityJackOBones(Entity* self) {
             CreateEntityFromCurrentEntity(E_JACKO_DEATH_PARTS, other);
             other->facingLeft = self->facingLeft;
             other->params = i;
+#if VERSION >= VER_BETA_HD
             other->params |= (self->params << 8);
+#endif
             other->ext.jackoBones.deathPartLife = death_parts_lifetimes[i];
             if (self->facingLeft) {
                 other->posX.i.hi -= death_parts_xPos[i];
@@ -238,11 +248,16 @@ void EntityJackOBonesDeathParts(Entity* self) {
         return;
     }
     InitializeEntity(g_EInitJackOBones2);
+#if VERSION < VER_BETA_HD
+    self->drawFlags = ENTITY_ROTATE;
+    self->animCurFrame = (self->params & 0xFF) + 15;
+#else
     self->animCurFrame = (self->params & 0xFF) + 15;
     if (self->params & 0x100) {
         self->palette += 1;
     }
     self->drawFlags = ENTITY_ROTATE;
+#endif
     if (self->facingLeft) {
         self->velocityX = -self->velocityX;
     }
@@ -284,6 +299,34 @@ void EntityJackOBonesJack(Entity* self) {
     if (sp10.effects & EFFECT_SOLID) {
         PlaySfxPositional(SFX_SKULL_KNOCK_A);
         self->ext.jackoBones.bouncesDone += 1;
+#if VERSION < VER_BETA_HD
+        self->posY.i.hi += sp10.unk18;
+        self->velocityY = -self->velocityY;
+        if (self->params) {
+            self->velocityY = FIX(-7) / self->ext.jackoBones.bouncesDone;
+        } else {
+            self->velocityY -= self->velocityY / 16;
+        }
+        xVar = self->posX.i.hi + self->velocityX;
+        yVar = self->posY.i.hi;
+        g_api.CheckCollision(xVar, yVar, &sp10, 0);
+        if (sp10.effects & EFFECT_SIDE) {
+            self->flags |= FLAG_DEAD;
+        }
+    }
+    if (self->params) {
+        xVar = self->posX.i.hi;
+        yVar = self->posY.i.hi - 5;
+        g_api.CheckCollision(xVar, yVar, &sp10, 0);
+        if (sp10.effects & EFFECT_SOLID) {
+            self->posY.i.hi += sp10.unk20;
+            self->velocityY = abs(self->velocityY);
+        }
+        if (self->ext.jackoBones.bouncesDone > 8) {
+            self->flags |= FLAG_DEAD;
+        }
+    }
+#else
         temp = sp10.unk18;
 #if TARGET == TARGET_PSP
         xVar = self->posX.i.hi;
@@ -339,6 +382,7 @@ void EntityJackOBonesJack(Entity* self) {
                 self->flags |= FLAG_DEAD;
             }
     }
+#endif
 
     if (self->flags & FLAG_DEAD) {
         self->drawFlags = ENTITY_DEFAULT;

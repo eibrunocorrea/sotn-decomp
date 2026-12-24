@@ -616,7 +616,9 @@ void EntityVenusWeed(Entity* self) {
             PlaySfxPositional(SFX_EXPLODE_B);
 
             // Destroy
+#if VERSION >= VER_BETA_HD
             PreventEntityFromRespawning(self);
+#endif
             DestroyEntity(self);
             return;
         }
@@ -901,8 +903,8 @@ void EntityVenusWeedFlower(Entity* self) {
             entity->ext.venusWeed.triggerAttack = true;
             if (!(self->palette & PAL_UNK_FLAG)) {
                 self->palette += self->ext.venusWeedFlower.clutOffset;
-                if (self->palette > 0x219) {
-                    self->palette = 0x219;
+                if (self->palette > PLANT_CLUT - 1) {
+                    self->palette = PLANT_CLUT - 1;
                 }
                 self->ext.venusWeedFlower.clutOffset = 0;
                 return;
@@ -941,7 +943,11 @@ void EntityVenusWeedFlower(Entity* self) {
                 self->step_s++;
             }
             if (!self->poseTimer && self->pose == DartsSfxpose) {
+#if VERSION < VER_BETA_HD
+                PlaySfxPositional(SFX_BONE_SWORD_SWISH_B);
+#else
                 PlaySfxPositional(SFX_ARROW_SHOT_B);
+#endif
 
                 // Calculate launch start pos
                 if (self->facingLeft) {
@@ -1165,7 +1171,11 @@ void EntityVenusWeedTendril(Entity* self) {
                 SetSubStep(VENUS_WEED_TENDRIL_ATTACK_LAUNCH);
             }
             if (!self->poseTimer && self->pose == SpikeSfxpose) {
+#if VERSION < VER_BETA_HD
+                PlaySfxPositional(SFX_MAGIC_SWITCH);
+#else
                 PlaySfxPositional(SFX_VENUS_WEED_CHARGE_ATTACK);
+#endif
             }
             break;
 
@@ -1271,7 +1281,11 @@ void EntityVenusWeedDart(Entity* self) {
         y = self->posY.i.hi + self->ext.venusWeedDart.nextPosDeltaY;
         g_api.CheckCollision(x, y, &collider, 0);
         if (collider.effects & EFFECT_SOLID) {
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_STOMP_HARD_B);
+#else
             PlaySfxPositional(SFX_STOMP_HARD_E);
+#endif
             // Correct position to be against the edge
             if (self->velocityY > 0) {
                 self->posY.i.hi += collider.unk18;

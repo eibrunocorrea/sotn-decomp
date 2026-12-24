@@ -1,0 +1,165 @@
+options:
+  platform:     psx
+  basename:     stte1
+  base_path:    ..
+  build_path:   build/us
+  target_path:  disks/us/ST/TE1/TE1.BIN
+  asm_path:     asm/us/st/te1
+  asset_path:   assets/st/te1
+  src_path:     src/st/te1
+  ld_script_path: build/us/stte1.ld
+  compiler:     GCC
+  symbol_addrs_path:
+    # NOTE: linked against the same early build of MAD
+    - config/symbols.beta.txt
+    - config/symbols.us.stte1.txt
+  undefined_funcs_auto_path: build/us/config/undefined_funcs_auto.us.stte1.txt
+  undefined_syms_auto_path:  build/us/config/undefined_syms_auto.us.stte1.txt
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  asm_jtbl_label_macro: jlabel
+  extensions_path: tools/splat_ext
+  symbol_name_format: us_$VRAM
+  disassemble_all: true
+  disasm_unknown: true
+  global_vram_start: 0x80010000
+  section_order:
+    - ".data"
+    - ".rodata"
+    - ".text"
+    - ".bss"
+  ld_bss_is_noload: False
+  ld_generate_symbol_per_data_segment: true
+sha1: 4f8a9325b35631dea0cc158c11509a094eb3392b
+segments:
+  - name: stte1
+    type: code
+    start: 0x00000000
+    vram:  0x80180000
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x0, .data, header]
+      - [0x2C, .data, sprite_banks]
+      - [0xB0, .data, palette_def]
+      - [0x1AC, .data, layers]
+      - [0x3EC, .data, graphics_banks]
+      - [0x630, .data, gen/e_laydef]
+      - [0x7D8, .data, e_init]
+      - [0xCC8, .data, e_red_door_tiles]
+      - [0xCF8, .data, e_room_bg]
+      - [0xDC0, .data, e_lock_camera]
+      - [0xE30, .data, e_breakable]
+      - [0xEC8, .data, st_update]
+      - [0xF10, .data, st_collision]
+      - [0x1208, .data, e_red_door]
+      - [0x1220, .data, e_room_fg]
+      - [0x1268, .data, e_particles]
+      - [0x12E8, .data, st_common]
+      - [0x14E8, .data, e_collect]
+      - [0x1858, .data, d_prize_drops]
+      - [0x18A8, .data, e_misc]
+      - [0x1964, .data, e_dodo]
+      - [0x1994, .data, e_bone_scimitar]
+      - [0x1A88, .data, e_toad]
+      - [0x1B44, .data, e_frog]
+      - [0x1BBC, .data, e_bone_archer]
+      - [0x1D30, .data, e_grave_keeper]
+      - [0x1DE4, .data, e_tombstone]
+      - [0x1E00, .data, e_crow]
+      - [0x1ED8, .data, e_jack_o_bones]
+      - [0x1FC4, .data, e_bone_halberd]
+      - [0x2144, .data, e_yorick]
+      - [0x21F8, .data, e_blade_master]
+      - [0x23EC, .data, e_blade_soldier]
+      - [0x254C, .data, e_nova_skeleton]
+      - [0x26D4, .data, e_bone_musket]
+      - [0x27BC, .data, e_winged_guard]
+      - [0x281C, .data, e_spectral_sword_dai]
+      - [0x2830, .data, e_valhalla_knight]
+      - [0x29A4, .data, e_spectral_sword_rdai]
+      - [0x29C4, .data, e_orobourous]
+      - [0x2A34, .data, e_dragon_rider]
+      - [0x2ABC, .data, e_venus_weed]
+      - [0x2C20, .data, e_bomb_knight]
+      - [0x2FB8, .data, e_thornweed_corpseweed]
+      - [0x3070, .data, gen/rooms]
+      - [0x30E4, .data, gen/e_layout]
+      - [0x34E4, data]
+      - [0x3768, .data, gfx_data]
+      - [0x1AB7C, .data, tilemaps]
+      - [0x30FAC, data]
+      - [0x31B30, .data, gen/sprites]
+      - [0x3E880, .data, e_spectral_sword_no2]
+      - [0x3E90C, .rodata, e_red_door]
+      - [0x3E924, .rodata, e_collect]
+      - [0x3E9EC, .rodata, e_stage_name]
+      - [0x3EA00, .rodata, e_dodo]
+      - [0x3EA18, .rodata, e_bone_scimitar]
+      - [0x3EA38, .rodata, e_toad]
+      - [0x3EA54, .rodata, e_frog]
+      - [0x3EA80, .rodata, e_bone_archer]
+      - [0x3EABC, .rodata, e_grave_keeper]
+      - [0x3EAF4, .rodata, e_crow]
+      - [0x3EB24, .rodata, e_jack_o_bones]
+      - [0x3EB40, .rodata, e_bone_halberd]
+      - [0x3EB60, .rodata, e_yorick]
+      - [0x3EB84, .rodata, e_blade_master]
+      - [0x3EBAC, .rodata, e_blade_soldier]
+      - [0x3EBE0, .rodata, e_nova_skeleton]
+      - [0x3EC24, .rodata, e_bone_musket]
+      - [0x3EC4C, .rodata, e_winged_guard]
+      - [0x3EC58, .rodata, e_spectral_sword_dai]
+      - [0x3ECC4, .rodata, e_valhalla_knight]
+      - [0x3ECEC, .rodata, e_spectral_sword_rdai]
+      - [0x3ED38, .rodata, e_orobourous]
+      - [0x3ED6C, .rodata, e_venus_weed]
+      - [0x3EE28, .rodata, e_bomb_knight]
+      - [0x3EE34, .rodata, e_thornweed_corpseweed]
+      - [0x3EE70, .rodata, prim_helpers]
+      - [0x3EE78, .rodata, e_spectral_sword_no2]
+      - [0x3EEE4, c, e_room_bg]
+      - [0x3EFF8, c, e_lock_camera]
+      - [0x3F4D8, c, e_breakable]
+      - [0x3F628, c, st_update]
+      - [0x3FA7C, c, st_collision]
+      - [0x41208, c, create_entity]
+      - [0x41D6C, c, e_red_door]
+      - [0x42A00, c, e_room_fg]
+      - [0x42AC8, c, popup]
+      - [0x42EA0, c, e_particles]
+      - [0x436E4, c, st_common]
+      - [0x44DF4, c, e_collect]
+      - [0x46FE4, c, e_misc]
+      - [0x4953C, c, e_stage_name]
+      - [0x49C64, c, e_dodo]
+      - [0x4A110, c, e_bone_scimitar]
+      - [0x4A9A4, c, e_toad]
+      - [0x4AFC4, c, e_frog]
+      - [0x4B5B4, c, e_bone_archer]
+      - [0x4C008, c, e_grave_keeper]
+      - [0x4CC38, c, e_tombstone]
+      - [0x4CEA8, c, e_crow]
+      - [0x4D52C, c, e_jack_o_bones]
+      - [0x4DE3C, c, e_bone_halberd]
+      - [0x4E75C, c, e_yorick]
+      - [0x4F0E8, c, e_blade_master]
+      - [0x4FFD4, c, e_blade_soldier]
+      - [0x50960, c, e_nova_skeleton]
+      - [0x51870, c, e_bone_musket]
+      - [0x522C4, c, e_winged_guard]
+      - [0x52898, c, e_spectral_sword_dai]
+      - [0x537C4, c, e_valhalla_knight]
+      - [0x542D4, c, e_spectral_sword_rdai]
+      - [0x558D0, c, e_orobourous]
+      - [0x5671C, c, e_dragon_rider]
+      - [0x56FB4, c, e_venus_weed]
+      - [0x58B4C, c, e_bomb_knight]
+      - [0x59D64, c, e_thornweed_corpseweed]
+      - [0x5B254, c, prim_helpers]
+      - [0x5BA8C, c, e_spectral_sword_no2]
+      - [0x5CE64, .bss, create_entity]
+      - [0x5CE74, .bss, bss]
+      - [0x5D4E0, .bss, st_update]
+  - [0x5D520]
