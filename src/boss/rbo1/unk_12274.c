@@ -250,7 +250,88 @@ void func_us_801923A8(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192C5C);
+extern EInit g_EInitBeezelbub801804A0;
+extern s16 D_us_801806D8[];
+extern u8 D_us_8018084C[];
+
+void func_us_80192C5C(Entity* self) {
+    Collider collider; // unused
+    Entity* newEntity;
+    BeelzebubPart* part;
+    u8* hitbox;
+    s32 value;
+    s32 i;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitBeezelbub801804A0);
+        self->ext.beelzebub.prevHitPoints = self->hitPoints;
+        part = &D_us_8018063C[self->params];
+        self->animCurFrame = part->animCurFrame;
+        self->drawFlags |= ENTITY_ROTATE;
+        hitbox = D_us_8018088C[0];
+        hitbox += D_us_801808D0[self->animCurFrame] * 4;
+        self->hitboxOffX = (s8)hitbox[0];
+        self->hitboxOffY = (s8)hitbox[1];
+        self->hitboxWidth = hitbox[2];
+        self->hitboxHeight = hitbox[3];
+        for (i = 0; i < 3; i++) {
+            newEntity = AllocEntity(&g_Entities[216], &g_Entities[248]);
+            if (newEntity != NULL) {
+                CreateEntityFromEntity(E_UNK_1A, self, newEntity);
+                newEntity->ext.beelzebub.parent = self;
+                newEntity->zPriority = self->zPriority;
+            }
+        }
+        break;
+
+    case 1:
+        self->rotate = self->ext.GH_Props.rotate;
+        if (!(Random() & 0x3F)) {
+            newEntity = AllocEntity(&g_Entities[112], &g_Entities[128]);
+            if (newEntity != NULL) {
+                CreateEntityFromEntity(E_UNK_1B, self, newEntity);
+                newEntity->zPriority = self->zPriority + 1;
+                newEntity->ext.beelzebub.parent = self;
+                newEntity->posX.i.hi += (Random() & 0xF) - 8;
+                newEntity->posY.i.hi += (Random() & 0xF) - 8;
+            }
+        }
+        value = self->hitPoints - self->ext.beelzebub.prevHitPoints;
+        D_us_80180630 += value;
+        self->ext.beelzebub.prevHitPoints = self->hitPoints;
+        value = D_us_801806D8[self->params];
+        if (D_us_80180630 < value) {
+            newEntity = self->ext.beelzebub.parent;
+            if ((newEntity->flags & FLAG_DEAD) || (self->hitFlags & 3)) {
+                D_us_80180634++;
+                SetStep(2);
+            }
+        }
+        break;
+
+    case 2:
+        newEntity = AllocEntity(&g_Entities[192], &g_Entities[248]);
+        if (newEntity != NULL) {
+            CreateEntityFromEntity(E_UNK_1C, self, newEntity);
+            newEntity->params = self->animCurFrame;
+            newEntity->zPriority = self->zPriority;
+            newEntity->rotate = self->rotate;
+        }
+        self->animCurFrame = 0;
+        self->hitboxState = 0;
+        self->flags |= FLAG_DEAD;
+        self->step++;
+        return;
+
+    case 3:
+        return;
+    }
+
+    if (!self->params) {
+        AnimateEntity(D_us_8018084C, self);
+    }
+}
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192F84);
 
