@@ -1063,7 +1063,6 @@ segments:
     subsegments:
       - [0x18C000, .data, w_init]
       - [0x18C040, .data, w_056]
-      - [0x18CA44, data, w_056]
       - [0x18D05C, .data, right_hand]
       - [0x18D060, c, w_056]
   - name: f1_057
