@@ -637,7 +637,6 @@ segments:
     subsegments:
       - [0xE4000, .data, w_init]
       - [0xE4040, .data, w_032]
-      - [0xE4704, data, w_032]
       - [0xE4920, .data, right_hand]
       - [0xE4924, c, w_032]
   - name: f1_033
