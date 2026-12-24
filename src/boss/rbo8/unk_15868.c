@@ -75,6 +75,7 @@ extern s32 abs(s32 value);
 #include "func_us_80195ad8.h"
 
 s32 func_us_801955F8(Entity* self, s32 facing);
+extern EInit g_EInitInteractable;
 extern EInit g_EInitGalamothLvl50;
 extern s32 D_us_80180C0C;
 extern s16 D_us_80180C10[];
@@ -1015,9 +1016,65 @@ void func_us_80198210(Entity* self) {
 
 INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_801983EC);
 
-INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_80198964);
+void func_us_80198964(Entity* self) {
+    Entity* entity;
+    s32 i;
+    s32 x;
 
-extern EInit g_EInitInteractable;
+    entity = self->ext.galamoth.parent;
+    if (entity->entityId != E_ID(UNK_17)) {
+        DestroyEntity(self);
+        return;
+    }
+
+    if (D_us_80180C0C != 0) {
+        DestroyEntity(self);
+        return;
+    }
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitInteractable);
+        if (!self->params) {
+            for (i = 0; i < 6; i++) {
+                entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+                if (entity != NULL) {
+                    CreateEntityFromCurrentEntity(E_ID(UNK_1B), entity);
+                    entity->ext.galamothLightning.sourceOrb = self;
+                    entity->facingLeft = self->facingLeft;
+                    entity->params = i;
+                }
+            }
+        }
+        /* fall through */
+    case 1:
+        entity = self->ext.galamoth.parent;
+        self->posX.i.hi = entity->posX.i.hi;
+        self->posY.i.hi = entity->posY.i.hi;
+        if (self->ext.galamoth.unk88) {
+            self->step++;
+        }
+        break;
+
+    case 2:
+        if (self->facingLeft) {
+            self->velocityX = FIX(6);
+        } else {
+            self->velocityX = FIX(-6);
+        }
+        self->velocityY = 0;
+        self->step++;
+        /* fall through */
+    case 3:
+        MoveEntity();
+        self->velocityX += self->velocityX / 128;
+        x = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
+        if (x < -0x40 || x > 0x240) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 void func_us_8019C7B8_from_rcen(Entity* self) {
     Primitive* prim;
