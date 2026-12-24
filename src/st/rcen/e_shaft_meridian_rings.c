@@ -109,7 +109,7 @@ void EntityShaftMeridianRings(Entity* self) {
     s32 unusedScratch0;
     Entity* crystalBall;
     SVECTOR** quad;
-    long* otz;
+    s32* otz;
     s16 angle;
     SVECTOR* rotation;
     SVECTOR* splitStart;
@@ -171,7 +171,7 @@ void EntityShaftMeridianRings(Entity* self) {
     matrix = (MATRIX*)SP(0x10);
     rotation = self->ext.shaftMeridianRings.rotations;
     translation = (VECTOR*)SP(0x28);
-    otz = (long*)SP(0x4);
+    otz = (s32*)SP(0x4);
     unusedScratch0 = SP(0);
     SetGeomScreen(0x200);
     SetGeomOffset(self->posX.i.hi, self->posY.i.hi);

@@ -334,9 +334,15 @@ void EntitySpearGuard(Entity* self) {
                 }
                 PlaySfxPositional(SFX_WEAPON_SCRAPE_ECHO);
                 tempEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
-                CreateEntityFromCurrentEntity(E_THROWN_SPEAR, tempEntity);
-                tempEntity->facingLeft = self->facingLeft;
-                tempEntity->ext.thrownSpear.spearGuard = self;
+#ifdef FIX_UB
+                if (tempEntity != NULL) {
+#else
+                if (1) {
+#endif
+                    CreateEntityFromCurrentEntity(E_THROWN_SPEAR, tempEntity);
+                    tempEntity->facingLeft = self->facingLeft;
+                    tempEntity->ext.thrownSpear.spearGuard = self;
+                }
             }
         }
         if (self->velocityX != 0) {

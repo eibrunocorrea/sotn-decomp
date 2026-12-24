@@ -204,6 +204,9 @@ void func_us_801BA724(Entity* self) UNUSED {
 
         // n.b.! if this doesn't enter with `self->step == 0`
         // `prim` will be uninitialized.
+#ifdef FIX_UB
+        prim = self->ext.olroxDrool.prim;
+#endif
         prim->tpage = tpage;
         prim->u1 = prim->u3 = 0xFF;
         prim->u0 = prim->u2 = 0;

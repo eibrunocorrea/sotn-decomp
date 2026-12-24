@@ -2198,7 +2198,7 @@ void EntitySmokePuff(Entity* self) {
     switch (self->step) {
     case 0:
         if (g_Player.status & PLAYER_STATUS_UNK20000) {
-#if TARGET == TARGET_PSP
+#if TARGET == TARGET_PSP || defined(FIX_UB)
             // Looks like US forgot to initialize this variable.
             paramsHi = self->params >> 8;
 #endif

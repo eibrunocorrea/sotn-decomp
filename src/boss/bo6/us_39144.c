@@ -1004,6 +1004,11 @@ bool RicDoCrash(void) {
     if (subWpnID == PL_W_HOLYWATER && g_Ric.timers[PL_T_3]) {
         return false;
     }
+#ifdef FIX_UB
+    // The flame whip has no blueprint and only happens because on hardware
+    // whatever is left in this variable is never NULL
+    subWpnEnt = g_CurrentEntity;
+#endif
     if (subWpn.blueprintNum) {
         if (subWpnID == PL_W_DAGGER) {
             subWpnEnt = RicCreateEntFactoryFromEntity(

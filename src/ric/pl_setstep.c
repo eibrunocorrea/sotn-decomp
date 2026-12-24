@@ -345,6 +345,11 @@ bool RicDoCrash(void) {
         return 0;
     }
 #endif
+#ifdef FIX_UB
+    // The flame whip has no blueprint and only happens because on hardware
+    // whatever is left in this variable is never NULL
+    subWpnEnt = g_CurrentEntity;
+#endif
     if (subWpn.blueprintNum) {
         if (subWpnID == 1) {
             subWpnEnt = RicCreateEntFactoryFromEntity(

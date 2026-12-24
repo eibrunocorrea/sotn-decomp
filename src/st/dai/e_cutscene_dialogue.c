@@ -198,7 +198,7 @@ static bool dialogue_started;
 #include "../cutscene_script_box.h"
 #include "../cutscene_actor_name.h"
 static void SetCutsceneEvents(u8* ptr) {
-    g_Dialogue.eventCur = ptr + 0x100000;
+    g_Dialogue.eventCur = CS_PTR(ptr);
 #endif
     g_Dialogue.timer = 0;
     g_Dialogue.hasEvents = 1;
@@ -248,7 +248,7 @@ void EntityCutsceneDialogue(Entity* self) {
     u32 tempChar;
     bool endLoop;
     RECT rect;
-    s32 ptr;
+    u_long ptr;
 
 #if TARGET == TARGET_PSP
     DisableAutoPowerOff();
@@ -527,7 +527,7 @@ void EntityCutsceneDialogue(Entity* self) {
 #if TARGET == TARGET_PSP
                     ptr += (u_long)cutscene_script_ptr;
 #else
-                ptr += 0x100000;
+                ptr = (u_long)CS_PTR(ptr);
 #endif
                     g_Dialogue.scriptCur += *(u8*)ptr << 2;
 
@@ -542,7 +542,7 @@ void EntityCutsceneDialogue(Entity* self) {
                     ptr += (u_long)cutscene_script_ptr;
                     g_Dialogue.scriptCur = (u8*)ptr;
 #else
-                g_Dialogue.scriptCur = (u8*)ptr + 0x100000;
+                g_Dialogue.scriptCur = CS_PTR(ptr);
 #endif
                     continue;
                 case CSOP_SCRIPT_UNKNOWN_15:
@@ -557,7 +557,7 @@ void EntityCutsceneDialogue(Entity* self) {
                     ptr += (u_long)cutscene_script_ptr;
                     g_Dialogue.scriptCur = (u8*)ptr;
 #else
-                g_Dialogue.scriptCur = (u8*)ptr + 0x100000;
+                g_Dialogue.scriptCur = CS_PTR(ptr);
 #endif
                     continue;
                 case CSOP_WAIT_FOR_FLAG:
@@ -623,7 +623,7 @@ void EntityCutsceneDialogue(Entity* self) {
                             break;
                         }
 #else
-                    ptr += 0x100000;
+                    ptr = (u_long)CS_PTR(ptr);
 #endif
                         j = *g_Dialogue.scriptCur++;
                         LoadTPage((u_long*)ptr, 1, 0, x_vals[j], 256, 48, 72);

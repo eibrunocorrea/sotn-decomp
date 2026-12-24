@@ -496,7 +496,11 @@ void EntityLaserAttack(Entity* self) {
     case 7:
         prim = self->ext.olroxLaser.prim6;
         prim = FindFirstUnkPrim(prim);
+#ifdef FIX_UB
+        if (prim != NULL && prim < self->ext.olroxLaser.prim5) {
+#else
         if ((intptr_t)prim < (intptr_t)self->ext.olroxLaser.prim5) {
+#endif
             prim->p3 = 4;
             prim->p1 = 0;
         }

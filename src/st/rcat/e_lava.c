@@ -334,7 +334,8 @@ void EntitySnowflakes(Entity* self) {
         if (!(g_Timer % 7)) {
             prim = self->ext.lava.prim;
             prim = FindFirstUnkPrim(prim);
-#if TARGET == TARGET_PSP
+#if TARGET == TARGET_PSP || defined(FIX_UB)
+            // Non-PSX versions fix a null pointer here
             if (prim != NULL) {
 #else
             if (1) {

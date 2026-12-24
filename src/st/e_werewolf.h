@@ -655,7 +655,7 @@ static SVECTOR death_flame_vector[] = {
 
 Primitive* FindFirstUnkPrim2(Primitive* prim, u8 index);
 void EntityWerewolfDeathFlames(Entity* self) {
-    long otz;
+    s32 otz;
     SVECTOR svecTwo;
     VECTOR vec;
     MATRIX matrix;

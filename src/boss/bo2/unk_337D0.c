@@ -988,7 +988,7 @@ extern EInit g_EInitInteractable;
 extern s16* sprites_bo2_3[]; // sprite bank 4
 
 void EntityWerewolfDeathFlames(Entity* self) {
-    long otz;
+    s32 otz;
     SVECTOR svecTwo;
     VECTOR vec;
     MATRIX matrix;

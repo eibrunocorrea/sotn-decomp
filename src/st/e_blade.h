@@ -808,7 +808,7 @@ void EntityBladeWeapon(Entity* self) {
     self->hitboxOffY = (rcos(angle) * 13) >> 12;
 
     prim = self->ext.GH_Props.prim;
-#if VERSION >= VER_JP11 && TARGET != TARGET_PSP
+#if (VERSION >= VER_JP11 && TARGET != TARGET_PSP) || defined(FIX_UB)
     if (prim != NULL) {
 #else
     if (1) {
