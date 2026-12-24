@@ -20,7 +20,42 @@ void func_801CE3FC(s16* offsets) {
     }
 }
 
-INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_80195938);
+static void func_us_80195938(void) {
+    Primitive* prim;
+    Entity* entity;
+    s16 angle;
+    u16 drawMode;
+
+    prim = g_CurrentEntity->ext.galamoth.prim;
+    entity = g_CurrentEntity + 1;
+    prim->x0 = entity->posX.i.hi;
+    prim->y0 = entity->posY.i.hi;
+    entity = g_CurrentEntity + 12;
+    prim->x1 = entity->posX.i.hi;
+    prim->y1 = entity->posY.i.hi;
+    entity = g_CurrentEntity + 15;
+    prim->x2 = entity->posX.i.hi;
+    prim->y2 = entity->posY.i.hi;
+    angle = entity->ext.galamoth.rotate;
+    if (g_CurrentEntity->facingLeft) {
+        prim->x2 -= (rcos(angle) * 11) >> 12;
+    } else {
+        prim->x2 += (rcos(angle) * 11) >> 12;
+    }
+    prim->y2 += (rsin(angle) * 10) >> 12;
+    drawMode = prim->drawMode & ~DRAW_COLORS;
+    prim->clut = g_CurrentEntity->palette & 0xFFF;
+    prim->drawMode = drawMode;
+    if (g_CurrentEntity->facingLeft) {
+        if (prim->x1 < prim->x2) {
+            prim->drawMode = drawMode | DRAW_COLORS;
+        }
+    } else {
+        if (prim->x1 > prim->x2) {
+            prim->drawMode = drawMode | DRAW_COLORS;
+        }
+    }
+}
 
 static void func_801D0B40(void) {
     Entity* ent;
