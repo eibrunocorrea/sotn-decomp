@@ -1,0 +1,148 @@
+options:
+  platform:     psx
+  basename:     stte2
+  base_path:    ..
+  build_path:   build/us
+  target_path:  disks/us/ST/TE2/TE2.BIN
+  asm_path:     asm/us/st/te2
+  asset_path:   assets/st/te2
+  src_path:     src/st/te2
+  ld_script_path: build/us/stte2.ld
+  compiler:     GCC
+  symbol_addrs_path:
+    # NOTE: linked against the same early build of MAD
+    - config/symbols.beta.txt
+    - config/symbols.us.stte2.txt
+  undefined_funcs_auto_path: build/us/config/undefined_funcs_auto.us.stte2.txt
+  undefined_syms_auto_path:  build/us/config/undefined_syms_auto.us.stte2.txt
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  asm_jtbl_label_macro: jlabel
+  extensions_path: tools/splat_ext
+  symbol_name_format: us_$VRAM
+  disassemble_all: true
+  disasm_unknown: true
+  global_vram_start: 0x80010000
+  section_order:
+    - ".data"
+    - ".rodata"
+    - ".text"
+    - ".bss"
+  ld_bss_is_noload: False
+  ld_generate_symbol_per_data_segment: true
+sha1: a8fe1466f58b11fbb40d349f701cb9e2e18783f4
+segments:
+  - name: stte2
+    type: code
+    start: 0x00000000
+    vram:  0x80180000
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x0, .data, header]
+      - [0x2C, .data, sprite_banks]
+      - [0x94, .data, palette_def]
+      - [0x16C, .data, layers]
+      - [0x3AC, .data, graphics_banks]
+      - [0x618, .data, gen/e_laydef]
+      - [0x7C0, .data, e_init]
+      - [0xB50, .data, e_red_door_tiles]
+      - [0xB80, .data, e_room_bg]
+      - [0xC48, .data, e_lock_camera]
+      - [0xCB8, .data, e_breakable]
+      - [0xD50, .data, st_update]
+      - [0xD98, .data, st_collision]
+      - [0x1090, .data, e_red_door]
+      - [0x10A8, .data, e_room_fg]
+      - [0x10F0, .data, e_particles]
+      - [0x1170, .data, st_common]
+      - [0x1370, .data, e_collect]
+      - [0x16E0, .data, d_prize_drops]
+      - [0x1730, .data, e_misc]
+      - [0x17EC, .data, e_paranthropus]
+      - [0x1ADC, .data, e_flea_rider]
+      - [0x1B34, .data, e_spittle_bone]
+      - [0x1BEC, .data, e_black_panther]
+      - [0x1C30, .data, e_flea_armor]
+      - [0x1C9C, .data, e_flea_man]
+      - [0x1D68, .data, e_dark_octopus]
+      - [0x1DE0, .data, e_cave_troll]
+      - [0x1E88, .data, e_ghost_dancer]
+      - [0x1EF4, .data, e_lossoth]
+      - [0x1FDC, .data, e_bitterfly]
+      - [0x2050, .data, e_hammer]
+      - [0x25CC, .data, e_gurkha]
+      - [0x2ABC, .data, e_blade]
+      - [0x3154, .data, e_ouija_table]
+      - [0x31A0, .data, e_sniper_of_goth]
+      - [0x32A4, .data, e_minotaur]
+      - [0x3550, .data, gen/rooms]
+      - [0x35C4, .data, gen/e_layout]
+      - [0x38BC, .data, gfx_data]
+      - [0x1F360, .data, tilemaps]
+      - [0x35850, .data, gen/sprites]
+      - [0x40B6C, .data, e_werewolf]
+      - [0x40DE8, .rodata, e_red_door]
+      - [0x40E00, .rodata, e_collect]
+      - [0x40EC8, .rodata, e_stage_name]
+      - [0x40EDC, .rodata, e_paranthropus]
+      - [0x40F0C, .rodata, e_flea_rider]
+      - [0x40F34, .rodata, e_spittle_bone]
+      - [0x40F60, .rodata, e_black_panther]
+      - [0x4102C, .rodata, e_flea_armor]
+      - [0x41070, .rodata, e_flea_man]
+      - [0x41084, .rodata, e_mudman]
+      - [0x410C8, .rodata, e_dark_octopus]
+      - [0x4110C, .rodata, e_cave_troll]
+      - [0x41178, .rodata, e_ghost_dancer]
+      - [0x41194, .rodata, e_lossoth]
+      - [0x411EC, .rodata, giantbro_helpers]
+      - [0x4124C, .rodata, e_hammer]
+      - [0x412F8, .rodata, e_gurkha]
+      - [0x413E4, .rodata, e_blade]
+      - [0x41464, .rodata, e_ouija_table]
+      - [0x414B8, .rodata, e_sniper_of_goth]
+      - [0x414E0, .rodata, e_minotaur]
+      - [0x41514, .rodata, prim_helpers]
+      - [0x4151C, .rodata, e_werewolf]
+      - [0x41558, c, e_room_bg]
+      - [0x4166C, c, e_lock_camera]
+      - [0x41B4C, c, e_breakable]
+      - [0x41C9C, c, st_update]
+      - [0x420F0, c, st_collision]
+      - [0x4387C, c, create_entity]
+      - [0x443E0, c, e_red_door]
+      - [0x45074, c, e_room_fg]
+      - [0x4513C, c, popup]
+      - [0x45514, c, e_particles]
+      - [0x45D58, c, st_common]
+      - [0x47468, c, e_collect]
+      - [0x49658, c, e_misc]
+      - [0x4BBB0, c, e_stage_name]
+      - [0x4C2D8, c, e_paranthropus]
+      - [0x4D380, c, e_flea_rider]
+      - [0x4D878, c, e_spittle_bone]
+      - [0x4E194, c, e_black_panther]
+      - [0x4FDB0, c, e_flea_armor]
+      - [0x50550, c, e_flea_man]
+      - [0x509A4, c, e_mudman]
+      - [0x5170C, c, e_dark_octopus]
+      - [0x52230, c, e_cave_troll]
+      - [0x532A0, c, e_ghost_dancer]
+      - [0x53828, c, e_lossoth]
+      - [0x55178, c, e_bitterfly]
+      - [0x55554, c, giantbro_helpers]
+      - [0x55F48, c, giantbro_helpers_2]
+      - [0x563C8, c, e_hammer]
+      - [0x57674, c, e_gurkha]
+      - [0x588FC, c, e_blade]
+      - [0x59E38, c, e_ouija_table]
+      - [0x5A6B8, c, e_sniper_of_goth]
+      - [0x5BCFC, c, e_minotaur]
+      - [0x5CD80, c, prim_helpers]
+      - [0x5D5B8, c, e_werewolf]
+      - [0x5E934, .bss, create_entity]
+      - [0x5E944, .bss, bss]
+      - [0x5EFC4, .bss, st_update]
+  - [0x5F004]
