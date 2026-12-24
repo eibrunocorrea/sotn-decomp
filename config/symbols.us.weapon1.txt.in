@@ -1000,7 +1000,6 @@ DestroyEntity = 0x8017E1A0; // rom:0x185000 allow_duplicated:True
 DestroyEntity = 0x8017E060; // rom:0x18c000 allow_duplicated:True
 DestroyEntity = 0x8017E0B4; // rom:0x193000 allow_duplicated:True
 DestroyEntity = 0x8017DC50; // rom:0x19a000 allow_duplicated:True
-g_WeaponCluts = 0x8017DFEC; // type:func rom:0xB000 allow_duplicated:True
 g_WeaponCluts = 0x8017DBD4; // type:func rom:0x12000 allow_duplicated:True
 g_WeaponCluts = 0x8017DC38; // type:func rom:0x19000 allow_duplicated:True
 g_WeaponCluts = 0x8017E314; // type:func rom:0x20000 allow_duplicated:True
