@@ -7,6 +7,7 @@ extern EInit D_us_80180708;
 extern s32 D_us_80181190;
 extern s32 D_us_801CE5B0;
 extern s32 D_us_801CE56C;
+extern s16 D_us_80181194[][7];
 extern s16 D_us_80181288[];
 extern s16 D_us_80181298[];
 extern s16 D_us_801812A8[];
@@ -568,7 +569,130 @@ void func_us_801B24CC(void) {
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B2690);
 
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B30AC);
+Primitive* func_us_801B30AC(Primitive* prim) {
+    s16 baseX;
+    s16 baseY;
+    s16 angle;
+    s16 midX0;
+    s16 rootX1;
+    s16 rootX0;
+    s16 endX1;
+    s16 endY1;
+    s16 endX0;
+    s16 midX1;
+    s16 endY0;
+    s16 midY0;
+    s16 midY1;
+    s16 rootY1;
+    s16 rootY0;
+    s16* data;
+    Entity* child;
+
+    baseX = g_CurrentEntity->posX.i.hi;
+    baseY = g_CurrentEntity->posY.i.hi;
+    data = D_us_80181194[g_CurrentEntity->ext.et_801B365C.unk89];
+    if (!g_CurrentEntity->facingLeft) {
+        baseX += *data++;
+    } else {
+        baseX -= *data++;
+    }
+    rootX1 = rootX0 = baseX;
+    rootY1 = rootY0 = baseY;
+    if (!g_CurrentEntity->facingLeft) {
+        rootX0 -= 32;
+        rootX1 += 8;
+    } else {
+        rootX0 += 32;
+        rootX1 -= 8;
+    }
+    angle = g_CurrentEntity->ext.et_801B365C.unk90 / 2;
+    if (!g_CurrentEntity->facingLeft) {
+        baseX += (rcos(angle + ROT(90)) * 16 >> 12);
+        baseY += (-(rsin(angle + ROT(90)) * 16) >> 12);
+    } else {
+        angle = ROT(180) - angle;
+        baseX += (rcos(angle - ROT(90)) * 16 >> 12);
+        baseY += (-(rsin(angle - ROT(90)) * 16) >> 12);
+    }
+    midX0 = midX1 = baseX;
+    midY0 = midY1 = baseY;
+    midX0 += (rcos(angle) * 8 >> 12);
+    midY0 += (-(rsin(angle) * 8) >> 12);
+    midX1 += (-(rcos(angle) * 32) >> 12);
+    midY1 += (rsin(angle) * 32 >> 12);
+    angle = g_CurrentEntity->ext.et_801B365C.unk90;
+    if (!g_CurrentEntity->facingLeft) {
+        baseX += (rcos(angle + ROT(90)) * 32 >> 12);
+        baseY += (-(rsin(angle + ROT(90)) * 32) >> 12);
+    } else {
+        angle = ROT(180) - angle;
+        baseX += (rcos(angle - ROT(90)) * 32 >> 12);
+        baseY += (-(rsin(angle - ROT(90)) * 32) >> 12);
+    }
+    endX0 = endX1 = baseX;
+    endY0 = endY1 = baseY;
+    endX0 += (rcos(angle) * 8 >> 12);
+    endY0 += (-(rsin(angle) * 8) >> 12);
+    endX1 += (-(rcos(angle) * 32) >> 12);
+    endY1 += (rsin(angle) * 32 >> 12);
+    prim->tpage = 0x14;
+    prim->clut = 0x20B;
+    prim->u1 = prim->u3 = data[0];
+    prim->u0 = prim->u2 = prim->u1 + 40;
+    prim->v1 = prim->v0 = data[1];
+    prim->v3 = prim->v2 = prim->v1 + 32;
+    prim->x0 = endX0;
+    prim->x1 = endX1;
+    prim->x2 = midX0;
+    prim->x3 = midX1;
+    prim->y0 = endY0;
+    prim->y1 = endY1;
+    prim->y2 = midY0;
+    prim->y3 = midY1;
+    prim->priority = D_us_801CE56C - 1;
+    prim->drawMode = DRAW_UNK02;
+    prim = prim->next;
+    prim->tpage = 0x14;
+    prim->clut = 0x20B;
+    prim->u1 = prim->u3 = data[0];
+    prim->u0 = prim->u2 = prim->u1 + 40;
+    prim->v1 = prim->v0 = data[1] + 32;
+    prim->v3 = prim->v2 = prim->v1 + 16;
+    prim->x0 = midX0;
+    prim->x1 = midX1;
+    prim->x2 = rootX1;
+    prim->x3 = rootX0;
+    prim->y0 = midY0;
+    prim->y1 = midY1;
+    prim->y2 = rootY1;
+    prim->y3 = rootY0;
+    prim->priority = D_us_801CE56C - 1;
+    prim->drawMode = DRAW_UNK02;
+    prim = prim->next;
+    angle = g_CurrentEntity->ext.et_801B365C.unk90;
+    data += 2;
+    child = g_CurrentEntity + 3;
+    if (!g_CurrentEntity->facingLeft) {
+        child->posX.i.hi = endX1 + (data[0] * rcos(angle + data[1]) >> 12);
+    } else {
+        child->posX.i.hi = endX1 - (data[0] * rcos(angle + data[1]) >> 12);
+    }
+    child->posY.i.hi = endY1 + (-(data[0] * rsin(angle + data[1])) >> 12);
+    if (g_CurrentEntity->ext.et_801B365C.unk89 == 2) {
+        child->zPriority = D_us_801CE56C;
+    } else {
+        child->zPriority = D_us_801CE56C - 2;
+    }
+    data += 2;
+    child = g_CurrentEntity + 7;
+    if (!g_CurrentEntity->facingLeft) {
+        child->posX.i.hi = endX1 + (data[0] * rcos(angle + data[1]) >> 12);
+    } else {
+        child->posX.i.hi = endX1 - (data[0] * rcos(angle + data[1]) >> 12);
+    }
+    child->posY.i.hi = endY1 + (-(data[0] * rsin(angle + data[1])) >> 12);
+    return prim;
+}
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B365C);
 
