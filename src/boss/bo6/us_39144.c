@@ -97,7 +97,57 @@ void func_us_801B9340(void) {
 // split pl_utils
 
 // maybe func_8015C4AC
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801B94CC);
+extern u8 D_us_80181284[];
+
+void func_us_801B94CC(void) {
+    byte stackpad[40];
+    Primitive* prim;
+    s32 i;
+
+    if (g_Entities[E_ID_41].ext.afterImage.disableFlag) {
+        return;
+    }
+    if ((g_Ric.padTapped & GAMEBUTTONS) ||
+        ((g_Ric.padHeld ^ g_Ric.padPressed) & g_Ric.padHeld & GAMEBUTTONS) ||
+        (RIC.velocityY > FIX(0.5))) {
+        g_Entities[E_ID_41].ext.afterImage.index = 0;
+        g_Entities[E_ID_41].ext.afterImage.timer = 0;
+    } else {
+        if (g_Entities[E_ID_41].ext.afterImage.index >= MaxAfterImageIndex) {
+            return;
+        }
+        if (g_Entities[E_ID_41].ext.afterImage.timer == 0) {
+            g_Entities[E_ID_41].ext.afterImage.timer =
+                D_us_80181284[g_Entities[E_ID_41].ext.afterImage.index];
+        }
+        if (--g_Entities[E_ID_41].ext.afterImage.timer == 0) {
+            g_Entities[E_ID_41].ext.afterImage.index++;
+            g_Entities[E_ID_41].ext.afterImage.timer =
+                D_us_80181284[g_Entities[E_ID_41].ext.afterImage.index];
+        }
+    }
+    if (g_Entities[E_ID_41].pose) {
+        g_Entities[E_ID_41].pose--;
+        return;
+    }
+    for (prim = &g_PrimBuf[g_Entities[E_ID_41].primIndex], i = 0; prim != NULL;
+         i++, prim = prim->next) {
+        if (i == g_Entities[E_ID_41].entityId) {
+            prim->r0 = prim->g0 = prim->b0 = 0x80;
+            prim->x0 = RIC.posX.i.hi;
+            prim->y0 = RIC.posY.i.hi;
+            prim->x1 = RIC.animCurFrame;
+            prim->y1 = 0;
+            prim->x2 = RIC.facingLeft;
+            prim->y2 = RIC.palette;
+        }
+    }
+    g_Entities[E_ID_41].pose = 2;
+    g_Entities[E_ID_41].entityId++;
+    if (g_Entities[E_ID_41].entityId >= MaxAfterImages) {
+        g_Entities[E_ID_41].entityId = 0;
+    }
+}
 
 // maybe func_8015C6D4
 extern u8 D_us_80181298[];
