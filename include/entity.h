@@ -824,6 +824,15 @@ typedef struct {
     /* 0x90 */ s32 accelY;
 } ET_ExplosionPuffOpaque;
 
+// RBO1
+typedef struct {
+    /* 0x7C */ s32 : 32;
+    /* 0x80 */ s16 timer;
+    /* 0x82 */ s16 angle;
+    /* 0x84 */ char pad_84[0x1C];
+    /* 0xA0 */ struct Entity* target;
+} ET_Beelzebub;
+
 typedef struct ET_CastleDoor {
     /* 0x7C */ struct Primitive* prim;
     /* 0x80 */ s16 timer;
@@ -5203,6 +5212,7 @@ typedef union { // offset=0x7C
     ET_RoomTransition2 roomTransition2;
     ET_80192998 e_80192998;
     ET_ExplosionPuffOpaque opaquePuff;
+    ET_Beelzebub beelzebub;
     ET_FireWarg fireWarg;
     ET_FireWargHelper fireWargHelper;
     ET_ShuttingWindow shuttingWindow;

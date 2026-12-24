@@ -9,7 +9,62 @@ INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192F84);
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_801936FC);
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80193C2C);
+extern s32 g_BossMgrState;
+extern EInit D_us_801804C4;
+extern u8 D_us_80180870[];
+
+void func_us_80193C2C(Entity* self) {
+    Entity* target;
+    u16 angle;
+    s32 x, y;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804C4);
+        self->ext.beelzebub.angle = Random() * 0x10;
+        self->pose = Random() & 1;
+        self->poseTimer = Random() & 1;
+        Random();
+        self->zPriority = 0x92;
+        // fallthrough
+    case 1:
+        target = self->ext.beelzebub.target;
+        if (target->flags & FLAG_DEAD) {
+            target = self->ext.beelzebub.target =
+                target->ext.beelzebub.target;
+        }
+        x = target->posX.i.hi;
+        y = target->posY.i.hi;
+        angle = ratan2(y - self->posY.i.hi, x - self->posX.i.hi);
+        self->rotate = angle;
+        self->ext.beelzebub.timer = (Random() & 0x1F) + 0x10;
+        self->step++;
+        // fallthrough
+    case 2:
+        AnimateEntity(D_us_80180870, self);
+        MoveEntity();
+        angle =
+            LimitAngleChange(0x18, self->ext.beelzebub.angle, self->rotate);
+        self->velocityX = rcos((s16)angle) * 0x18;
+        self->velocityY = rsin((s16)angle) * 0x18;
+        self->ext.beelzebub.angle = angle;
+        if (!--self->ext.beelzebub.timer) {
+            self->step--;
+        }
+        if (g_BossMgrState & BOSS_MGR_DEFEAT) {
+            self->step = 3;
+        }
+        break;
+
+    case 3:
+        MoveEntity();
+        self->velocityY = FIX(-1.5);
+        if (self->posY.i.hi < 0) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80193E24);
 
