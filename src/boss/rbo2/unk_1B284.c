@@ -1361,12 +1361,23 @@ void func_us_8019ECCC(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019ED80);
+// variant of polarPlacePart (src/st/giantbro_helpers.h)
+void func_us_8019ED80(Entity* self) {
+    s16 angle = self->ext.GH_Props.rotate;
+    Entity* src;
 
-// twin of polarPlacePart (src/st/giantbro_helpers.h); this overlay never
-// resolved the polarPlacePart twin above, so it keeps calling it by its
-// still-unmatched local name.
-void func_us_8019ED80(Entity* self);
+    angle += self->ext.GH_Props.unkAC;
+    if (g_CurrentEntity->facingLeft) {
+        angle = -angle;
+    }
+
+    src = self->ext.GH_Props.parent;
+    self->posX.val = src->posX.val;
+    self->posY.val = src->posY.val;
+    self->posX.val -= self->ext.GH_Props.length * rsin(angle) * 16;
+    self->posY.val += self->ext.GH_Props.length * rcos(angle) * 16;
+    self->ext.GH_Props.unkA8 |= 1;
+}
 
 void polarPlacePartsWithAngvel(s16* entOffsets) {
     Entity* ent;
