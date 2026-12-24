@@ -983,16 +983,13 @@ void func_us_80197B1C(Entity* self) {
                     ent->zPriority = self->zPriority + 1;
                     ent->rotate = self->rotate;
                     ent->facingLeft = self->facingLeft;
-                    do {
-                        length = self->ext.galamoth.length;
-                        angle2 = self->ext.galamoth.rotate;
-                        length = -length;
-                        if (self->facingLeft) {
-                            angle2 = -angle2;
-                        }
-                    } while (0);
-                    ent->posX.val -= (length * rsin(angle2)) << 4;
-                    ent->posY.val += (length * rcos(angle2)) << 4;
+                    length = self->ext.galamoth.length;
+                    angle2 = self->ext.galamoth.rotate;
+                    if (self->facingLeft) {
+                        angle2 = -angle2;
+                    }
+                    ent->posX.val -= (-length * rsin(angle2)) << 4;
+                    ent->posY.val += (-length * rcos(angle2)) << 4;
                     if (self->ext.galamoth.unk8E) {
                         ent->rotate += ROT(180);
                     }
@@ -1027,16 +1024,13 @@ void func_us_80197B1C(Entity* self) {
                     ent->zPriority = self->zPriority + 1;
                     ent->rotate = self->ext.galamoth.rotate;
                     ent->facingLeft = self->facingLeft;
-                    do {
-                        length = self->ext.galamoth.length;
-                        angle2 = self->ext.galamoth.rotate;
-                        length = -length;
-                        if (self->facingLeft) {
-                            angle2 = -angle2;
-                        }
-                    } while (0);
-                    ent->posX.val -= (length * rsin(angle2)) << 4;
-                    ent->posY.val += (length * rcos(angle2)) << 4;
+                    length = self->ext.galamoth.length;
+                    angle2 = self->ext.galamoth.rotate;
+                    if (self->facingLeft) {
+                        angle2 = -angle2;
+                    }
+                    ent->posX.val -= (-length * rsin(angle2)) << 4;
+                    ent->posY.val += (-length * rcos(angle2)) << 4;
                     if (self->ext.galamoth.unk8E) {
                         ent->rotate += ROT(180);
                     }
