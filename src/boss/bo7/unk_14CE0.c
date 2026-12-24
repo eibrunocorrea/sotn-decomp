@@ -19,7 +19,9 @@ bool func_us_80194338_from_rbo0(s16* offsets) {
 
 INCLUDE_ASM("boss/bo7/nonmatchings/unk_14CE0", func_us_80194D3C);
 
+extern EInit g_EInitParticle;
 extern EInit D_us_8018046C;
+extern EntityConfig D_us_801808A4[];
 extern EInit D_us_80180478;
 extern u16 D_us_801806E8[];
 extern u8* D_us_801807BC[];
@@ -98,4 +100,78 @@ void func_us_80195AF0(Entity* self) {
 
 INCLUDE_ASM("boss/bo7/nonmatchings/unk_14CE0", func_us_80195C50);
 
-INCLUDE_ASM("boss/bo7/nonmatchings/unk_14CE0", func_us_801963D8);
+void func_us_801963D8(Entity* self) {
+    s32 params;
+    EntityConfig* obj;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitParticle);
+        params = self->params & 0xF;
+        obj = &D_us_801808A4[params];
+        self->palette = obj->palette + 0x2E0;
+        self->blendMode = obj->blendMode;
+        self->animSet = obj->animSet;
+        self->unk5A = obj->unk5A;
+        self->ext.e_80192998.anim = obj->animData;
+        self->step = params + 1;
+        if (self->params & 0xFF00) {
+            self->zPriority = (self->params & 0xFF00) >> 8;
+        }
+
+        if (self->params & 0xF0) {
+            self->palette = PAL_FLAG(PAL_UNK_19F);
+            self->blendMode = BLEND_TRANSP;
+            self->facingLeft = 1;
+        }
+        break;
+
+    case 1:
+        if (!self->step_s) {
+            self->drawFlags = ENTITY_OPACITY;
+            self->opacity = 0x50;
+            self->flags &= ~FLAG_POS_CAMERA_LOCKED;
+            self->facingLeft = Random() & 1;
+            self->velocityX = (Random() << 8) - FIX(0.5);
+            self->velocityY = FIX(-1.5);
+            self->ext.e_80192998.accelY = -(Random() * 16) - FIX(1.0 / 16.0);
+            self->step_s++;
+        }
+        MoveEntity();
+        self->velocityY += self->ext.e_80192998.accelY;
+        self->opacity -= 1;
+        if (!AnimateEntity(self->ext.e_80192998.anim, self)) {
+            DestroyEntity(self);
+        }
+        break;
+
+    case 2:
+        if (!self->step_s) {
+            self->velocityY = FIX(-0.25);
+            self->step_s++;
+        }
+        MoveEntity();
+        if (!AnimateEntity(self->ext.e_80192998.anim, self)) {
+            DestroyEntity(self);
+        }
+        break;
+
+    case 3:
+        if (!self->step_s) {
+            self->drawFlags = ENTITY_OPACITY;
+            self->opacity = 0xC0;
+            self->facingLeft = Random() & 1;
+            self->velocityX = (Random() << 8) - FIX(0.5);
+            self->velocityY = FIX(-0.75);
+            self->ext.e_80192998.accelY = -(Random() * 16) - FIX(0.25);
+            self->step_s++;
+        }
+        MoveEntity();
+        self->velocityY += self->ext.e_80192998.accelY;
+        self->opacity -= 1;
+        if (!AnimateEntity(self->ext.e_80192998.anim, self)) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
