@@ -1349,7 +1349,96 @@ void RicStepFall(void) {
     }
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepCrouch);
+extern AnimationFrame D_us_80182048[];
+extern AnimationFrame D_us_80182068[];
+extern AnimationFrame D_us_80182110[];
+extern AnimationFrame D_us_801822C0[];
+
+void RicStepCrouch(void) {
+    Collider collider;
+
+    if (RicCheckInput(CHECK_FALL | CHECK_FACING | CHECK_JUMP | CHECK_CRASH |
+                      CHECK_ATTACK | CHECK_SLIDE)) {
+        return;
+    }
+    DecelerateX(FIX(0.125));
+    switch (RIC.step_s) {
+    case 0x0:
+        if (!(g_Ric.padPressed & PAD_DOWN)) {
+            RicSetAnimation(D_us_80182068);
+            RIC.step_s = 2;
+        }
+        break;
+    case 0x1:
+        if (!(g_Ric.padPressed & PAD_DOWN)) {
+            if (RicCheckFacing()) {
+                func_us_801B9DE4(0);
+                return;
+            }
+            RIC.anim = D_us_80182068;
+            RIC.step_s = 2;
+            RIC.pose = 2 - RIC.pose;
+            RIC.poseTimer = 1;
+            break;
+        }
+    case 0x4:
+        if (RIC.poseTimer != -1) {
+            return;
+        }
+        RicSetAnimation(D_us_80182048);
+        RIC.step_s = 0;
+        break;
+    case 0x2:
+        if (RicCheckFacing()) {
+            func_us_801B9DE4(0);
+            return;
+        }
+        if (RIC.poseTimer == -1) {
+            RicSetStand(0);
+            return;
+        }
+        break;
+    case 0x3:
+        if (RIC.poseTimer < 0) {
+            RicSetAnimation(D_us_80182048);
+            RIC.step_s = 0;
+            return;
+        }
+        break;
+    case 0x40:
+        DisableAfterImage(1, 1);
+        if (RIC.pose < 3) {
+            RicCheckFacing();
+            if (!(g_Ric.padPressed & PAD_DOWN)) {
+                RIC.step = PL_S_STAND;
+                RIC.anim = D_us_80182110;
+                return;
+            }
+        }
+        if (RIC.poseTimer < 0) {
+            if (g_Ric.padPressed & PAD_SQUARE) {
+                RIC.step_s++;
+                g_Ric.unk46 = 2;
+                RicSetAnimation(D_us_801822C0);
+                RicCreateEntFactoryFromEntity(
+                    g_CurrentEntity, BP_ARM_BRANDISH_WHIP, 0);
+                return;
+            }
+            g_Ric.unk46 = 0;
+            RIC.step_s = 0;
+            RicSetAnimation(D_us_80182048);
+        }
+        break;
+    case 0x41:
+        DisableAfterImage(1, 1);
+        if (!(g_Ric.padPressed & PAD_SQUARE)) {
+            g_Ric.unk46 = 0;
+            RIC.step_s = 0;
+            RicSetAnimation(D_us_80182048);
+        }
+        break;
+    }
+}
 
 void RicResetPose(void) {
     RIC.poseTimer = 0;
