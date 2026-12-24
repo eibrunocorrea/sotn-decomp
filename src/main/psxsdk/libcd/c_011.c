@@ -7,6 +7,8 @@ static volatile u16* D_8003B68C;
 
 extern volatile s32* D_80032E78;
 extern volatile s32* D_80032E7C;
+extern volatile s32* D_80032E80;
+extern volatile s32* D_80032E84;
 extern volatile s32* D_80032E88;
 extern volatile s32* D_80032E98;
 extern s32 D_80032EB0;
@@ -228,4 +230,60 @@ void mem2mem(s32* dst, s32* src, u32 num, u32 arg3) {
     }
 }
 
-INCLUDE_ASM("main/nonmatchings/psxsdk/libcd/c_011", dma_execute);
+typedef struct {
+    s32 madr;
+    s32 bcr;
+    volatile s32 chcr;
+    s32 pad;
+} DmaChannel;
+
+#define DMA_CHANNELS ((DmaChannel*)0x1F801080)
+
+void dma_execute(
+    s32 ch, void* madr, s32 count, s32 size, s32 chcr, u8 irq, s32 unused) {
+    s32 status[2];
+    volatile s32* reg;
+    u8* dicr;
+    s32 i;
+    s32 mask;
+    s32 temp;
+
+    i = 0;
+    while (DMA_CHANNELS[ch].chcr & 0x01000000) {
+        if (i == 0x10000) {
+            printf("DMA STATUS ERROR %x\n", DMA_CHANNELS[ch].chcr);
+            break;
+        }
+        i++;
+    }
+
+    if (irq == 1) {
+        dicr = (u8*)D_80032E84;
+        i = dicr[2];
+        i |= 1 << ch;
+    } else {
+        dicr = (u8*)D_80032E84;
+        i = dicr[2];
+        i &= ~(1 << ch);
+    }
+    dicr[2] = i;
+    status[0] = *D_80032E84;
+    do {
+    } while (0);
+
+    temp = ch << 2;
+    temp += 3;
+    mask = 1;
+    mask <<= temp;
+    reg = (s32*)0x1F801080 + ch * 4;
+    temp = *D_80032E80;
+    temp |= mask;
+    *D_80032E80 = temp;
+
+    *reg++ = (s32)madr;
+    *reg++ = (count << 0x10) | size;
+    while (!(*libcd_CDRegister0 & 0x40)) {
+    }
+    *reg = chcr;
+    status[0] = *reg;
+}
