@@ -507,7 +507,6 @@ segments:
     subsegments:
       - [0xBA000, .data, w_init]
       - [0xBA040, .data, w_026]
-      - [0xBA804, data, w_026]
       - [0xBAAEC, .data, right_hand]
       - [0xBAAF0, .rodata, w_026]
       - [0xBAB9C, c, w_026]
