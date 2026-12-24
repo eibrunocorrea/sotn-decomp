@@ -927,7 +927,169 @@ void func_us_80195D80(Entity* self) {
     D_8006C38C.y = self->ext.galamoth.unkB4[0];
 }
 
-INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_80197B1C);
+extern EInit g_EInitGalamothLvl0;
+extern s8 D_us_80180C88[];
+
+void func_us_80197B1C(Entity* self) {
+    Collider collider;
+    Entity* ent;
+    s8* hitbox;
+    s16 angle;
+    s16 angle2;
+    s32 length;
+    s32 offY;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitGalamothLvl50);
+        if (self->params == 9) {
+            InitializeEntity(g_EInitGalamothLvl0);
+        }
+        if (self->params == 3 || self->params == 0x10) {
+            self->hitboxState = 1;
+        }
+        self->animCurFrame = self->params;
+        self->drawFlags |= ENTITY_ROTATE;
+        hitbox = D_us_80180C88;
+        hitbox += self->animCurFrame * 4;
+        self->hitboxWidth = hitbox[2];
+        self->hitboxHeight = hitbox[3];
+        self->step = 1;
+        break;
+
+    case 1:
+        angle = self->ext.galamoth.rotate;
+        self->rotate = angle;
+        offY = D_us_80180C88[self->animCurFrame * 4 + 1];
+        self->hitboxOffX = (-offY * rsin(angle)) >> 12;
+        self->hitboxOffY = (offY * rcos(angle)) >> 12;
+        if (self->ext.galamoth.unk89) {
+            self->ext.galamoth.unk89 = 0;
+            self->facingLeft ^= 1;
+            self->rotate = -self->rotate;
+        }
+        break;
+
+    case 32:
+        switch (self->step_s) {
+        case 0:
+            if (!(g_Timer & 7)) {
+                ent = AllocEntity(&g_Entities[160], &g_Entities[256]);
+                if (ent != NULL) {
+                    CreateEntityFromEntity(
+                        self->ext.galamoth.unk8D ? E_ID(MINOTAUR_SPIT_LIQUID)
+                                                 : E_ID(UNK_20),
+                        self, ent);
+                    ent->zPriority = self->zPriority + 1;
+                    ent->rotate = self->rotate;
+                    ent->facingLeft = self->facingLeft;
+                    do {
+                        length = self->ext.galamoth.length;
+                        angle2 = self->ext.galamoth.rotate;
+                        length = -length;
+                        if (self->facingLeft) {
+                            angle2 = -angle2;
+                        }
+                    } while (0);
+                    ent->posX.val -= (length * rsin(angle2)) << 4;
+                    ent->posY.val += (length * rcos(angle2)) << 4;
+                    if (self->ext.galamoth.unk8E) {
+                        ent->rotate += ROT(180);
+                    }
+                }
+            }
+            self->rotate = self->ext.galamoth.rotate;
+            if (self->ext.galamoth.unk8C) {
+                self->step_s++;
+            }
+            break;
+
+        case 1:
+            ent = AllocEntity(&g_Entities[64], &g_Entities[256]);
+            if (ent != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1F), self, ent);
+                ent->params = self->animCurFrame;
+                ent->facingLeft = self->facingLeft;
+                ent->rotate = self->rotate;
+            }
+            self->animCurFrame = 0;
+            self->step_s++;
+            if (!self->ext.galamoth.unk8D) {
+                self->step_s++;
+            }
+            /* fall through */
+        case 2:
+            if (!(g_Timer & 3)) {
+                ent = AllocEntity(&g_Entities[160], &g_Entities[256]);
+                if (ent != NULL) {
+                    CreateEntityFromEntity(
+                        E_ID(MINOTAUR_SPIT_LIQUID), self, ent);
+                    ent->zPriority = self->zPriority + 1;
+                    ent->rotate = self->ext.galamoth.rotate;
+                    ent->facingLeft = self->facingLeft;
+                    do {
+                        length = self->ext.galamoth.length;
+                        angle2 = self->ext.galamoth.rotate;
+                        length = -length;
+                        if (self->facingLeft) {
+                            angle2 = -angle2;
+                        }
+                    } while (0);
+                    ent->posX.val -= (length * rsin(angle2)) << 4;
+                    ent->posY.val += (length * rcos(angle2)) << 4;
+                    if (self->ext.galamoth.unk8E) {
+                        ent->rotate += ROT(180);
+                    }
+                }
+            }
+            break;
+        }
+        break;
+    }
+
+    switch (self->animCurFrame) {
+    case 5:
+    case 12:
+        collider.unk18 = 0x1D;
+        func_us_801955A0(self, &collider);
+        break;
+
+    case 6:
+    case 13:
+        ent = self->ext.galamoth.parent;
+        if (ent->ext.galamoth.hitFloor == 2) {
+            self->ext.galamoth.rotate = ROT(45);
+        } else if (ent->ext.galamoth.hitFloor == 4) {
+            self->ext.galamoth.rotate = ROT(-45);
+        } else if (ent->ext.galamoth.hitFloor == 1) {
+            self->ext.galamoth.rotate = 0;
+        }
+        if (self->ext.galamoth.unk88) {
+            angle = self->rotate;
+            self->hitboxOffX += -(rsin(angle) * 16) >> 12;
+            self->hitboxOffY += (rcos(angle) * 16) >> 12;
+            self->attack = g_api.enemyDefs[ENEMY_GALAMOTH_UNK_CA].attack;
+            self->attackElement =
+                g_api.enemyDefs[ENEMY_GALAMOTH_UNK_CA].attackElement;
+        } else {
+            self->attack = g_api.enemyDefs[ENEMY_GALAMOTH].attack;
+            self->attackElement =
+                g_api.enemyDefs[ENEMY_GALAMOTH].attackElement;
+        }
+        FntPrint("attack %x\n", self->attackElement);
+        break;
+
+    case 9:
+    case 17:
+        ent = self - 2;
+        if (ent->ext.galamoth.unk8B) {
+            self->animCurFrame = 0x11;
+        } else {
+            self->animCurFrame = 9;
+        }
+        break;
+    }
+}
 
 void func_us_801980E4(Entity* self) {
     Entity* source;
