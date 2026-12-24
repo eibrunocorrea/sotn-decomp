@@ -7,14 +7,150 @@ INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192C5C);
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192F84);
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_801936FC);
-
 extern s32 g_BossMgrState;
+extern EInit D_us_801804AC;
+extern u8 D_us_80180854[];
+extern u8 D_us_80180860[];
+extern u8 D_us_80180868[];
+
+void func_us_801936FC(Entity* self) {
+    Entity* newEntity;
+    s16 angle;
+    s32 x, y;
+    s32 dx, dy;
+    s32 dist;
+
+    self->rotate += 0x10;
+    if (g_BossMgrState & BOSS_MGR_DEFEAT) {
+        self->flags |= FLAG_DEAD;
+    }
+
+    if (self->flags & FLAG_DEAD) {
+        PlaySfxPositional(SFX_QUICK_STUTTER_EXPLODE_A);
+        newEntity = AllocEntity(&g_Entities[192], &g_Entities[248]);
+        if (newEntity != NULL) {
+            CreateEntityFromEntity(E_EXPLOSION, self, newEntity);
+            newEntity->params = 3;
+            newEntity->zPriority = self->zPriority;
+        }
+        DestroyEntity(self);
+        return;
+    }
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804AC);
+        self->animCurFrame = 0;
+        self->hitboxState = 0;
+        self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
+        if (self->params) {
+            self->step = 3;
+            self->zPriority += 6;
+        } else {
+            self->step = 2;
+            self->zPriority -= 6;
+        }
+        break;
+
+    case 2:
+        AnimateEntity(D_us_80180860, self);
+        angle = self->rotate;
+        newEntity = self->ext.beelzebub.parent;
+        x = newEntity->posX.i.hi;
+        y = newEntity->posY.i.hi;
+        x += rcos(angle) * 0x60 >> 0xC;
+        y += rsin(angle) * 0x60 >> 0xC;
+        dx = x - self->posX.i.hi;
+        dy = y - self->posY.i.hi;
+        angle = ratan2(dy, dx);
+        dist = SquareRoot0((dx * dx) + (dy * dy));
+        dist -= 3;
+        self->posX.i.hi = x - (dist * rcos(angle) >> 0xC);
+        self->posY.i.hi = y - (dist * rsin(angle) >> 0xC);
+        self->scaleX = 0x100 - dist;
+        if (self->scaleX < 0x40) {
+            self->scaleX = 0x40;
+        }
+        self->scaleY = self->scaleX;
+        if (dist < 2) {
+            self->drawFlags = ENTITY_DEFAULT;
+            self->zPriority += 0xC;
+            SetStep(4);
+        }
+        break;
+
+    case 3:
+        AnimateEntity(D_us_80180868, self);
+        angle = self->rotate;
+        newEntity = self->ext.beelzebub.parent;
+        x = newEntity->posX.i.hi;
+        y = newEntity->posY.i.hi;
+        x += rcos(angle) * 0x60 >> 0xC;
+        y += rsin(angle) * 0x60 >> 0xC;
+        dx = x - self->posX.i.hi;
+        dy = y - self->posY.i.hi;
+        angle = ratan2(dy, dx);
+        dist = SquareRoot0((dx * dx) + (dy * dy));
+        dist -= 3;
+        self->posX.i.hi = x - (dist * rcos(angle) >> 0xC);
+        self->posY.i.hi = y - (dist * rsin(angle) >> 0xC);
+        self->scaleX = dist + 0x100;
+        if (self->scaleX > 0x1C0) {
+            self->scaleX = 0x1C0;
+        }
+        self->scaleY = self->scaleX;
+        if (dist < 2) {
+            self->drawFlags = ENTITY_DEFAULT;
+            SetStep(4);
+        }
+        break;
+
+    case 4:
+        if (!self->step_s) {
+            self->ext.beelzebub.timer = 0x80;
+            self->hitboxState = 3;
+            self->step_s++;
+        }
+        if (!AnimateEntity(D_us_80180854, self)) {
+            self->facingLeft = GetSideToPlayer() & 1;
+        }
+        angle = self->rotate;
+        newEntity = self->ext.beelzebub.parent;
+        dx = newEntity->posX.i.hi;
+        dy = newEntity->posY.i.hi;
+        dx += rcos(angle) * 0x60 >> 0xC;
+        dy += rsin(angle) * 0x60 >> 0xC;
+        self->posX.i.hi = dx;
+        self->posY.i.hi = dy;
+        if (!--self->ext.beelzebub.timer) {
+            SetStep(5);
+        }
+        break;
+
+    case 5:
+        angle = GetAngleBetweenEntities(self, &PLAYER);
+        self->velocityX = rcos(angle) * FIX(2.5) >> 0xC;
+        self->velocityY = rsin(angle) * FIX(2.5) >> 0xC;
+        if (self->velocityX > 0) {
+            self->facingLeft = 0;
+        } else {
+            self->facingLeft = 1;
+        }
+        self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA;
+        self->step++;
+        // fallthrough
+    case 6:
+        MoveEntity();
+        AnimateEntity(D_us_80180854, self);
+        break;
+    }
+}
+
 extern EInit D_us_801804C4;
 extern u8 D_us_80180870[];
 
 void func_us_80193C2C(Entity* self) {
-    Entity* target;
+    Entity* parent;
     u16 angle;
     s32 x, y;
 
@@ -28,13 +164,13 @@ void func_us_80193C2C(Entity* self) {
         self->zPriority = 0x92;
         // fallthrough
     case 1:
-        target = self->ext.beelzebub.target;
-        if (target->flags & FLAG_DEAD) {
-            target = self->ext.beelzebub.target =
-                target->ext.beelzebub.target;
+        parent = self->ext.beelzebub.parent;
+        if (parent->flags & FLAG_DEAD) {
+            parent = self->ext.beelzebub.parent =
+                parent->ext.beelzebub.parent;
         }
-        x = target->posX.i.hi;
-        y = target->posY.i.hi;
+        x = parent->posX.i.hi;
+        y = parent->posY.i.hi;
         angle = ratan2(y - self->posY.i.hi, x - self->posX.i.hi);
         self->rotate = angle;
         self->ext.beelzebub.timer = (Random() & 0x1F) + 0x10;
@@ -71,7 +207,7 @@ extern u8 D_us_80180878[];
 
 void func_us_80193E24(Entity* self) {
     Collider collider; // unused
-    Entity* target;
+    Entity* parent;
     u16 angle;
     s32 x, y;
 
@@ -95,13 +231,13 @@ void func_us_80193E24(Entity* self) {
         self->zPriority = 0x90;
         // fallthrough
     case 1:
-        target = self->ext.beelzebub.target;
-        if (target->flags & FLAG_DEAD) {
+        parent = self->ext.beelzebub.parent;
+        if (parent->flags & FLAG_DEAD) {
             self->step = 2;
         }
         if (!self->step_s) {
-            x = target->posX.i.hi;
-            y = target->posY.i.hi;
+            x = parent->posX.i.hi;
+            y = parent->posY.i.hi;
             angle = ratan2(y - self->posY.i.hi, x - self->posX.i.hi);
             self->ext.beelzebub.angle = angle;
             self->ext.beelzebub.timer = (Random() & 0xF) + 4;
