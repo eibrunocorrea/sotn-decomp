@@ -2,16 +2,162 @@
 // Weapon ID #58. Used by weapons:
 // Alucart shield, Unknown#215
 #include "weapon_private.h"
-extern u16* g_WeaponCluts[];
 #include "gen/w_058_1.h"
 #include "gen/w_058_2.h"
 #define g_Animset w_058_1
 #define g_Animset2 w_058_2
-#include "shared.h"
 #include "sfx.h"
 
-extern s8 D_19A000_8017AB3C;
-extern AnimationFrame* D_19A000_8017AB84;
+static u16 D_19A000_8017A808[N_ARRAY_PAL][COLORS_PER_PAL] = {
+    {0x0000, 0x9063, 0x8297, 0xB33F, 0x800F, 0x8016, 0x843C, 0xA11F, 0x9CC6,
+     0xAD29, 0xB98C, 0xC5EF, 0xD252, 0xE2B5, 0xEF18, 0xFB9C},
+    {0x0000, 0x8421, 0x8444, 0x8467, 0x84AB, 0x88ED, 0x8D30, 0x9573, 0x9994,
+     0x9DB6, 0xA1F7, 0xA619, 0xE2F4, 0xAE7C, 0xCA52, 0xB6DF},
+    {0x0000, 0x8421, 0xA86A, 0xB8CD, 0xCD6F, 0xE24F, 0x8D2F, 0x91D6, 0x929B,
+     0x9084, 0x9D08, 0xA96C, 0xB9F0, 0xC654, 0xD2D8, 0xE35C},
+    {0x0000, 0x8421, 0x98A3, 0xAD2A, 0xCA52, 0xAC61, 0xC503, 0xD9A7, 0xE2AF,
+     0x9084, 0x9D08, 0xA96C, 0xB9F0, 0x801F, 0xD2D8, 0xE35C},
+    {0x0000, 0x8822, 0x83E0, 0xECE5, 0xF68A, 0x8048, 0x884C, 0x88B5, 0x8D39,
+     0x821C, 0x9CA4, 0xAD29, 0xBDAD, 0xD231, 0xE6B5, 0xEB7A},
+    {0x0000, 0x9821, 0x8D2F, 0x9594, 0xA219, 0x92FF, 0x9099, 0x98DF, 0xB4E8,
+     0x9084, 0xA109, 0xAD6C, 0xBA11, 0xC654, 0xD2D8, 0xE35C},
+    {0x0000, 0x8421, 0x9084, 0xA8E5, 0xC146, 0xFF53, 0x9084, 0x9084, 0x9084,
+     0x9084, 0x9084, 0x9084, 0x9084, 0x9084, 0x9084, 0x9084},
+    {0x0000, 0x9509, 0x8842, 0x98C7, 0xA508, 0xB16B, 0xBDCD, 0xD292, 0xE316,
+     0xF379, 0x88C2, 0x98E4, 0xA164, 0x84CA, 0x9191, 0xAA34},
+    {0x0000, 0x8421, 0x9007, 0x9869, 0x94A7, 0x990B, 0x8D2F, 0x91D6, 0x929B,
+     0x9084, 0x9D08, 0xA96C, 0xB9F0, 0xC654, 0xD2D8, 0xE35C},
+    {0x0000, 0xB31C, 0x8219, 0x80F6, 0x800E, 0x80A0, 0x9D80, 0xC5A0, 0xCEA0,
+     0x8421, 0x806A, 0x8151, 0x8299, 0xB18C, 0xD294, 0x8019},
+    {0x0000, 0xD717, 0xC272, 0xB5EE, 0x9D4B, 0x98C8, 0x8C85, 0x8842, 0x90E2,
+     0xA546, 0xDAD6, 0x8CA9, 0x9953, 0x99B6, 0xA659, 0xF39C},
+    {0x0000, 0x8421, 0x90A5, 0xA12A, 0xB1AE, 0xC233, 0xD2D8, 0x908B, 0x8013,
+     0x801F, 0x9D70, 0xA6FE, 0xAF5F, 0x921D, 0x965D, 0x9EBE},
+};
+
+static AnimationFrame D_19A000_8017A988[] = {
+    POSE(2, 1, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017A990[] = {
+    POSE(2, 2, 2),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017A998[] = {
+    POSE(2, 3, 3),    POSE(2, 4, 3),    POSE(2, 5, 3), POSE(2, 6, 3),
+    POSE(2, 7, 3),    POSE(2, 8, 3),    POSE(2, 9, 4), POSE(2, 0x0A, 1),
+    POSE(2, 0x0B, 1), POSE(2, 0x0C, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017A9C4[] = {
+    POSE(3, 0x0D, 1),  POSE(3, 0x0E, 7),  POSE(3, 0x0F, 8),  POSE(3, 0x10, 9),
+    POSE(3, 0x11, 10), POSE(3, 0x12, 11), POSE(3, 0x13, 12), POSE(3, 0x14, 13),
+    POSE(3, 0x15, 14), POSE(3, 0x16, 13), POSE(3, 0x17, 12), POSE(3, 0x18, 11),
+    POSE(3, 0x19, 10), POSE(3, 0x1A, 9),  POSE(3, 0x1B, 8),  POSE(3, 0x1C, 7),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017AA08[] = {
+    POSE(1, 0x24, 1), POSE(1, 0x25, 1), POSE(1, 0x26, 1), POSE(1, 0x27, 1),
+    POSE(1, 0x28, 1), POSE(1, 0x29, 1), POSE(1, 0x2A, 1), POSE(1, 0x2B, 1),
+    POSE(1, 0x2C, 1), POSE(1, 0x2D, 1), POSE(1, 0x2E, 1), POSE(1, 0x2F, 1),
+    POSE(1, 0x30, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017AA40[] = {
+    POSE(1, 0x2A, 1), POSE(1, 0x2B, 1), POSE(1, 0x2C, 1), POSE(1, 0x2D, 1),
+    POSE(1, 0x2E, 1), POSE(1, 0x2F, 1), POSE(1, 0x30, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017AA60[] = {
+    POSE(2, 0x21, 1), POSE(2, 0x22, 1), POSE(2, 0x23, 1), POSE(2, 0x24, 1),
+    POSE(2, 0x25, 1), POSE(2, 0x26, 1), POSE(2, 0x27, 1), POSE(2, 0x28, 1),
+    POSE(2, 0x29, 1), POSE(2, 0x2A, 1), POSE(2, 0x2B, 1), POSE(2, 0x2C, 1),
+    POSE(2, 0x2D, 1), POSE(2, 0x2E, 1), POSE(2, 0x2F, 1), POSE(2, 0x30, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017AAA4[] = {
+    POSE(2, 0x31, 1),
+    POSE(2, 0x32, 1),
+    POSE(2, 0x33, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_19A000_8017AAB4[] = {
+    POSE(2, 0x34, 2),
+    POSE(2, 0x35, 2),
+    POSE(2, 0x36, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_19A000_8017AAC4[] = {
+    POSE(2, 0x33, 1),
+    POSE(2, 0x32, 1),
+    POSE(2, 0x31, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_19A000_8017AAD4[] = {
+    POSE(2, 0x36, 2),
+    POSE(2, 0x35, 2),
+    POSE(2, 0x34, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_19A000_8017AAE4[] = {
+    POSE(4, 0x1D, 1),
+    POSE(4, 0x1E, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017AAF0[] = {
+    POSE(2, 0x1F, 6),
+    POSE(2, 0x20, 6),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_19A000_8017AAFC[] = {
+    POSE(3, 0x37, 17), POSE(3, 0x38, 17), POSE(3, 0x38, 17), POSE(3, 0x38, 16),
+    POSE(3, 0x38, 15), POSE(3, 0x39, 1),  POSE(3, 0x3A, 1),  POSE(3, 0x3B, 1),
+    POSE(3, 0x3C, 1),  POSE(3, 0x3D, 1),  POSE(3, 1, 1),     POSE(3, 1, 1),
+    POSE(3, 1, 1),     POSE(3, 1, 1),     POSE(3, 1, 1),     POSE_LOOP(0),
+};
+
+static s8 D_19A000_8017AB3C[] = {
+    0,  0,  0,   0,   14, -7, 4,  12, 14, 13, 4,  12, -11, -7, 4,  12, 1,  -5,
+    4,  12, -32, -31, 0,  0,  22, -6, 4,  12, 15, -6, 4,   12, 16, -5, 4,  12,
+    17, -4, 4,   12,  18, -3, 4,  12, 19, -2, 4,  12, 20,  -1, 4,  12, 21, 0,
+    4,  12, 22,  1,   4,  12, 12, -5, 4,  12, 10, -3, 4,   12, 8,  -1, 4,  12,
+};
+
+static AnimationFrame* D_19A000_8017AB84[] = {
+    D_19A000_8017A988,
+    D_19A000_8017A990,
+    D_19A000_8017AAF0,
+    D_19A000_8017AAFC,
+    D_19A000_8017AAE4,
+    D_19A000_8017AA60,
+    D_19A000_8017AA40,
+    D_19A000_8017AA08,
+    D_19A000_8017A9C4,
+    D_19A000_8017A998,
+    D_19A000_8017AAA4,
+    D_19A000_8017AAB4,
+    D_19A000_8017AAC4,
+    D_19A000_8017AAD4,
+    NULL,
+    NULL,
+};
+
+static u16* g_WeaponCluts[] = {
+    D_19A000_8017A808,
+};
+
+#include "shared.h"
+
 static s32 D_19A000_8017BB40;
 
 void EntityWeaponAttack(Entity* self) {
@@ -143,7 +289,7 @@ void EntityWeaponAttack(Entity* self) {
         break;
     }
     if (self->step != 4) {
-        g_api.PlayAnimation(&D_19A000_8017AB3C, &D_19A000_8017AB84);
+        g_api.PlayAnimation(D_19A000_8017AB3C, D_19A000_8017AB84);
     }
     self->drawFlags = PLAYER.drawFlags;
     self->scaleY = PLAYER.scaleY;

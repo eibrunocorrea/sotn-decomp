@@ -2,17 +2,149 @@
 // Weapon ID #28. Used by weapons:
 // Skull shield, Unknown#212
 #include "weapon_private.h"
-extern u16* g_WeaponCluts[];
-#include "shared.h"
 #include "gen/w_028_1.h"
 #include "gen/w_028_2.h"
 #define g_Animset w_028_1
 #define g_Animset2 w_028_2
 #include "sfx.h"
 
-extern s8 D_C8000_8017AA98[];
-extern s32 D_C8000_8017AAE0[];
-extern s32 D_C8000_8017AB1C[];
+static u16 D_C8000_8017A804[N_ARRAY_PAL][COLORS_PER_PAL] = {
+    {0x0000, 0x5717, 0x4272, 0x35EE, 0x1D4B, 0x18C8, 0x0C85, 0x0842, 0x10E2,
+     0x2546, 0x5AD6, 0x0CA9, 0x1953, 0x19B6, 0x2659, 0x739C},
+    {0x0000, 0x5717, 0x4272, 0x35EE, 0x1D69, 0x1907, 0x0C85, 0x0842, 0x18C3,
+     0x3DEF, 0x5AD6, 0x0000, 0x1973, 0x1A3D, 0x271F, 0x6F9B},
+    {0x0000, 0x6B5A, 0x56B5, 0x4210, 0x318C, 0x2108, 0x1084, 0x8000, 0x18C3,
+     0x3DEF, 0x5AD6, 0x0000, 0x1973, 0x1A3D, 0x271F, 0x6F9B},
+    {0x0000, 0x7C00, 0x7C00, 0x7C00, 0x7C00, 0x7C00, 0x7C00, 0x7C00, 0x7C00,
+     0x7C00, 0x7C00, 0x045F, 0x7C00, 0x7C00, 0x7C00, 0x7C00},
+    {0x0000, 0x9400, 0xAC20, 0xC440, 0xCC60, 0x9800, 0xA820, 0x9400, 0xA820,
+     0xBC40, 0xD460, 0xE880, 0xFCA0, 0xFD60, 0xFF20, 0xFF98},
+    {0x0000, 0x8020, 0x9081, 0x94A1, 0x98C1, 0x8020, 0x8020, 0x9081, 0x94A1,
+     0x98C1, 0x9CE1, 0xA101, 0xA941, 0xB9A0, 0xCE60, 0xB5A0},
+    {0x0000, 0x14C8, 0x1D4B, 0x25AE, 0x35F1, 0x10CC, 0x1553, 0x1A3D, 0x271F,
+     0x0444, 0x34A9, 0x490C, 0x558E, 0x6211, 0x76F6, 0x7FBB},
+};
+
+static AnimationFrame D_C8000_8017A8E4[] = {
+    POSE(2, 1, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017A8EC[] = {
+    POSE(2, 2, 2),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017A8F4[] = {
+    POSE(2, 3, 3),    POSE(2, 4, 3),    POSE(2, 5, 3), POSE(2, 6, 3),
+    POSE(2, 7, 3),    POSE(2, 8, 3),    POSE(2, 9, 4), POSE(2, 0x0A, 1),
+    POSE(2, 0x0B, 1), POSE(2, 0x0C, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017A920[] = {
+    POSE(3, 0x0D, 1),  POSE(3, 0x0E, 7),  POSE(3, 0x0F, 8),  POSE(3, 0x10, 9),
+    POSE(3, 0x11, 10), POSE(3, 0x12, 11), POSE(3, 0x13, 12), POSE(3, 0x14, 13),
+    POSE(3, 0x15, 14), POSE(3, 0x16, 13), POSE(3, 0x17, 12), POSE(3, 0x18, 11),
+    POSE(3, 0x19, 10), POSE(3, 0x1A, 9),  POSE(3, 0x1B, 8),  POSE(3, 0x1C, 7),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017A964[] = {
+    POSE(1, 0x24, 1), POSE(1, 0x25, 1), POSE(1, 0x26, 1), POSE(1, 0x27, 1),
+    POSE(1, 0x28, 1), POSE(1, 0x29, 1), POSE(1, 0x2A, 1), POSE(1, 0x2B, 1),
+    POSE(1, 0x2C, 1), POSE(1, 0x2D, 1), POSE(1, 0x2E, 1), POSE(1, 0x2F, 1),
+    POSE(1, 0x30, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017A99C[] = {
+    POSE(1, 0x2A, 1), POSE(1, 0x2B, 1), POSE(1, 0x2C, 1), POSE(1, 0x2D, 1),
+    POSE(1, 0x2E, 1), POSE(1, 0x2F, 1), POSE(1, 0x30, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017A9BC[] = {
+    POSE(2, 0x21, 1), POSE(2, 0x22, 1), POSE(2, 0x23, 1), POSE(2, 0x24, 1),
+    POSE(2, 0x25, 1), POSE(2, 0x26, 1), POSE(2, 0x27, 1), POSE(2, 0x28, 1),
+    POSE(2, 0x29, 1), POSE(2, 0x2A, 1), POSE(2, 0x2B, 1), POSE(2, 0x2C, 1),
+    POSE(2, 0x2D, 1), POSE(2, 0x2E, 1), POSE(2, 0x2F, 1), POSE(2, 0x30, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017AA00[] = {
+    POSE(2, 0x31, 1),
+    POSE(2, 0x32, 1),
+    POSE(2, 0x33, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_C8000_8017AA10[] = {
+    POSE(2, 0x34, 2),
+    POSE(2, 0x35, 2),
+    POSE(2, 0x36, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_C8000_8017AA20[] = {
+    POSE(2, 0x33, 1),
+    POSE(2, 0x32, 1),
+    POSE(2, 0x31, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_C8000_8017AA30[] = {
+    POSE(2, 0x36, 2),
+    POSE(2, 0x35, 2),
+    POSE(2, 0x34, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_C8000_8017AA40[] = {
+    POSE(4, 0x1D, 1),
+    POSE(4, 0x1E, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017AA4C[] = {
+    POSE(2, 0x1F, 6),
+    POSE(2, 0x20, 6),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_C8000_8017AA58[] = {
+    POSE(3, 0x37, 17), POSE(3, 0x38, 17), POSE(3, 0x38, 17), POSE(3, 0x38, 16),
+    POSE(3, 0x38, 15), POSE(3, 0x39, 1),  POSE(3, 0x3A, 1),  POSE(3, 0x3B, 1),
+    POSE(3, 0x3C, 1),  POSE(3, 0x3D, 1),  POSE(3, 1, 1),     POSE(3, 1, 1),
+    POSE(3, 1, 1),     POSE(3, 1, 1),     POSE(3, 1, 1),     POSE_LOOP(0),
+};
+
+static s8 D_C8000_8017AA98[] = {
+    0,  0,  0,   0,   14, -7, 4,  12, 14, 13, 4,  12, -11, -7, 4,  12, 1,  -5,
+    4,  12, -32, -31, 0,  0,  22, -6, 4,  12, 15, -6, 4,   12, 16, -5, 4,  12,
+    17, -4, 4,   12,  18, -3, 4,  12, 19, -2, 4,  12, 20,  -1, 4,  12, 21, 0,
+    4,  12, 22,  1,   4,  12, 12, -5, 4,  12, 10, -3, 4,   12, 8,  -1, 4,  12,
+};
+
+static AnimationFrame* D_C8000_8017AAE0[] = {
+    D_C8000_8017A8E4, D_C8000_8017A8EC, D_C8000_8017AA4C, D_C8000_8017AA58,
+    D_C8000_8017AA40, D_C8000_8017A9BC, D_C8000_8017A99C, D_C8000_8017A964,
+    D_C8000_8017A920, D_C8000_8017A8F4, D_C8000_8017AA00, D_C8000_8017AA10,
+    D_C8000_8017AA20, D_C8000_8017AA30,
+};
+
+static s16 D_C8000_8017AB18 = 0;
+
+static s16 D_C8000_8017AB1A = 0;
+
+static s32 D_C8000_8017AB1C[] = {
+    0,      0x200,  0x400,  0x600,  0x800,  0xA00,  0xC00,  0xE00,
+    0x1000, 0x1200, 0x1400, 0x1600, 0x1800, 0x1A00, 0x1C00, 0x1E00,
+};
+
+static u16* g_WeaponCluts[] = {
+    D_C8000_8017A804,
+    D_C8000_8017A804,
+};
+
+#include "shared.h"
 
 void EntityWeaponAttack(Entity* self) {
     s32 anim = 0;
@@ -157,9 +289,6 @@ s32 func_ptr_80170010(Entity* self) {}
 s32 func_ptr_80170014(Entity* self) {}
 
 int GetWeaponId(void) { return 28; }
-
-extern s16 D_C8000_8017AB18;
-extern s16 D_C8000_8017AB1A;
 
 void func_C8000_8017B3D4(void) {
     RECT rect;
