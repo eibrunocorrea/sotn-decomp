@@ -236,3 +236,27 @@ u16 pal_1F140[] = {
 u16 pal_1F160[] = {
 #include <gen/pal_1F160.h>
 };
+
+u16 pal_1F360[] = {
+#include <gen/pal_1F360.h>
+};
+
+u16 pal_1F380[] = {
+#include <gen/pal_1F380.h>
+};
+
+u16 pal_1F3A0[] = {
+#include <gen/pal_1F3A0.h>
+};
+
+u16 pal_1F3C0[] = {
+#include <gen/pal_1F3C0.h>
+};
+
+u16 pal_1F3E0[] = {
+#include <gen/pal_1F3E0.h>
+};
+
+u16 pal_1F400[] = {
+#include <gen/pal_1F400.h>
+};
