@@ -20,7 +20,10 @@ bool func_us_80194338_from_rbo0(s16* offsets) {
 INCLUDE_ASM("boss/bo7/nonmatchings/unk_14CE0", func_us_80194D3C);
 
 extern EInit D_us_8018046C;
+extern EInit D_us_80180478;
+extern u16 D_us_801806E8[];
 extern u8* D_us_801807BC[];
+extern u8 D_us_801807C8[];
 extern s32 D_us_80180848;
 
 void func_us_801959E0(Entity* self) {
@@ -57,7 +60,41 @@ void func_us_801959E0(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/bo7/nonmatchings/unk_14CE0", func_us_80195AF0);
+void func_us_80195AF0(Entity* self) {
+    Entity* entity;
+    s16 angle;
+
+    if (D_us_80180848 & 4) {
+        DestroyEntity(self);
+        return;
+    }
+
+    if (!self->step) {
+        angle = -0x680;
+        InitializeEntity(D_us_80180478);
+        self->drawFlags = ENTITY_SCALEX | ENTITY_ROTATE;
+        self->scaleX = 0x80;
+        self->palette = D_us_801806E8[self->params];
+        self->rotate = -0x280;
+        if (self->facingLeft) {
+            angle = -0x180;
+        }
+        self->velocityX = rcos(angle) * FIX(6) >> 12;
+        self->velocityY = rsin(angle) * FIX(6) >> 12;
+    }
+    MoveEntity();
+    if (!AnimateEntity(D_us_801807C8, self)) {
+        DestroyEntity(self);
+    }
+    if (self->pose == 8 && !self->poseTimer) {
+        entity = AllocEntity(&g_Entities[128], &g_Entities[224]);
+        if (entity != NULL) {
+            CreateEntityFromEntity(E_UNK_1E, self, entity);
+            entity->params = self->params;
+            entity->facingLeft = self->facingLeft;
+        }
+    }
+}
 
 INCLUDE_ASM("boss/bo7/nonmatchings/unk_14CE0", func_us_80195C50);
 
