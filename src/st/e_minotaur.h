@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#ifndef MINOTAUR_PUFF_ANIMSET
+#define MINOTAUR_PUFF_ANIMSET 0xE
+#endif
+
 extern EInit g_EInitMinotaur;
 extern EInit g_EInitMinotaurAttackHitbox;
 extern EInit g_EInitMinotaurFireball;
@@ -29,7 +33,11 @@ static AnimateEntityFrame anim_axe_swing_windup[] = {
     {.duration = 7, .pose = 0x0A},  {.duration = 5, .pose = 0x0B},
     {.duration = 6, .pose = 0x0C},  {.duration = 5, .pose = 0x2E},
     {.duration = 26, .pose = 0x2F}, {.duration = 3, .pose = 0x34},
+#if VERSION < VER_BETA_HD
+    {.duration = 49, .pose = 0x0D}, POSE_END,
+#else
     {.duration = 4, .pose = 0x0D},  POSE_END,
+#endif
 };
 static AnimateEntityFrame anim_axe_swing_down[] = {
     {.duration = 6, .pose = 0x0E},
@@ -37,7 +45,11 @@ static AnimateEntityFrame anim_axe_swing_down[] = {
     {.duration = 2, .pose = 0x10},
     {.duration = 3, .pose = 0x11},
     {.duration = 3, .pose = 0x35},
+#if VERSION < VER_BETA_HD
+    {.duration = 67, .pose = 0x11},
+#else
     {.duration = 48, .pose = 0x11},
+#endif
     POSE_END,
 };
 static AnimateEntityFrame anim_spit_attack[] = {
@@ -331,7 +343,9 @@ void EntityMinotaur(Entity* self) {
             break;
         case 1:
             self->ext.minotaur.timer = 0x40;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_MINOTAUR_BREATH_ATTACK);
+#endif
             self->step_s++;
             // fallthrough
         case 2:
@@ -399,7 +413,9 @@ void EntityMinotaur(Entity* self) {
 
         self->velocityX -= self->velocityX / 16;
         if (!self->poseTimer && self->pose == 7) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_MINOTAUR_ATTACK);
+#endif
             if (self->facingLeft) {
                 self->velocityX = FIX(4.0);
             } else {
@@ -407,6 +423,41 @@ void EntityMinotaur(Entity* self) {
             }
         }
         break;
+#if VERSION < VER_BETA_HD
+    case AXE_SWING:
+        // the early build leaps at the player instead of charging
+        switch (self->step_s) {
+        case 0:
+            self->velocityY = FIX(-6.0);
+            if (self->facingLeft) {
+                self->velocityX = FIX(2.5);
+            } else {
+                self->velocityX = FIX(-2.5);
+            }
+            self->step_s++;
+            // fallthrough
+        case 1:
+            AnimateEntity(anim_axe_swing_windup, self);
+            UnkCollisionFunc3(sensors_ground);
+            if (self->velocityY > 0) {
+                SetSubStep(2);
+            }
+            break;
+        case 2:
+            AnimateEntity(anim_axe_swing_down, self);
+            if (UnkCollisionFunc3(sensors_ground) & 1) {
+                self->ext.minotaur.timer = 0x20;
+                self->step_s++;
+            }
+            break;
+        case 3:
+            if (!--self->ext.minotaur.timer) {
+                SetStep(PLAYER_AGGRO);
+            }
+            break;
+        }
+        break;
+#else
     case AXE_SWING:
         switch (self->step_s) {
         case 0:
@@ -431,6 +482,7 @@ void EntityMinotaur(Entity* self) {
             break;
         }
         break;
+#endif
     case HIT_BY_PLAYER:
         if (!AnimateEntity(anim_hit, self)) {
             SetStep(PLAYER_AGGRO);
@@ -497,9 +549,11 @@ void EntityMinotaur(Entity* self) {
                 }
             }
 
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_OUIJA_TABLE_DEATH);
             }
+#endif
 
             if (self->ext.minotaur.timer++ > 0x20) {
                 self->step_s++;
@@ -622,9 +676,14 @@ void EntityMinotaurDeathPuff(Entity* self) {
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitParticle);
-        self->animSet = 0xE;
+        self->animSet = MINOTAUR_PUFF_ANIMSET;
+#if VERSION < VER_BETA_HD
+        self->unk5A = 0x5C;
+        self->palette = PAL_MINOTAUR_DEATH_PUFF;
+#else
         self->palette = PAL_MINOTAUR_DEATH_PUFF;
         self->unk5A = 0x79;
+#endif
         self->blendMode = BLEND_TRANSP | BLEND_ADD;
         self->drawFlags = ENTITY_OPACITY | ENTITY_SCALEY | ENTITY_SCALEX;
         self->scaleY = 0x180;

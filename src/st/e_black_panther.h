@@ -221,7 +221,9 @@ static void func_us_801C4C4C(void) {
         prim->priority = ((g_CurrentEntity->zPriority) + 2);
         prim->drawMode = DRAW_HIDE | DRAW_UNK02;
         g_CurrentEntity->ext.blackPanther.prim9C = prim;
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
+#endif
         g_CurrentEntity->step_s++;
         g_CurrentEntity->ext.blackPanther.unk84 = 0x10;
         g_CurrentEntity->animCurFrame = 0;
@@ -458,7 +460,9 @@ static void func_us_801C5AA0(void) {
             prim = prim->next;
         }
         func_us_801C4B2C();
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
+#endif
         g_CurrentEntity->step_s++;
         g_CurrentEntity->ext.blackPanther.unk99 = 8;
         break;
@@ -522,7 +526,9 @@ static void func_us_801C5AA0(void) {
         g_CurrentEntity->ext.blackPanther.unk98 = 0x18;
         primIndex = g_CurrentEntity->primIndex;
         g_api.FreePrimitives(primIndex);
+#if VERSION >= VER_BETA_HD
         g_CurrentEntity->flags &= ~FLAG_HAS_PRIMS;
+#endif
         g_CurrentEntity->step_s++;
         break;
     case 6:
@@ -550,8 +556,10 @@ extern EInit g_EInitBlackPanther;
 
 void EntityBlackPanther(Entity* self) {
     Collider sp2C;
+#if VERSION >= VER_BETA_HD
     s32 playerSide;
     Entity* player;
+#endif
     s16 yVar;
     Entity* other;
     s16 xVar;
@@ -567,6 +575,9 @@ void EntityBlackPanther(Entity* self) {
         self->hitboxOffX = 2;
         self->hitboxOffY = -4;
         self->animCurFrame = 1;
+#if VERSION < VER_BETA_HD
+        break;
+#endif
         /* fallthrough */
     case 1:
         if (UnkCollisionFunc3(sensors2) & 1) {
@@ -575,8 +586,12 @@ void EntityBlackPanther(Entity* self) {
         break;
     case 2:
         self->animCurFrame = 1;
+#if VERSION < VER_BETA_HD
+        if (GetDistanceToPlayerX() < 0x60) {
+#else
         self->facingLeft = ((GetSideToPlayer() & 1) ^ 1);
         if (GetDistanceToPlayerX() < 0x70) {
+#endif
             self->step++;
         }
         break;
@@ -588,11 +603,18 @@ void EntityBlackPanther(Entity* self) {
             self->velocityX = FIX(-2.5);
         }
         if (AnimateEntity(anim_running, self) == 0) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_STOMP_HARD_D);
+#endif
             if (CheckColliderOffsets(sensors1, self->facingLeft ^ 1) ^ 1) {
                 SetStep(4);
             }
         }
+#if VERSION < VER_BETA_HD
+        if (GetDistanceToPlayerY() < 0x20 && GetDistanceToPlayerX() < 0x30) {
+            SetStep(7);
+        }
+#else
         player = &PLAYER;
         playerSide = GetSideToPlayer() & 1;
         if ((player->facingLeft != playerSide) &&
@@ -601,6 +623,7 @@ void EntityBlackPanther(Entity* self) {
                                 PLAYER_STATUS_UNK400))) {
             SetStep(7);
         }
+#endif
         xVar = self->posX.i.hi;
         if (self->facingLeft) {
             xVar += 0x18;
@@ -694,12 +717,21 @@ void EntityBlackPanther(Entity* self) {
         break;
     case 8:
         if (!self->step_s) {
+#if VERSION < VER_BETA_HD
+            if (self->facingLeft) {
+                self->velocityX = FIX(2.0);
+            } else {
+                self->velocityX = FIX(-2.0);
+            }
+            self->ext.blackPanther.unk84 = 0x40;
+#else
             if (self->facingLeft) {
                 self->velocityX = FIX(4.0);
             } else {
                 self->velocityX = FIX(-4.0);
             }
             self->ext.blackPanther.unk84 = 0x30;
+#endif
             self->step_s++;
         } else {
             UnkCollisionFunc2(sensors3);
@@ -748,9 +780,15 @@ void EntityBlackPanther(Entity* self) {
                 CreateEntityFromEntity(E_EXPLOSION, self, other);
                 other->params = 2;
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_EXPLODE_SMALL);
+#endif
             DestroyEntity(self);
+#if VERSION < VER_BETA_HD
+            break;
+#else
             return;
+#endif
         }
         break;
     case 32:

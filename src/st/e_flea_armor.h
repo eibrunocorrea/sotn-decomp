@@ -192,7 +192,9 @@ void EntityFleaArmor(Entity* self) {
         }
         break;
     case 8:
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FLEA_ARMOR_EXPLODE);
+#endif
 
         for (i = 0; i < 6; i++) {
             entity = AllocEntity(&g_Entities[224], &g_Entities[256]);

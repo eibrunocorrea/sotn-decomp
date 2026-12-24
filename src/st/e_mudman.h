@@ -1,13 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#ifndef MUDMAN_TPAGE
+#define MUDMAN_TPAGE 0x14
+#define MUDMAN_CLUT 0x277
+#endif
+
+#if VERSION >= VER_BETA_HD
 extern s32 D_us_80181ACC;
+#endif
 
 static u8 D_us_80182E3C[] = {21, 1, 15, 2, 15, 3, 15, 4, 21, 5, 15, 6, 0, 0};
 static u8 D_us_80182E4C[] = {
+#if VERSION < VER_BETA_HD
+    49, 1, 5,  7, 28, 8, 4,  9, 4,  10, 8,  11, 1,  12, 1, 13, 1,
+    14, 4, 15, 1, 14, 1, 13, 1, 12, 4,  11, 5,  10, 5,  9, 0,  0};
+#else
     8,  1, 5,  7, 20, 8, 4,  9, 4,  10, 8,  11, 1,  12, 1, 13, 1,
     14, 4, 15, 1, 14, 1, 13, 1, 12, 4,  11, 5,  10, 5,  9, -1, 0};
+#endif
 static s16 D_us_80182E70[] = {0, 21, 0, 4, 8, -4, -16, 0};
+#if VERSION >= VER_BETA_HD
 static s16 D_us_80182E80[] = {0, 21, 4, 0};
+#endif
 static s32 D_us_80182E88[][2] = {
     {FIX(-1.0), FIX(-3.5)},
     {FIX(-0.5), FIX(-4.0)},
@@ -24,15 +38,21 @@ void EntityMudman(Entity* self) {
     s32 i;
     s32 colRet;
 
+#if VERSION >= VER_BETA_HD
     if (D_us_80181ACC & 2) {
         self->flags |= FLAG_DEAD;
     }
+#endif
     if ((self->flags & FLAG_DEAD) && self->step < 10) {
         self->step = 10;
     }
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitMudman);
+#if VERSION < VER_BETA_HD
+        CreateEntityFromEntity(E_ID_4E, self, self + 1);
+        self->hitboxState = 0;
+#else
         self->zPriority = 0x78;
         tempEntity2 = AllocEntity(&g_Entities[64], &g_Entities[192]);
         if (tempEntity2 != NULL) {
@@ -41,6 +61,7 @@ void EntityMudman(Entity* self) {
         }
         self->hitboxState = 0;
         self->flags |= FLAG_UNK_2000;
+#endif
         self->ext.mudman.unk84 = 0;
         self->ext.mudman.unk81 = 0;
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
@@ -56,8 +77,8 @@ void EntityMudman(Entity* self) {
                 self->primIndex = primIndex;
                 prim = &g_PrimBuf[primIndex];
                 self->ext.mudman.unk7C = prim;
-                prim->tpage = 0x14;
-                prim->clut = 0x277;
+                prim->tpage = MUDMAN_TPAGE;
+                prim->clut = MUDMAN_CLUT;
                 prim->u0 = 0x80;
                 prim->u1 = 0xA0;
                 prim->u2 = 0x80;
@@ -245,6 +266,18 @@ void EntityMudman(Entity* self) {
 
     case 6:
         AnimateEntity(D_us_80182E3C, self);
+#if VERSION < VER_BETA_HD
+        MoveEntity();
+        self->hitboxState = 3;
+        if (self->ext.mudman.unk84++ > 0x1F0) {
+            self->step = 8;
+        }
+        if (!(Random() & 0x7F) && !self->ext.mudman.unk81) {
+            self->pose = 0;
+            self->poseTimer = 0;
+            self->step = 7;
+        }
+#else
         colRet = UnkCollisionFunc2(D_us_80182E80);
         self->hitboxState = 3;
         if (GetDistanceToPlayerX() < 0x40) {
@@ -255,6 +288,7 @@ void EntityMudman(Entity* self) {
         if (colRet & 0xE0) {
             self->step = 8;
         }
+#endif
         break;
 
     case 7:
@@ -277,8 +311,8 @@ void EntityMudman(Entity* self) {
             self->primIndex = primIndex;
             prim = &g_PrimBuf[primIndex];
             self->ext.mudman.unk7C = prim;
-            prim->tpage = 0x14;
-            prim->clut = 0x277;
+            prim->tpage = MUDMAN_TPAGE;
+            prim->clut = MUDMAN_CLUT;
             prim->u0 = 0x80;
             prim->u1 = 0xA0;
             prim->u2 = 0x80;
@@ -340,6 +374,12 @@ void EntityMudman(Entity* self) {
                 prim->y0++;
             }
             if (self->ext.mudman.unk80++ > 0x26) {
+#if VERSION < VER_BETA_HD
+                prim = self->ext.mudman.unk7C;
+                primIndex = prim - g_PrimBuf;
+                g_api.FreePrimitives(primIndex);
+                self->flags &= ~FLAG_HAS_PRIMS;
+#endif
                 DestroyEntity(self);
                 return;
             }
@@ -355,11 +395,16 @@ void EntityMudman(Entity* self) {
                 tempEntity->step = 11;
                 tempEntity->velocityX = D_us_80182E88[i][0];
                 tempEntity->velocityY = D_us_80182E88[i][1];
+#if VERSION >= VER_BETA_HD
                 tempEntity->flags |= FLAG_UNK_2000;
+#endif
             }
         }
         tempEntity = AllocEntity(&g_Entities[224], &g_Entities[256]);
         if (tempEntity != NULL) {
+#if VERSION < VER_BETA_HD
+            DestroyEntity(tempEntity);
+#endif
             CreateEntityFromEntity(E_EXPLOSION, self, tempEntity);
             tempEntity->params = 2;
         }
@@ -369,8 +414,10 @@ void EntityMudman(Entity* self) {
 
     case 11:
         MoveEntity();
+#if VERSION >= VER_BETA_HD
         self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA |
                        FLAG_DESTROY_IF_BARELY_OUT_OF_CAMERA;
+#endif
         self->velocityY += FIX(0.25);
         break;
 
@@ -389,12 +436,22 @@ void EntityMudman(Entity* self) {
 
 void func_us_801D1298(Entity* self) {
     Entity* tempEntity;
+#if VERSION < VER_BETA_HD
+    u8 curFrame;
+
+    if (!self->step) {
+        InitializeEntity(D_us_801809EC);
+        self->nextPart = self->parent = self - 1;
+    }
+    tempEntity = self - 1;
+#else
     s32 curFrame;
 
     if (!self->step) {
         InitializeEntity(D_us_801809EC);
     }
     tempEntity = self->ext.mudman.unk9C;
+#endif
     curFrame = tempEntity->animCurFrame;
     if (curFrame == 14 || curFrame == 15) {
         curFrame -= 13;

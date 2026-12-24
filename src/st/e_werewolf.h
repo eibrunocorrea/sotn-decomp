@@ -309,10 +309,12 @@ void EntityWerewolf(Entity* self) {
             SetStep(PLAYER_AGGRO);
         }
 
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 8) {
             PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
         }
 
+#endif
         break;
     case ENERGY_WAVE_ATTACK:
         switch (self->step_s) {
@@ -340,7 +342,9 @@ void EntityWerewolf(Entity* self) {
             }
 
             if (!self->poseTimer && self->pose == 4) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_OUIJA_TABLE_DEATH);
+#endif
                 entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (entity != NULL) {
                     CreateEntityFromEntity(
@@ -393,7 +397,9 @@ void EntityWerewolf(Entity* self) {
                 self->velocityX = FIX(-6.0);
             }
 
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_ARROW_SHOT_A);
+#endif
             self->step_s++;
             // fallthrough
         case 3:
@@ -430,10 +436,12 @@ void EntityWerewolf(Entity* self) {
         case 2:
             UnkCollisionFunc2(sensors);
             self->rotate -= ROT(22.5);
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 8)) {
                 PlaySfxPositional(SFX_WEREWOLF_SPIN_ATTACK);
             }
 
+#endif
             if (!(self->ext.werewolf.timer & 3)) {
                 entity = AllocEntity(
                     &g_Entities[224], &g_Entities[TOTAL_ENTITY_COUNT]);
@@ -454,10 +462,12 @@ void EntityWerewolf(Entity* self) {
             break;
         case 3:
             self->rotate -= ROT(22.5);
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 8)) {
                 PlaySfxPositional(SFX_WEREWOLF_SPIN_ATTACK);
             }
 
+#endif
             if (!(g_Timer & 3)) {
                 entity = AllocEntity(
                     &g_Entities[224], &g_Entities[TOTAL_ENTITY_COUNT]);
@@ -521,8 +531,12 @@ void EntityWerewolf(Entity* self) {
             break;
         case 4:
             self->animCurFrame = 0;
+#if VERSION < VER_BETA_HD
+            break;
+#else
             DestroyEntity(self);
             return;
+#endif
         }
         break;
     case 0xFF:
@@ -605,12 +619,18 @@ void EntityWerewolfEnergyWave(Entity* self) {
 void EntityWerewolfSpinAttackAfterImage(Entity* self) {
     if (!self->step) {
         InitializeEntity(g_EInitWerewolf);
+#if VERSION >= VER_BETA_HD
         self->palette = g_EInitWerewolf[3] + PAL_FLAG(9);
+#endif
         self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
         self->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
         self->drawFlags = ENTITY_OPACITY | ENTITY_ROTATE;
         self->animCurFrame = self->params;
+#if VERSION >= VER_BETA_HD
         self->blendMode = BLEND_TRANSP | BLEND_ADD;
+#endif
         self->opacity = 0x60;
     }
 
@@ -671,10 +691,12 @@ void EntityWerewolfDeathFlames(Entity* self) {
         }
         self->ext.werewolf.timer = 0x100;
     case 1:
+#if VERSION >= VER_BETA_HD
         if (!(self->ext.werewolf.timer & 0x1F)) {
             PlaySfxPositional(SFX_FIREBALL_SHOT_B);
         }
 
+#endif
         if (!--self->ext.werewolf.timer) {
             DestroyEntity(self);
             return;
@@ -730,7 +752,8 @@ void EntityWerewolfDeathFlames(Entity* self) {
                 gte_rtps();
                 gte_stsxy((long*)&prim->x3);
                 gte_avsz4();
-#if VERSION == VER_US
+// the US disc passes the value instead of the address, in retail and in TE2
+#if VERSION == VER_US || VERSION == VER_BETA_MAD
                 gte_stszotz(otz);
 #else
                 gte_stszotz(&otz);

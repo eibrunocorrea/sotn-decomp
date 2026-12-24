@@ -266,7 +266,9 @@ void EntitySniperOfGoth(Entity* self) {
             if (GetDistanceToPlayerX() < 0x40) {
                 // Once the player is close enough fire the arrow down and begin
                 // spawning
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_ARROW_SHOT_C);
+#endif
                 self->facingLeft = ((GetSideToPlayer() & 1) ^ 1);
                 self->posY.i.hi = -0x20;
                 self->velocityY = FIX(10.0);
@@ -334,15 +336,19 @@ void EntitySniperOfGoth(Entity* self) {
 
         break;
     case FLY_IDLE:
+#if VERSION >= VER_BETA_HD
         if (!self->step_s) {
             self->ext.sniperOfGoth.idleTimer = 64;
             self->step_s++;
         }
+#endif
         MoveEntity();
         AnimateEntity(anim_wing_flap_idle, self);
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 5) {
             PlaySfxPositional(SFX_WING_FLAP_B);
         }
+#endif
 
         entity = &PLAYER;
         posX = entity->posX.i.hi;
@@ -360,15 +366,26 @@ void EntitySniperOfGoth(Entity* self) {
         if (abs(posX) < 8 && abs(posY) < 8) {
             self->velocityX = 0;
             self->velocityY = 0;
+#if VERSION < VER_BETA_HD
+            self->ext.sniperOfGoth.idleTimer -= 1;
+        } else {
+            self->ext.sniperOfGoth.idleTimer = 64;
+        }
+#else
             self->ext.sniperOfGoth.idleTimer -= 2;
         } else {
             self->ext.sniperOfGoth.idleTimer -= 1;
         }
+#endif
 
         if (GetDistanceToPlayerX() < 0x50) {
             self->ext.sniperOfGoth.timer--;
         } else {
+#if VERSION < VER_BETA_HD
+            self->ext.sniperOfGoth.timer = 64;
+#else
             self->ext.sniperOfGoth.timer = 48;
+#endif
         }
 
         // If the player spent enough time close enough,
@@ -378,7 +395,11 @@ void EntitySniperOfGoth(Entity* self) {
             self->step = TURN_AROUND;
         }
 
+#if VERSION < VER_BETA_HD
+        if (!self->ext.sniperOfGoth.idleTimer) {
+#else
         if (self->ext.sniperOfGoth.idleTimer <= 0) {
+#endif
             // Fire 3 single arrow attacks, then perform the circular flurry
             self->ext.sniperOfGoth.attackCount += 1;
             self->ext.sniperOfGoth.attackCount &= 3;
@@ -391,9 +412,11 @@ void EntitySniperOfGoth(Entity* self) {
         break;
     case TURN_AROUND:
         AnimateEntity(anim_wing_flap_idle, self);
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 5) {
             PlaySfxPositional(SFX_WING_FLAP_B);
         }
+#endif
         MoveEntity();
 
         switch (self->step_s) {
@@ -459,12 +482,16 @@ void EntitySniperOfGoth(Entity* self) {
             SetStep(ATTACK_RECOVERY);
         }
 
+#if VERSION >= VER_BETA_HD
         if (self->pose == 1 && !self->poseTimer) {
             PlaySfxPositional(SFX_BONE_CREAK);
         }
 
+#endif
         if (self->pose == 2 && !self->poseTimer) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_ARROW_SHOT_B);
+#endif
             entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (entity != NULL) {
                 CreateEntityFromEntity(E_SNIPER_OF_GOTH_ARROW, self, entity);
@@ -489,7 +516,9 @@ void EntitySniperOfGoth(Entity* self) {
             prim->y0 = prim->y1 = prim->y2 = prim->y3 = self->posY.i.hi;
             prim->drawMode = DRAW_UNK02;
             self->ext.sniperOfGoth.timer = 40;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_MAGIC_NOISE_SWEEP);
+#endif
             self->step_s++;
             // fallthrough
         case 1:
@@ -523,10 +552,12 @@ void EntitySniperOfGoth(Entity* self) {
                 entity->facingLeft = self->facingLeft;
             }
 
+#if VERSION >= VER_BETA_HD
             if (!(self->ext.sniperOfGoth.flurryArrowCount & 3)) {
                 PlaySfxPositional(SFX_ARROW_SHOT_C);
             }
 
+#endif
             if (!--self->ext.sniperOfGoth.flurryArrowCount) {
                 self->ext.sniperOfGoth.timer = 32;
                 self->step_s++;
@@ -564,16 +595,20 @@ void EntitySniperOfGoth(Entity* self) {
             self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA;
             prim = self->ext.sniperOfGoth.prim;
             prim->drawMode = DRAW_HIDE;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_FM_STUTTER_EXPLODE);
+#endif
             self->step_s++;
             // fallthrough
         case 1:
             MoveEntity();
             self->velocityY += FIX(0.0625);
             self->rotate += ROT(2.8125);
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 0x1F)) {
                 PlaySfxPositional(SFX_BOSS_WING_FLAP);
             }
+#endif
             if (!(g_Timer & 3)) {
                 entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (entity != NULL) {

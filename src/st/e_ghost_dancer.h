@@ -12,7 +12,9 @@ static s16 deathPartsData[][4] = {
     {0, 0, 64, 32}, {0, 0, 32, 18}, {0, 0, 48, 24},
     {0, 0, 16, 12}, {0, 0, 64, 20}, {0, 0, 8, 16}};
 
+#if VERSION >= VER_BETA_HD
 STATIC_PAD_DATA(4);
+#endif
 
 extern EInit g_EInitGhostDancer;
 
@@ -80,7 +82,9 @@ void EntityGhostDancer(Entity* self) {
             self->step = GD_DEATHPARTS;
             return;
         }
+#if VERSION >= VER_BETA_HD
         self->animCurFrame = 1;
+#endif
         self->ext.ghostDancer.timer = 0;
         return;
     case GD_GROUND_DETECT:

@@ -98,6 +98,10 @@ static void DrawNapalmEffect(Primitive* prim) {
     }
 }
 
+#ifndef LOSSOTH_PAL
+#define LOSSOTH_PAL 0x216
+#endif
+
 extern EInit g_EInitLossoth;
 void EntityLossoth(Entity* self) {
     Entity* newEntity;
@@ -130,10 +134,12 @@ void EntityLossoth(Entity* self) {
         CreateEntityFromEntity(E_LOSSOTH_EFFECTS, self, newEntity);
         newEntity->zPriority = self->zPriority + 1;
 
+#if VERSION >= VER_BETA_HD
         newEntity = self + 2;
         CreateEntityFromEntity(E_UNK_43, self, newEntity);
         newEntity->params = 1;
         newEntity->ext.lossoth.unk9C = self;
+#endif
         // fallthrough
     case DROP_TO_GROUND:
         if (UnkCollisionFunc3(lossoth_sensors_ground) & 1) {
@@ -290,9 +296,11 @@ void EntityLossoth(Entity* self) {
             break;
         case 2:
             // On fire, wander back and forth for a bit
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 0xF)) {
                 PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
             }
+#endif
             var_s2 = AnimateEntity(anim_death_walk, self);
             if (!self->poseTimer && self->pose == 2) {
                 self->ext.lossoth.timer++;
@@ -314,8 +322,8 @@ void EntityLossoth(Entity* self) {
 
             if (!(g_Timer & 3)) {
                 self->palette++;
-                if (self->palette > 0x21A) {
-                    self->palette = 0x216;
+                if (self->palette > LOSSOTH_PAL + 4) {
+                    self->palette = LOSSOTH_PAL;
                 }
             }
             break;
@@ -339,8 +347,8 @@ void EntityLossoth(Entity* self) {
 
             if (!(g_Timer & 3)) {
                 self->palette++;
-                if (self->palette > 0x21A) {
-                    self->palette = 0x216;
+                if (self->palette > LOSSOTH_PAL + 4) {
+                    self->palette = LOSSOTH_PAL;
                 }
             }
             break;
@@ -352,8 +360,8 @@ void EntityLossoth(Entity* self) {
 
             if (!(g_Timer & 3)) {
                 self->palette++;
-                if (self->palette > 0x21A) {
-                    self->palette = 0x216;
+                if (self->palette > LOSSOTH_PAL + 4) {
+                    self->palette = LOSSOTH_PAL;
                 }
             }
             break;
@@ -448,7 +456,7 @@ void EntityLossothEffects(Entity* self) {
 
             while (prim != NULL) {
                 prim->tpage = 0x14;
-                prim->clut = 0x21F;
+                prim->clut = LOSSOTH_PAL + 9;
                 prim->u0 = prim->u2 = 0xD4;
                 prim->u1 = prim->u3 = 0xD6;
                 prim->v0 = prim->v1 = prim->v2 = prim->v3 = 0x50;
@@ -469,7 +477,7 @@ void EntityLossothEffects(Entity* self) {
             // fallthrough
         case 5:
             self->animCurFrame = 0x2E;
-            self->palette = PAL_FLAG(0x21A);
+            self->palette = PAL_FLAG(LOSSOTH_PAL + 4);
             self->opacity = 0;
             self->blendMode = BLEND_TRANSP | BLEND_ADD;
             self->drawFlags = ENTITY_OPACITY;
@@ -479,7 +487,9 @@ void EntityLossothEffects(Entity* self) {
             self->posX.i.hi = entity->posX.i.hi;
             self->posY.i.hi = entity->posY.i.hi;
             self->facingLeft = entity->facingLeft;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_EXPLODE_SMALL);
+#endif
             self->step_s++;
             // fallthrough
         case 6:
@@ -660,7 +670,7 @@ void EntityLossothNapalmFlare(Entity* self) {
         self->ext.lossoth.prim = prim;
         while (prim != NULL) {
             prim->tpage = 0x14;
-            prim->clut = 0x21A;
+            prim->clut = LOSSOTH_PAL + 4;
             prim->u0 = prim->u2 = 0x80;
             prim->u1 = prim->u3 = 0x90;
             prim->v0 = prim->v1 = 0x58;
@@ -735,7 +745,7 @@ void EntityLossothNapalmFlare(Entity* self) {
     var_s2 = 0;
     paletteOffset = self->ext.lossothNapalm.paletteOffset;
     while (prim != NULL) {
-        prim->clut = paletteOffset + 0x21A;
+        prim->clut = paletteOffset + LOSSOTH_PAL + 4;
         if (prim->p3) {
             DrawNapalmEffect(prim);
             var_s2++;

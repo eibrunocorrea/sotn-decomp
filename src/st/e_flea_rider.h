@@ -43,7 +43,9 @@ void EntityFleaRider(Entity* self) {
     player = &PLAYER;
 
     if (self->flags & FLAG_DEAD && self->step < 3) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FLEA_RIDER_EXPLODE);
+#endif
         PlaySfxPositional(SFX_FLEA_RIDER_DEATH);
         self->hitboxState = 0;
         self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA |
@@ -59,6 +61,9 @@ void EntityFleaRider(Entity* self) {
     case 0:
         InitializeEntity(g_EInitFleaRider);
         self->hitboxOffY = -4;
+#if VERSION < VER_BETA_HD
+        break;
+#endif
         // fallthrough
     case 1:
         entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
@@ -72,6 +77,9 @@ void EntityFleaRider(Entity* self) {
             DestroyEntity(self);
             break;
         }
+#if VERSION < VER_BETA_HD
+        break;
+#endif
         // fallthrough
     case 2:
         MoveEntity();
@@ -119,7 +127,11 @@ void EntityFleaRider(Entity* self) {
                 entity->posX.i.hi += (Random() & 0x3F) - 32;
                 entity->posY.i.hi += (Random() & 0x3F) - 32;
                 entity->step = 5;
+#if VERSION < VER_BETA_HD
+                entity->flags |= FLAG_UNK_2000;
+#else
                 entity->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
             }
         }
         self->step++;

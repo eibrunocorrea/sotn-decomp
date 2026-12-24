@@ -59,7 +59,9 @@ void EntityFleaMan(Entity* self) {
 #endif
 
     if (self->flags & FLAG_DEAD) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SMALL_FLAME_IGNITE);
+#endif
         EntityExplosionSpawn(1, 0);
         return;
     }
@@ -68,7 +70,11 @@ void EntityFleaMan(Entity* self) {
         self->ext.fleaMan.unk7C--;
         self->hitboxState = 0;
     } else {
+#if VERSION < VER_BETA_HD
+        self->hitboxState = 3;
+#else
         self->hitboxState = 19;
+#endif
     }
 
     switch (self->step) {

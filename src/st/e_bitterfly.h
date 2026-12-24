@@ -95,7 +95,9 @@ void EntityBitterfly(Entity* self) {
             /* fallthrough */
         case BF_DEAD_BECOME_SKULL:
             if (AnimateEntity(anim_become_skull, self) == 0) {
+#if VERSION >= VER_BETA_HD
                 self->ext.bitterfly.deathTimer = 0;
+#endif
                 self->step_s += 1;
             }
             break;
@@ -128,7 +130,11 @@ void EntityBitterfly(Entity* self) {
     if (!(self->flags & FLAG_DEAD)) {
         other = &PLAYER;
         tempVar = self->opacity;
+#if VERSION < VER_BETA_HD
+        if ((g_Player.status != 0) || (other->velocityX != 0)) {
+#else
         if ((other->velocityX != 0) || (other->velocityY != 0)) {
+#endif
             tempVar -= 0x10;
             if (tempVar < 0) {
                 tempVar = 0;

@@ -96,7 +96,9 @@ void func_us_801D5E90(Entity* self) {
     s16 angle;
 
     if (self->flags & FLAG_DEAD) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_QUICK_STUTTER_EXPLODE_B);
+#endif
         explosion = AllocEntity(&g_Entities[224], &g_Entities[256]);
         if (explosion) {
             CreateEntityFromEntity(E_EXPLOSION, self, explosion);
@@ -109,7 +111,9 @@ void func_us_801D5E90(Entity* self) {
     switch (self->step) {
     case 0x0:
         InitializeEntity(g_EInitCaveTroll);
+#if VERSION >= VER_BETA_HD
         self->animCurFrame = 1;
+#endif
 
         primIndex = g_api.AllocPrimitives(0x11, 0x20);
         if (primIndex == -1) {
@@ -176,7 +180,9 @@ void func_us_801D5E90(Entity* self) {
             g_api.CheckCollision(posX, posY, &collider, 0);
 
             if (collider.effects & EFFECT_SOLID) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_STOMP_HARD_D);
+#endif
                 genericInt = collider.unk18;
                 posX = self->posX.i.hi;
                 posY = self->posY.i.hi + 0x11;
@@ -247,7 +253,9 @@ void func_us_801D5E90(Entity* self) {
                 self->velocityX = 0;
                 self->velocityY = 0xfffa0000;
                 self->animCurFrame = 0x13;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_STOMP_HARD_E);
+#endif
                 self->step_s += 1;
             }
             break;
@@ -312,7 +320,9 @@ void func_us_801D5E90(Entity* self) {
             }
 
             self->ext.et_caveTroll.unk80 = 0x40;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_GUARD_TINK);
+#endif
             self->step_s += 1;
 
             break;
@@ -328,7 +338,9 @@ void func_us_801D5E90(Entity* self) {
         case 8:
             StepTowards(&self->rotate, 0, 0x40);
             if (UnkCollisionFunc3(D_us_80182344) & 1) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_STOMP_HARD_C);
+#endif
                 self->drawFlags = ENTITY_DEFAULT;
                 posY = 9;
                 SetSubStep(posY);
@@ -367,7 +379,9 @@ void func_us_801D5E90(Entity* self) {
         case 2:
             explosion = AllocEntity(&g_Entities[0xA0], &g_Entities[0xC0]);
             if (explosion) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_RNO4_MAGIC_GLASS_BREAK);
+#endif
                 CreateEntityFromEntity(E_UNK_42, self, explosion);
                 explosion->facingLeft = self->facingLeft;
                 explosion->zPriority = self->zPriority + 1;

@@ -5,7 +5,9 @@ extern EInit D_us_80180B54;
 
 static s16 D_us_801822CC[] = {
     0x0000, 0x0016, 0x0000, 0x0004, 0x0008, 0xFFFC, 0xFFF0, 0x0000};
+#if VERSION >= VER_BETA_HD
 static s16 D_us_801822DC[] = {0x0000, 0x0016, 0x0002, 0x0000};
+#endif
 static AnimateEntityFrame D_us_801822E4[] = {
     {0x07, 0x01}, {0x07, 0x02}, {0x07, 0x03}, {0x07, 0x04}, {0x07, 0x05},
     {0x07, 0x06}, {0x07, 0x07}, {0x07, 0x08}, {0x00, 0x00}, {0x00, 0x00}};
@@ -24,10 +26,12 @@ static s16 D_us_80182330[] = {0x0000, 0x0000, 0x0000, 0x0001, 0x0001,
 
 void func_us_801D511C(Entity* self) {
     Entity* nextEntity;
+#if VERSION >= VER_BETA_HD
     Collider collider;
 
     s32 posX;
     s32 posY;
+#endif
 
     if ((self->flags & FLAG_DEAD) && (self->step < 4)) {
         self->hitboxState = 0;
@@ -50,7 +54,9 @@ void func_us_801D511C(Entity* self) {
             self->opacity = 0;
             self->step = 5;
             self->zPriority = self->ext.et_801D511C.unk8C->zPriority + 1;
+#if VERSION >= VER_BETA_HD
             self->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
             self->hitboxState = 0;
             return;
         }
@@ -59,26 +65,37 @@ void func_us_801D511C(Entity* self) {
         self->hitboxOffX = 1;
         self->hitboxOffY = 0xD;
         self->nextPart = self + 1;
+#if VERSION >= VER_BETA_HD
         self->ext.et_801D511C.unk82 = Random() & 0x3;
+#endif
         break;
 
     case 1:
         if (UnkCollisionFunc3(&D_us_801822CC) & 0x1) {
             self->ext.et_801D511C.unk80 = 0x100;
+#if VERSION >= VER_BETA_HD
             self->ext.et_801D511C.unk80 = Random();
+#endif
             self->velocityX = FIX(-0.5);
+#if VERSION >= VER_BETA_HD
             if (Random() & 0x1) {
                 self->velocityX = -self->velocityX;
             }
+#endif
             self->step += 1;
         }
 
         break;
 
     case 2:
+#if VERSION < VER_BETA_HD
+        MoveEntity();
+#else
         UnkCollisionFunc2(&D_us_801822DC);
 
+#endif
         AnimateEntity(D_us_801822E4, self);
+#if VERSION >= VER_BETA_HD
         posX = self->posX.i.hi;
         posY = self->posY.i.hi - 8;
         if (self->velocityX > 0) {
@@ -90,6 +107,7 @@ void func_us_801D511C(Entity* self) {
         if (collider.effects & EFFECT_SOLID) {
             self->ext.et_801D511C.unk80 = 0;
         }
+#endif
         if (!(self->ext.et_801D511C.unk80)) {
             self->velocityX = -self->velocityX;
             self->facingLeft ^= 1;
@@ -100,9 +118,16 @@ void func_us_801D511C(Entity* self) {
         if (!(self->ext.et_801D511C.unk82)) {
             self->ext.et_801D511C.unk84 = ((Random() & 0x7f) * 16) - 0x400;
             self->ext.et_801D511C.unk89 = Random() & 0x3;
+#if VERSION >= VER_BETA_HD
             g_api.PlaySfx(SFX_UNK_RNO4_784);
+#endif
+#if VERSION < VER_BETA_HD
+            SetStep(3);
+            self->ext.et_801D511C.unk82 = 0x40;
+#else
             self->ext.et_801D511C.unk82 = 0x40;
             SetStep(3);
+#endif
             break;
         }
         self->ext.et_801D511C.unk82 -= 1;
@@ -132,23 +157,32 @@ void func_us_801D511C(Entity* self) {
         case 0:
             if (!--self->ext.et_801D511C.unk82) {
                 self->step_s += 1;
+#if VERSION < VER_BETA_HD
+                PlaySfxPositional(SFX_UNK_RNO4_784);
+#endif
                 self->ext.et_801D511C.unk82 = 0x40;
             }
 
         case 1:
             AnimateEntity(D_us_801822F8, self);
             if (((self->ext.et_801D511C.unk82) % 6) == 0) {
+#if VERSION < VER_BETA_HD
+                nextEntity = AllocEntity(&g_Entities[0xA0], &g_Entities[0xC0]);
+#else
                 nextEntity = AllocEntity(&g_Entities[0xA0], &g_Entities[0xBC]);
+#endif
                 if (nextEntity) {
                     CreateEntityFromEntity(E_UNK_3F, self, nextEntity);
                     nextEntity->ext.et_801D511C.unk84 =
                         self->ext.et_801D511C.unk84;
                 }
             }
+#if VERSION >= VER_BETA_HD
             if ((self->step_s > 0) &&
                 (!((self->ext.et_801D511C.unk82) & 0xf))) {
                 g_api.PlaySfx(SFX_NOISE_SWEEP_DOWN_A);
             }
+#endif
             if (!(self->ext.et_801D511C.unk82 -= 0x1)) {
                 self->step_s += 1;
                 self->ext.et_801D511C.unk82 = 0x80;
@@ -223,9 +257,11 @@ void func_us_801D511C(Entity* self) {
             }
             AnimateEntity(D_us_80182328, self);
             self->ext.et_801D511C.unk82 -= 1;
+#if VERSION >= VER_BETA_HD
             if (!(self->ext.et_801D511C.unk82 & 0xf)) {
                 g_api.PlaySfx(SFX_NOISE_SWEEP_DOWN_A);
             }
+#endif
             if (self->ext.et_801D511C.unk82) {
                 self->scaleX -= 1;
                 return;
@@ -237,7 +273,9 @@ void func_us_801D511C(Entity* self) {
                 nextEntity->params = 1;
                 nextEntity->posY.i.hi += 0xC;
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_EXPLODE_B);
+#endif
             DestroyEntity(self);
 
             return;
@@ -301,7 +339,7 @@ void func_us_801D58FC(Entity* self) {
         self->hitboxOffY = -5;
         self->nextPart = self - 1;
 
-#if TARGET == TARGET_PSP
+#if TARGET == TARGET_PSP || VERSION < VER_BETA_HD
         break;
 #endif
 
@@ -392,7 +430,11 @@ void func_us_801D5BA4(Entity* self) {
         return;
 
     case 1:
+#if VERSION < VER_BETA_HD
+        MoveEntity();
+#else
         UnkCollisionFunc2(&D_us_801822DC);
+#endif
         self->velocityX =
             rsin(self->ext.et_801D5BA4.unk84) * self->ext.et_801D5BA4.unk88;
         self->velocityY =
