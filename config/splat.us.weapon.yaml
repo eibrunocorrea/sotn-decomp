@@ -583,7 +583,6 @@ segments:
     subsegments:
       - [0xCF000, .data, w_init]
       - [0xCF040, .data, w_029]
-      - [0xCF884, data, w_029]
       - [0xCFD50, .data, left_hand]
       - [0xCFD54, .rodata, w_029]
       - [0xCFDD8, c, w_029]
