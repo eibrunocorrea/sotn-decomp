@@ -1,9 +1,131 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "rno4.h"
 
-INCLUDE_ASM("st/rno4/nonmatchings/unk_48C84", func_us_801A071C_from_bo3);
+extern s16 D_us_80181094[];
+extern s16 D_us_80181190[];
+extern s16 D_us_801815DC;
+extern s16 D_us_801815E0[];
 
-INCLUDE_ASM("st/rno4/nonmatchings/unk_48C84", func_us_801A07CC_from_bo3);
+static void func_us_801A071C_from_bo3(void) {
+    s16* data;
+    s16* tileRects;
+    s16* surfaceLines;
+    s16 value;
+
+    data = D_us_801815E0;
+    tileRects = D_us_80181190;
+    surfaceLines = D_us_80181094;
+    data += 2;
+    tileRects += 0x6E;
+    surfaceLines += 0x70;
+
+    value = 0xD8 - D_us_801815DC;
+    if (value < 0x18) {
+        value = 0;
+    }
+    *data = value;
+    *tileRects = value;
+    *surfaceLines = value;
+    data += 4;
+    tileRects += 4;
+    surfaceLines += 5;
+
+    if (D_us_801815DC < 0xC0) {
+        value = 0xF0;
+    } else {
+        value = 0x1A8 - D_us_801815DC;
+    }
+    *data = value;
+    data += 4;
+    *data = value;
+    if (value > 0xE8) {
+        value = 0xE8;
+    }
+    *surfaceLines = value;
+    surfaceLines += 5;
+    *surfaceLines = value;
+    value++;
+    *tileRects = value;
+    tileRects += 4;
+    *tileRects = value;
+}
+
+extern s16 D_us_801DCF54;
+
+void func_us_801A07CC_from_bo3(Entity* self) {
+    Entity* player;
+
+    player = &PLAYER;
+    D_us_801DCF54 = 0;
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitInteractable);
+        if (D_us_801815DC) {
+            if (g_CastleFlags[SCYLLA_DEFEATED]) {
+                self->step = 5;
+            } else {
+                self->step = 3;
+            }
+        } else if (g_CastleFlags[SCYLLA_DEFEATED]) {
+            self->step = 6;
+        }
+        break;
+
+    case 1:
+        if (player->posX.i.hi >= 0x38) {
+            self->ext.timer.t = 0x10;
+            self->step++;
+        }
+        break;
+
+    case 2:
+        if (!--self->ext.timer.t) {
+            self->step++;
+        }
+        break;
+
+    case 3:
+        if (self->ext.timer.t) {
+            --self->ext.timer.t;
+        } else {
+            self->ext.timer.t = 3;
+            if (D_us_801815DC < 0xD0) {
+                D_us_801815DC++;
+                D_us_801DCF54 = -1;
+            } else {
+                self->ext.timer.t = 0x80;
+                self->step++;
+            }
+        }
+        func_us_801A071C_from_bo3();
+        break;
+
+    case 4:
+        if (!--self->ext.timer.t) {
+            g_CastleFlags[SCYLLA_DEFEATED] = 1;
+            self->step++;
+        }
+        break;
+
+    case 5:
+        if (self->ext.timer.t) {
+            --self->ext.timer.t;
+        } else {
+            self->ext.timer.t = 1;
+            if (D_us_801815DC > 0) {
+                D_us_801815DC--;
+                D_us_801DCF54 = 1;
+            } else {
+                self->step++;
+            }
+        }
+        func_us_801A071C_from_bo3();
+        break;
+
+    case 6:
+        break;
+    }
+}
 
 extern s16 D_us_801815F8[];
 
@@ -55,8 +177,6 @@ static void func_us_801C9048(s32 arg0) {
         tilePos += 0x50;
     }
 }
-
-extern s16 D_us_801815DC;
 
 void func_us_801C909C(Entity* self) {
     s16 screen_pos;
