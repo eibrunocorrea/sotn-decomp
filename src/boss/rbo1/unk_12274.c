@@ -1,13 +1,259 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "rbo1.h"
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_801923A8);
+typedef struct {
+    /* 0x0 */ s16 eArrayOffset;
+    /* 0x2 */ s16 eArrayParentOffset;
+    /* 0x4 */ u16 length;
+    /* 0x6 */ u16 animCurFrame;
+    /* 0x8 */ u16 zOffset;
+    /* 0xA */ u16 unkAC;
+} BeelzebubPart;
+
+extern s32 D_us_80180630;
+extern s32 D_us_80180634;
+extern BeelzebubPart D_us_8018063C[];
+extern s16 D_us_801806F0[];
+extern s16 D_us_8018070C[];
+extern unkStr_801CDD80 D_us_80180770[];
+extern unkStr_801CDD80 D_us_801807D0[];
+extern u8 D_us_80180840[];
+extern u8 D_us_8018088C[][4];
+extern u8 D_us_801808D0[];
+extern s32 g_BossMgrState;
+extern EInit g_EInitBeezelbub;
+
+void polarPlacePartsWithAngvel(s16* entOffsets);
+void func_801CDF1C(s16 entIndices[], unkStr_801CDD80* arg1, s32 arg2);
+void func_801CE1E8(s32 step);
+void polarPlacePartsList(s16* offsets);
+static void func_us_8019D260_from_rcen(void);
+
+void func_us_801923A8(Entity* self) {
+    Collider collider; // unused
+    BeelzebubPart* part;
+    Entity* entity;
+    Entity* prevEntity;
+    s16* indices;
+    u8* hitbox;
+    s32 value;
+    s32 y;
+    s32 i;
+
+    FntPrint("boss_life %x\n", D_us_80180630);
+    if (self->flags & FLAG_DEAD) {
+        if (self->step != 4) {
+            func_801CE1E8(4);
+        }
+    }
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitBeezelbub);
+        part = D_us_8018063C;
+        prevEntity = self;
+        self->animCurFrame = 0x14;
+        self->ext.beelzebub.prevHitPoints = self->hitPoints;
+        D_us_80180634 = 0;
+        D_us_80180630 = self->hitPoints;
+        hitbox = D_us_8018088C[0];
+        hitbox += D_us_801808D0[self->animCurFrame] * 4;
+        self->hitboxOffX = (s8)hitbox[0];
+        self->hitboxOffY = (s8)hitbox[1];
+        self->hitboxWidth = hitbox[2];
+        self->hitboxHeight = hitbox[3];
+        for (i = 0; part->eArrayOffset; part++, i++) {
+            entity = self + part->eArrayOffset;
+            CreateEntityFromCurrentEntity(E_UNK_17, entity);
+            entity->ext.GH_Props.length = part->length;
+            entity->ext.GH_Props.parent = self + part->eArrayParentOffset;
+            entity->ext.GH_Props.unkAC = part->unkAC;
+            entity->params = i;
+            entity->zPriority = self->zPriority + part->zOffset;
+            entity->nextPart = prevEntity;
+            prevEntity = entity;
+        }
+        self->nextPart = prevEntity;
+        entity = self + 24;
+        CreateEntityFromCurrentEntity(E_UNK_18, entity);
+        entity->ext.GH_Props.parent = self;
+        func_801CE1E8(1);
+        // fallthrough
+    case 1:
+        polarPlacePartsList(D_us_801806F0);
+        if (g_BossMgrState & BOSS_MGR_FIGHT_ON) {
+            func_801CE1E8(2);
+        }
+        break;
+
+    case 2:
+    case 3:
+        if (!self->ext.beelzebub.timer) {
+            g_api.PlaySfx(SFX_BEELZEBUB_FLY_BUZZ);
+            self->ext.beelzebub.timer = 0x180;
+            value = D_us_80180634 + 2;
+            for (i = 0; i < value; i++) {
+                entity = AllocEntity(&g_Entities[128], &g_Entities[152]);
+                if (entity != NULL) {
+                    CreateEntityFromCurrentEntity(E_UNK_19, entity);
+                    entity->params = i & 1;
+                    entity->ext.GH_Props.parent = self;
+                    entity->posY.i.hi = (i / 2) << 6;
+                    entity->rotate = (0x1000 / value) * i;
+                    if (i & 1) {
+                        entity->posX.i.hi = self->posX.i.hi + 0xC0;
+                    } else {
+                        entity->posX.i.hi = self->posX.i.hi - 0xC0;
+                    }
+                    entity->zPriority = self->zPriority;
+                }
+            }
+        }
+        indices = D_us_8018070C;
+        self->ext.beelzebub.timer--;
+        switch (self->step) {
+        case 2:
+            AnimateEntity(D_us_80180840, self);
+            func_801CDF1C(indices, D_us_801807D0, 0);
+            polarPlacePartsWithAngvel(indices);
+            polarPlacePartsList(D_us_801806F0);
+            if (self->hitFlags & 3) {
+                g_api.PlaySfx(SFX_BEELZEBUB_PAIN);
+                func_801CE1E8(3);
+            }
+            break;
+
+        case 3:
+            func_801CDF1C(indices, D_us_80180770, 0);
+            polarPlacePartsWithAngvel(indices);
+            polarPlacePartsList(D_us_801806F0);
+            if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+                func_801CE1E8(2);
+            }
+            break;
+        }
+        break;
+
+    case 4:
+        switch (self->step_s) {
+        case 0:
+            D_us_80180630 = -1;
+            self->hitboxState = 0;
+            g_BossMgrState |= BOSS_MGR_DEFEAT;
+            self->step_s++;
+            self->drawFlags |= ENTITY_ROTATE;
+            // fallthrough
+        case 1:
+            MoveEntity();
+            self->velocityY += FIX(1.0 / 64);
+            self->rotate += 1;
+            if (!(g_Timer & 7)) {
+                PlaySfxPositional(SFX_EXPLODE_A);
+            }
+            if (!(g_Timer & 3)) {
+                entity = AllocEntity(&g_Entities[80], &g_Entities[248]);
+                if (entity != NULL) {
+                    CreateEntityFromEntity(E_UNK_1D, self, entity);
+                    entity->posY.i.hi -= Random() & 0xF;
+                    entity->posX.i.hi += (Random() & 0x3F) - 0x20;
+                    entity->zPriority = self->zPriority + 1;
+                }
+                func_us_8019D260_from_rcen();
+            }
+            y = g_Tilemap.scrollY.i.hi + 0x18;
+            if (self->posY.i.hi + y > 0x1C0) {
+                self->ext.beelzebub.timer = 0x80;
+                PlaySfxPositional(SFX_BOSS_LARGE_FLAMES);
+                self->step_s++;
+            }
+            break;
+
+        case 2:
+            if (!(g_Timer & 7)) {
+                PlaySfxPositional(SFX_EXPLODE_A);
+                for (i = 0; i < 12; i++) {
+                    entity = AllocEntity(&g_Entities[80], &g_Entities[248]);
+                    if (entity != NULL) {
+                        CreateEntityFromEntity(E_UNK_1D, self, entity);
+                        entity->rotate = ((Random() & 0x7F) * 0x10) - 0x400;
+                        entity->zPriority = self->zPriority + 1;
+                        entity->params = 3;
+                    }
+                }
+            }
+            if (!--self->ext.beelzebub.timer) {
+                self->ext.beelzebub.timer = 0x40;
+                self->step_s++;
+            }
+            break;
+
+        case 3:
+            if (self->ext.beelzebub.timer < 0x30) {
+                self->animCurFrame = 0;
+            }
+            entity = AllocEntity(&g_Entities[80], &g_Entities[248]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_UNK_1D, self, entity);
+                entity->zPriority = self->zPriority + 1;
+                entity->params = 4;
+                entity->posY.i.hi += 0x10;
+            }
+            if (!--self->ext.beelzebub.timer) {
+                self->step_s++;
+            }
+            break;
+
+        case 4:
+            g_BossMgrState |= BOSS_MGR_TERMINATED;
+            break;
+        }
+        break;
+
+    case 0xFF:
+        FntPrint("charal %x\n", self->animCurFrame);
+        if (g_pads[1].pressed & PAD_SQUARE) {
+            if (self->params) {
+                break;
+            }
+            self->animCurFrame++;
+            self->params |= 1;
+        } else {
+            self->params = 0;
+        }
+        if (g_pads[1].pressed & PAD_CIRCLE) {
+            if (!self->step_s) {
+                self->animCurFrame--;
+                self->step_s |= 1;
+            }
+        } else {
+            self->step_s = 0;
+        }
+        break;
+    }
+
+    for (indices = D_us_801806F0; *indices;) {
+        entity = self + *indices++;
+        entity->ext.GH_Props.unkA8 = 0;
+    }
+
+    if (!(self->flags & FLAG_DEAD)) {
+        if (D_us_80180630 < 0) {
+            D_us_80180630 = 1;
+        }
+        if (D_us_80180630 != self->ext.beelzebub.prevHitPoints &&
+            self->step != 3) {
+            func_801CE1E8(3);
+        }
+        value = self->hitPoints - self->ext.beelzebub.prevHitPoints;
+        D_us_80180630 += value;
+        self->ext.beelzebub.prevHitPoints = self->hitPoints = D_us_80180630;
+    }
+}
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192C5C);
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80192F84);
 
-extern s32 g_BossMgrState;
 extern EInit D_us_801804AC;
 extern u8 D_us_80180854[];
 extern u8 D_us_80180860[];
@@ -297,7 +543,6 @@ void func_us_80193E24(Entity* self) {
 
 extern EInit D_us_801804D0;
 extern SpriteParts* D_us_801915F0[];
-static void func_us_8019D260_from_rcen(void);
 
 void func_us_80194108(Entity* self) {
     Entity* newEntity;
