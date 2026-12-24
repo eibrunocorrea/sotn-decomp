@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+s32 D_us_80181210[] = {
+    0x20, 0x40, 0x8000, 0x2000, 0x4000, 0x1000, 0x800, 0x200, 0x100, 0x20,
+    0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
+};
+u16 D_us_80181250[] = {
+    0x822F, 0x822F, 0x8220, 0x822F, 0x822F, 0x8220, 0x822F, 0x822F, 0x8220,
+    0x822F, 0x822E, 0x822F, 0x822E, 0x822F, 0x8220,
+};
+u16 D_us_80181270[] = {0x8220, 0x822B, 0x822C, 0x822D};
+s32 D_us_80181278 = 0;
+
 extern AnimationFrame D_us_80182008[];
 extern s32 D_us_801D11C8[];
 extern s32 D_us_801D1248[];
@@ -123,9 +134,6 @@ void CheckHighJumpInput(void) {
     }
 }
 
-extern s32 D_us_80181210[];
-extern u16 D_us_80181250[];
-extern u16 D_us_80181270[];
 extern AnimationFrame* D_us_80181F14[];
 extern AnimationFrame D_us_801820BC[];
 extern AnimationFrame D_us_801821E0[];
@@ -510,7 +518,6 @@ void func_us_801B5A14(s32 step) {
 typedef enum { THINK_STEP_INIT } ThinkStep;
 
 // RIC base = 0x800762D8
-extern s32 D_us_80181278;
 extern s32 D_us_801CF3C8; // Richter Think Step
 extern s32 D_us_801CF3CC; // Richter Think Step_s
 extern s32 D_us_801CF3D0;

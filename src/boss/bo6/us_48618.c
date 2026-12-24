@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
-extern s32 D_us_80182A0C[];
+s32 D_us_80182A0C[] = {0xF80, 0x100, 0x700, 0x880};
+s16 D_us_80182A1C[] = {0x400, 0x6AB, 0x955, 0xC00, 0xEAB, 0x1155};
+
 
 // same as RIC func_8016D9C4
 void func_us_801C8618(Entity* self) {
@@ -424,7 +426,6 @@ void RicEntityCrashBibleBeam(Entity* self) {
 }
 
 extern s32 D_us_801D10EC;
-extern s16 D_us_80182A1C[6];
 
 void RicEntityCrashBible(Entity* self) {
     Primitive* prim;

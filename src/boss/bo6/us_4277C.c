@@ -1,11 +1,43 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+s16 D_us_80182890[][6] = {
+    {2, -2, 0, -4, 0, 0},
+    {-3, -3, -1, 1, 2, 0},
+    {-4, -3, 2, -2, -2, 2},
+    {-1, 0, 0, -4, 3, 3},
+};
+s16 D_us_801828C0[] = {16, 0, -1, 0};
+s32 D_us_801828C8[] = {
+    0x1C, 0x0, 0x1C, 0x10, 0x1C, 0x20, 0x1C, 0x30, 0x3C, 0x0, 0x3C, 0x10, 0x3C,
+    0x20, 0x3C, 0x30,
+};
+u16 D_us_80182908[] = {
+    0x94A5, 0x98C6, 0x9CE7, 0xA108, 0xA529, 0xA94A, 0xAD6B, 0xB18C, 0xB5AD,
+    0xB9CE, 0xBDEF, 0xC210, 0xC631, 0xCA52, 0xCE73, 0xD294, 0xD6B5, 0xDAD6,
+    0xDEF7, 0xE318, 0xE318, 0xE318, 0xE318, 0xE318, 0xE318, 0xE318, 0xE318,
+    0xE318, 0xE318, 0xDEF7, 0xDAD6, 0xD6B5, 0xD294, 0xCE73, 0xCA52, 0xC631,
+    0xC210, 0xBDEF, 0xB9CE, 0xB5AD, 0xB18C, 0xAD6B, 0xA94A, 0xA529, 0xA108,
+    0x9CE7, 0x98C6, 0x94A5,
+};
+RECT D_us_80182968 = {0x301, 0x1F8, 0x30, 1};
+AnimationFrame anim_cross_boomerang[] = {
+    POSE(36, 1, 0), POSE(1, 2, 0), POSE(1, 3, 0), POSE(1, 4, 0), POSE(1, 5, 0),
+    POSE(1, 6, 0), POSE(1, 7, 0), POSE(1, 8, 0), POSE_LOOP(0),
+};
+s16 D_us_80182994[] = {9, 10, 11, 12};
+u8 D_us_8018299C[] = {
+    0x4F, 0x4F, 0x4F, 0x0, 0x4F, 0x4F, 0x4F, 0x0, 0x4F, 0x4F, 0x4F, 0x0, 0x3F,
+    0x3F, 0x5F, 0x0, 0x3F, 0x3F, 0x5F, 0x0, 0x3F, 0x3F, 0x5F, 0x0, 0x2F, 0x2F,
+    0x6F, 0x0, 0x2F, 0x2F, 0x6F, 0x0, 0x1F, 0x1F, 0x7F, 0x0, 0x1F, 0x1F, 0x7F,
+    0x0,
+};
+s16 D_us_801829C4[] = {-5, -9, -3, -13, -5, 1, -7, -1};
+
 void func_us_801C277C(void) {}
 
-void func_us_801C2784(void) {}
+void func_us_801C2784(Entity* self) {}
 
-extern s16 D_us_80182890[4][6];
 
 #define FAKEPRIM ((FakePrim*)prim)
 void RicEntitySubwpnHolyWaterBreakGlass(Entity* self) {
@@ -432,7 +464,6 @@ void RicEntitySubwpnHolyWater(Entity* self) {
 }
 
 extern EInit D_us_8018046C;
-extern s32 D_us_801828C8[];
 void RicEntitySubwpnHolyWaterFlame(Entity* self) {
     s16 sp10[5];
     s16 sp20[5];
@@ -585,8 +616,6 @@ void RicEntitySubwpnHolyWaterFlame(Entity* self) {
 }
 
 extern EInit D_us_8018049C;
-extern RECT D_us_80182968;
-extern u16 D_us_80182908[];
 
 void RicEntitySubwpnCrashCross(Entity* self) {
     s16 psp_s4;
@@ -701,7 +730,6 @@ void RicEntitySubwpnCrashCross(Entity* self) {
 extern EInit D_us_80180454;
 extern s16 D_us_801D10C8;
 
-extern AnimationFrame anim_cross_boomerang[];
 extern Point16 D_us_801D08C4[4][128];
 extern s32 D_us_801D10C4;
 
@@ -938,7 +966,6 @@ void func_us_801C488C(Entity* self) {
     }
 }
 
-extern s16 D_us_80182994[];
 
 void RicEntitySubwpnCrossTrail(Entity* self) {
     s16* temp;
@@ -1089,7 +1116,6 @@ void RicEntitySubwpnCrashCrossParticles(Entity* self) {
 }
 
 extern EInit D_us_80180478;
-extern u8 D_us_8018299C[];
 typedef enum { AXE_INIT, AXE_FLYING, AXE_BOUNCE } AxeSteps;
 void RicEntitySubwpnThrownAxe(Entity* self) {
     u8 rVal;
@@ -1515,7 +1541,6 @@ void RicEntityCrashAxe(Entity* self) {
 }
 
 extern s32 D_us_801D10CC;
-extern s16 D_us_801829C4[];
 
 void RicEntitySubwpnKnife(Entity* self) {
     Collider collider;

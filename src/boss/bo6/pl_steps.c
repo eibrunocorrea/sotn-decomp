@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+RECT D_us_8018127C = {0, 256, 32, 80};
+
 extern AnimationFrame D_us_801820BC[];
 extern AnimationFrame D_us_8018224C[];
 extern s32 D_us_80181278;
@@ -557,7 +559,6 @@ void RicStepHit(s32 damageEffect, u32 damageKind, s16 prevStep, s32 prevStepS) {
 }
 
 extern AnimationFrame D_us_801820CC[];
-extern RECT D_us_8018127C;
 extern u8 D_us_801CF3E8[0x1400]; // dead dissolve bitmap
 extern s16 D_us_801D07E8;
 extern s16 D_us_801D07EC;
