@@ -1321,7 +1321,81 @@ void func_us_801C34EC_from_no4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C37C8_from_no4);
+void func_us_801C37C8_from_no4(Entity* self) {
+    Primitive* prim;
+    s32 scrollX;
+    s32 scrollY;
+    s32 xOffset;
+    s32 primIndex;
+    s32 clut;
+
+    if (!self->step) {
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = 0;
+        primIndex = g_api.AllocPrimitives(PRIM_GT4, 1);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->ext.et_801C12B0.clut = 0;
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.et_801C12B0.prim = prim;
+        prim->tpage = 0xF;
+        prim->v0 = prim->v1 = 0x7F;
+        prim->v2 = prim->v3 = 1;
+        prim->priority = 0x9C;
+        prim->drawMode = DRAW_HIDE;
+    }
+
+    scrollX = (rand() & 0x1F) - 0x10;
+    D_us_80181094[40] = scrollX + 0xB30;
+    D_us_80181094[41] = 0x180 - scrollX;
+    D_us_80181094[36] = scrollX + 0x4C;
+    D_us_80181094[25] = scrollX + 0x7C0;
+    D_us_80181094[26] = 0x70 - scrollX;
+    D_us_80181094[21] = scrollX + 0x2B0;
+    self->ext.et_801C12B0.clut++;
+    if (self->ext.et_801C12B0.clut >= 0xE) {
+        self->ext.et_801C12B0.clut = 0;
+    }
+
+    clut = self->ext.et_801C12B0.clut + 0xA0;
+    prim = self->ext.et_801C12B0.prim;
+    scrollX = g_Tilemap.scrollX.i.hi;
+    scrollY = g_Tilemap.scrollY.i.hi;
+
+    if (scrollX < 0x898) {
+        xOffset = 0x828 - scrollX;
+        if (xOffset < 0x100) {
+            prim->u0 = prim->u2 = 0x11;
+            prim->u1 = prim->u3 = 0x80;
+        } else {
+            prim->drawMode = DRAW_HIDE;
+            return;
+        }
+    } else if (scrollX < 0xAE8) {
+        xOffset = 0xA78 - scrollX;
+        if (xOffset < 0x100) {
+            prim->u0 = prim->u2 = 0x80;
+            prim->u1 = prim->u3 = 0x11;
+        } else {
+            prim->drawMode = DRAW_HIDE;
+            return;
+        }
+    } else {
+        prim->drawMode = DRAW_HIDE;
+        return;
+    }
+
+    prim->clut = clut;
+    prim->x0 = prim->x2 = xOffset;
+    prim->x1 = prim->x3 = xOffset + 0x6F;
+    prim->y0 = prim->y1 = 0xD1 - scrollY;
+    prim->y2 = prim->y3 = prim->y0 + 0x7F;
+    prim->drawMode = DRAW_TPAGE | DRAW_UNK02 | DRAW_TRANSP;
+}
 
 void func_us_801C3A04_from_no4(Entity* self) {
     Primitive* prim;
