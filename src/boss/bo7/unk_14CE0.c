@@ -445,7 +445,7 @@ void func_us_80195AF0(Entity* self) {
         self->drawFlags = ENTITY_SCALEX | ENTITY_ROTATE;
         self->scaleX = 0x80;
         self->palette = D_us_801806E8[self->params];
-        self->rotate = -0x280;
+        self->rotate = ROT(-56.25);
         if (self->facingLeft) {
             angle = -0x180;
         }

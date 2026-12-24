@@ -1192,8 +1192,7 @@ void func_us_801C3160_from_no4(Entity* self) {
                     if (!params) {
                         randVal = rand() & 0x1F;
                         prim->y0 = yOffset - randVal;
-                        prim->x0 =
-                            ((rand() % 40) + 0x100 - scrollX) + randVal;
+                        prim->x0 = ((rand() % 40) + 0x100 - scrollX) + randVal;
                         LOW(prim->u1) = 0x20000;
                         prim->u0 = prim->v0 = 2;
                         LOW(prim->r2) = 0;

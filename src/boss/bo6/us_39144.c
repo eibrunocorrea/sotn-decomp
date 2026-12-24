@@ -742,9 +742,8 @@ bool RicCheckInput(s32 checks) {
         velYChange = FIX(28.0 / 128);
     }
     if (checks & CHECK_GRAVITY_JUMP) {
-        if (RIC.velocityY < FIX(3.0 / 8) &&
-            RIC.velocityY > FIX(-1.0 / 8) && !(g_Ric.unk44 & 0x20) &&
-            (g_Ric.padPressed & PAD_CROSS)) {
+        if (RIC.velocityY < FIX(3.0 / 8) && RIC.velocityY > FIX(-1.0 / 8) &&
+            !(g_Ric.unk44 & 0x20) && (g_Ric.padPressed & PAD_CROSS)) {
             // Note that 5.6 is precisely 1/5 of 28.
             velYChange = FIX(5.6 / 128);
         } else {
@@ -752,8 +751,7 @@ bool RicCheckInput(s32 checks) {
         }
     }
     if (checks & CHECK_GRAVITY_HIT) {
-        if (RIC.velocityY < FIX(3.0 / 8) &&
-            RIC.velocityY > FIX(-1.0 / 8)) {
+        if (RIC.velocityY < FIX(3.0 / 8) && RIC.velocityY > FIX(-1.0 / 8)) {
             velYChange = FIX(14.0 / 128);
         } else {
             velYChange = FIX(28.0 / 128);
@@ -775,15 +773,13 @@ bool RicCheckInput(s32 checks) {
                 if (g_Ric.unk44 & 8) {
                     RicSetCrouch(3, RIC.velocityX);
                     g_api.PlaySfx(SFX_STOMP_SOFT_A);
-                    RicCreateEntFactoryFromEntity(
-                        g_CurrentEntity, 0, 0);
+                    RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                     return true;
                 }
                 if (RIC.velocityY > FIX(6.875)) {
                     RicSetCrouch(1, 0);
                     g_api.PlaySfx(SFX_STOMP_SOFT_A);
-                    RicCreateEntFactoryFromEntity(
-                        g_CurrentEntity, 0, 0);
+                    RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                 } else if (g_Ric.padPressed & (PAD_LEFT | PAD_RIGHT)) {
                     if (g_Ric.unk44 & 0x10) {
                         func_us_801B9D74();
@@ -799,16 +795,14 @@ bool RicCheckInput(s32 checks) {
                     RIC.step = PL_S_CROUCH;
                     RIC.anim = D_us_80182130;
                     g_api.PlaySfx(SFX_STOMP_HARD_B);
-                    RicCreateEntFactoryFromEntity(
-                        g_CurrentEntity, 0, 0);
+                    RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                 } else {
                     RIC.step = PL_S_STAND;
                     RIC.anim = D_us_80182110;
                     if (!(g_Ric.unk44 & 8)) {
                         RIC.velocityX = 0;
                     } else {
-                        RicCreateEntFactoryFromEntity(
-                            g_CurrentEntity, 0, 0);
+                        RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                         g_api.PlaySfx(SFX_STOMP_HARD_B);
                     }
                 }
@@ -820,16 +814,14 @@ bool RicCheckInput(s32 checks) {
                     RIC.step = PL_S_CROUCH;
                     RIC.anim = D_us_801822C0;
                     g_api.PlaySfx(SFX_STOMP_SOFT_A);
-                    RicCreateEntFactoryFromEntity(
-                        g_CurrentEntity, 0, 0);
+                    RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                 } else {
                     RIC.step = PL_S_STAND;
                     RIC.anim = D_us_801822B8;
                     if (!(g_Ric.unk44 & 8)) {
                         RIC.velocityX = 0;
                     } else {
-                        RicCreateEntFactoryFromEntity(
-                            g_CurrentEntity, 0, 0);
+                        RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                         g_api.PlaySfx(SFX_STOMP_SOFT_A);
                     }
                 }
@@ -839,8 +831,7 @@ bool RicCheckInput(s32 checks) {
             case 3:
                 if ((RIC.velocityY > FIX(6.875)) || (g_Ric.unk44 & 8)) {
                     g_api.PlaySfx(SFX_STOMP_SOFT_A);
-                    RicCreateEntFactoryFromEntity(
-                        g_CurrentEntity, 0, 0);
+                    RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
                 }
                 RIC.velocityY = 0;
                 if (!(g_Ric.unk44 & 8)) {
@@ -859,8 +850,7 @@ bool RicCheckInput(s32 checks) {
                 RicSetDeadPrologue();
                 return true;
             } else {
-                RicCreateEntFactoryFromEntity(
-                    g_CurrentEntity, 0, 0);
+                RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
             }
             return true;
         }
@@ -900,8 +890,7 @@ bool RicCheckInput(s32 checks) {
     if (checks & CHECK_SLIDE &&
         !(RIC.facingLeft == 0 &&
           g_Player.colFloor[2].effects & EFFECT_UNK_8000) &&
-        !(RIC.facingLeft &&
-          g_Player.colFloor[3].effects & EFFECT_UNK_8000) &&
+        !(RIC.facingLeft && g_Player.colFloor[3].effects & EFFECT_UNK_8000) &&
         (RIC.posX.i.hi < (u8)-4 || RIC.facingLeft != 0) &&
         (RIC.posX.i.hi >= 5 || !RIC.facingLeft) &&
         g_Ric.padPressed & PAD_DOWN && g_Ric.padTapped & PAD_CROSS) {

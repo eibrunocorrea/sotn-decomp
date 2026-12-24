@@ -183,7 +183,7 @@ void func_us_801A7340(Entity* self) {
             self->opacity--;
         } else {
             self->step = 7;
-            self->palette = 0x15F;
+            self->palette = PAL_FILL_WHITE;
             self->blendMode = BLEND_SUB | BLEND_TRANSP;
             self->opacity = 0x60;
         }

@@ -121,8 +121,7 @@ extern AnimationFrame D_us_801822C8[];
 void RicStepJump(void) {
     s32 facing;
 
-    if ((g_Ric.vram_flag & TOUCHING_CEILING) &&
-        (RIC.velocityY < FIX(-1))) {
+    if ((g_Ric.vram_flag & TOUCHING_CEILING) && (RIC.velocityY < FIX(-1))) {
         RIC.velocityY = FIX(-0.25);
         g_Ric.unk44 |= 0x20;
     }
@@ -143,8 +142,8 @@ void RicStepJump(void) {
             g_Ric.unk44 &= ~4;
         } else {
             g_Ric.unk44 &= ~0x10;
-            if ((RIC.pose < 2) && !(g_Ric.unk44 & 8) &&
-                (g_Ric.unk44 & 4) && (g_Ric.padTapped & PAD_CROSS)) {
+            if ((RIC.pose < 2) && !(g_Ric.unk44 & 8) && (g_Ric.unk44 & 4) &&
+                (g_Ric.padTapped & PAD_CROSS)) {
                 RicSetAnimation(D_us_801820E4);
                 RicSetSpeedX(FIX(-1.5));
                 RIC.velocityY = FIX(-2.625);
@@ -507,8 +506,7 @@ void RicStepHit(s32 damageEffect, u32 damageKind, s16 prevStep, s32 prevStepS) {
         }
         break;
     case 1:
-        if ((g_Ric.vram_flag & TOUCHING_CEILING) &&
-            (RIC.velocityY < FIX(-1))) {
+        if ((g_Ric.vram_flag & TOUCHING_CEILING) && (RIC.velocityY < FIX(-1))) {
             RIC.velocityY = FIX(-1);
         }
         if (RicCheckInput(

@@ -176,7 +176,7 @@ void func_us_80195C50(Entity* self) {
     prim->drawMode = DRAW_UNK_800;
 
     prim = self->ext.prim;
-    self->rotate += 0x100;
+    self->rotate += ROT(22.5);
     if (D_us_80180848 & 4) {
         PrimDecreaseBrightness(prim, 4);
     } else {

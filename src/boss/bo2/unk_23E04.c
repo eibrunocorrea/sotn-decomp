@@ -147,7 +147,7 @@ void func_us_801A3E04(Entity* self) {
         if (minotaur->ext.minotaur.isReady &&
             werewolf->ext.werewolfBoss.isReady) {
             move = D_us_80180AB4;
-        move += self->ext.minotaur.moveAway;
+            move += self->ext.minotaur.moveAway;
             if (move->werewolfStep == 0xE && move->minotaurStep == 0xC) {
                 temp = minotaur->posX.i.hi - werewolf->posX.i.hi;
                 if (abs(temp) < 0x40) {
