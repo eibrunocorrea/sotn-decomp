@@ -37,7 +37,20 @@ typedef struct EntityPrim {
 } EntityPrim; /* size=0x34 */
 
 extern EInit g_EInitParticle;
-extern Point32 D_us_80181758[];
+// clang-format off
+static Point32 D_us_80181758[] = {
+    {FIX(-2), FIX(-0.5)},
+    {FIX(-1.875), FIX(-1.5)},
+    {FIX(-2.25), FIX(-1.25)},
+    {FIX(-1.75), FIX(-1.125)},
+    {FIX(-1.875), FIX(-1.125)},
+    {FIX(-2), FIX(-1)},
+    {FIX(-2.125), FIX(-1.25)},
+    {FIX(0), FIX(0)},
+};
+// unused
+static u16 D_us_80181798[] = {0x13F, 0x11F, 0x0FF, 0x0DF, 0x320, 0x300, 0x2E0, 0x2C0};
+// clang-format on
 
 void func_us_801BA164_from_cat(Entity* self) {
     EntityPrim* prim;
@@ -121,9 +134,9 @@ void func_us_801BA164_from_cat(Entity* self) {
 }
 
 extern EInit D_us_80180A68;
-extern s32 D_us_801817B8;
-extern u16 D_us_801817A8[];
-extern u16 D_us_801817B0[];
+static u16 D_us_801817A8[] = {0x051E, 0x001D, 0x001D, 0x001D};
+static u16 D_us_801817B0[] = {0x0025, 0x0000, 0x0000, 0x0000};
+s32 D_us_801817B8 = 0;
 
 void func_us_80199A58(Entity* self) {
     Collider collider;
