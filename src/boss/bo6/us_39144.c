@@ -1245,7 +1245,33 @@ Entity* RicCreateEntFactoryFromEntity(
 
 INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", RicEntityFactory);
 
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BC2F0);
+extern EInit D_us_8018043C;
+
+void func_us_801BC2F0(Entity* self) {
+    if (RIC.step != PL_S_SLIDE) {
+        DestroyEntity(self);
+    } else {
+        self->posX.i.hi = RIC.posX.i.hi;
+        self->posY.i.hi = RIC.posY.i.hi;
+        self->facingLeft = RIC.facingLeft;
+        if (self->step == 0) {
+            InitializeEntity(D_us_8018043C);
+            self->flags = FLAG_UNK_10000000 | FLAG_POS_CAMERA_LOCKED;
+            self->hitboxOffX = 0x14;
+            self->hitboxOffY = 0xC;
+            self->hitboxWidth = self->hitboxHeight = 9;
+            self->step = 1;
+            self->ext.subweapon.timer = self->hitboxState;
+        }
+        self->hitboxState = self->ext.subweapon.timer;
+        if (RIC.pose < 2) {
+            self->hitboxState = 0;
+        }
+        if (RIC.pose > 7) {
+            DestroyEntity(self);
+        }
+    }
+}
 
 extern EInit D_us_80180448;
 
