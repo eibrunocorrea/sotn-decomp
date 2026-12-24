@@ -1092,6 +1092,123 @@ void func_us_8019943C(Entity* self) {
 
 INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_8019953C);
 
-INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_801BA164_from_cat);
+typedef struct EntityPrim {
+    struct EntityPrim* next;
+#if TARGET == TARGET_PSP || defined(PLATFORM_PSYZ)
+    u_long dummy;
+#endif
+    /* 0x04 */ u8 r0;
+    /* 0x05 */ u8 g0;
+    /* 0x06 */ u8 b0;
+    /* 0x07 */ u8 type;
+    /* 0x08 */ s16 x0;
+    /* 0x0A */ s16 y0;
+    /* 0x0C */ u8 u0;
+    /* 0x0D */ u8 v0;
+    /* 0x0E */ u16 clut;
+    /* 0x10 */ f32 posX;
+    /* 0x14 */ f32 posY;
+    /* 0x18 */ u8 u1;
+    /* 0x19 */ u8 v1;
+    /* 0x1A */ u16 tpage;
+    /* 0x1C */ f32 velocityX;
+    /* 0x20 */ f32 velocityY;
+    /* 0x24 */ u8 u2;
+    /* 0x25 */ u8 v2;
+    /* 0x26 */ u16 priority;
+    /* 0x28 */ u8 r3;
+    /* 0x29 */ u8 g3;
+    /* 0x2A */ u8 b3;
+    /* 0x2B */ u8 p3;
+    /* 0x2C */ s16 x3;
+    /* 0x2E */ s16 y3;
+    /* 0x30 */ u8 u3;
+    /* 0x31 */ u8 v3;
+    /* 0x32 */ u16 drawMode;
+} EntityPrim; /* size=0x34 */
+
+extern EInit g_EInitParticle;
+extern Point32 D_us_80181758[];
+
+void func_us_801BA164_from_cat(Entity* self) {
+    EntityPrim* prim;
+    s32 var_s1;
+    s32 i;
+    s32 var_s3;
+    s16 posX;
+    s16 posY;
+    s32 primIndex;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitParticle);
+        self->ext.et_801BA164.unk80 = 0x40;
+        primIndex = g_api.func_800EDB58(PRIM_TILE_ALT, 8);
+        if (primIndex != -1) {
+            self->flags |= FLAG_HAS_PRIMS;
+            self->primIndex = primIndex;
+            prim = (EntityPrim*)&g_PrimBuf[primIndex];
+            self->ext.et_801BA164.prim = (Primitive*)prim;
+            i = 0;
+            while (prim->next != NULL) {
+                prim->u0 = 2;
+                prim->v0 = 2;
+                prim->x0 = self->posX.i.hi;
+                prim->y0 = self->posY.i.hi;
+                prim->r0 = 0x60;
+                prim->g0 = 0x40;
+                prim->b0 = 0x60;
+                prim->velocityX.val = D_us_80181758[i].x;
+                prim->velocityY.val = D_us_80181758[i].y;
+                if (self->params & 0x10) {
+                    var_s3 = prim->velocityX.val;
+                    prim->velocityX.val = prim->velocityY.val;
+                    prim->velocityY.val = -var_s3;
+                }
+                if (self->params & 1) {
+                    prim->velocityX.val = -prim->velocityX.val;
+                }
+                prim->posX.val = 0;
+                prim->posY.val = 0;
+                prim->priority = self->zPriority;
+                prim->drawMode = DRAW_DEFAULT;
+                i++;
+                prim = prim->next;
+            }
+            prim->u0 = prim->v0 = 0;
+            prim->x0 = prim->y0 = 0;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_UNK02;
+        } else {
+            DestroyEntity(self);
+            break;
+        }
+        // fallthrough
+    case 1:
+        posX = self->posX.i.hi;
+        posY = self->posY.i.hi;
+        prim = (EntityPrim*)self->ext.et_801BA164.prim;
+        while (prim->next != NULL) {
+            var_s1 = (prim->posX.i.hi << 0x10) + prim->posX.i.lo;
+            var_s1 += prim->velocityX.val;
+            prim->posX.val = var_s1;
+            prim->x0 = posX + prim->posX.i.hi;
+            var_s1 = (prim->posY.i.hi << 0x10) + prim->posY.i.lo;
+            var_s1 += prim->velocityY.val;
+            prim->posY.val = var_s1;
+            prim->y0 = posY + prim->posY.i.hi;
+            prim->velocityY.val += 0x1000;
+            prim = prim->next;
+        }
+        prim->u0 = prim->v0 = 0;
+        prim->x0 = prim->y0 = 0;
+        prim->priority = self->zPriority;
+        prim->drawMode = DRAW_UNK02;
+        if (!--self->ext.et_801BA164.unk80) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("boss/rbo8/nonmatchings/unk_15868", func_us_80199A58);
