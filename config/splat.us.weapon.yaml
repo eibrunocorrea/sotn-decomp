@@ -814,7 +814,6 @@ segments:
     subsegments:
       - [0x12A000, .data, w_init]
       - [0x12A040, .data, w_042]
-      - [0x12A3E4, data, w_042]
       - [0x12A75C, .data, left_hand]
       - [0x12A760, .rodata, w_042]
       - [0x12AB04, c, w_042]
