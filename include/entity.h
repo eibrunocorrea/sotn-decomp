@@ -4976,10 +4976,21 @@ typedef struct {
     /* 0x8C */ u32 : 32;
     /* 0x90 */ s16 unk90;
     /* 0x92 */ s16 unk92;
-    /* 0x94 */ u32 : 32;
-    /* 0x98 */ u16 : 16;
+    /* 0x94 */ s16 unk94;
+    /* 0x96 */ u16 : 16;
+    /* 0x98 */ u8 unk98;
+    /* 0x99 */ u8 unk99;
     /* 0x9A */ u8 : 8;
     /* 0x9B */ u8 unk9B;
+    /* 0x9C */ Primitive* unk9C;
+    /* 0xA0 */ u32 : 32;
+    /* 0xA4 */ u32 : 32;
+    /* 0xA8 */ u8 unkA8;
+    /* 0xA9 */ u8 unkA9;
+    /* 0xAA */ u8 unkAA;
+    /* 0xAB */ u8 : 8;
+    /* 0xAC */ u8 unkAC;
+    /* 0xAD */ u8 unkAD;
 } ET_801B365C;
 
 typedef struct {
@@ -5018,6 +5029,30 @@ typedef struct {
 typedef struct {
     /* 0x7C */ Primitive* prim;
     /* 0x80 */ s16 unk80;
+    /* 0x82 */ u16 : 16;
+    /* 0x84 */ u8 unk84;
+    /* 0x85 */ u8 : 8;
+    /* 0x86 */ u16 : 16;
+    /* 0x88 */ s16 unk88;
+    /* 0x8A */ u16 : 16;
+    /* 0x8C */ u32 : 32;
+    /* 0x90 */ u32 : 32;
+    /* 0x94 */ s16 unk94;
+    /* 0x96 */ u16 : 16;
+    /* 0x98 */ u32 : 32;
+    /* 0x9C */ u32 : 32;
+    /* 0xA0 */ u32 : 32;
+    /* 0xA4 */ u32 : 32;
+    /* 0xA8 */ u8 unkA8;
+    /* 0xA9 */ u8 unkA9;
+    /* 0xAA */ u16 : 16;
+    /* 0xAC */ u8 : 8;
+    /* 0xAD */ u8 unkAD;
+} ET_801B551C;
+
+typedef struct {
+    /* 0x7C */ Primitive* prim;
+    /* 0x80 */ s16 unk80;
     /* 0x82 */ s16 unk82;
     /* 0x84 */ s16 unk84;
     /* 0x86 */ s16 unk86;
@@ -5035,6 +5070,16 @@ typedef struct {
     /* 0x98 */ u16 : 16;
     /* 0x9A */ u8 unk9A;
 } ET_801B6CA4;
+
+typedef struct {
+    /* 0x7C */ Primitive* prim;
+    /* 0x80 */ u32 : 32;
+    /* 0x84 */ u32 : 32;
+    /* 0x88 */ u32 : 32;
+    /* 0x8C */ u32 : 32;
+    /* 0x90 */ u32 : 32;
+    /* 0x94 */ s16 timer;
+} ET_801B76E4;
 
 typedef struct {
     /* 0x7C */ Primitive* prim;
@@ -5571,7 +5616,9 @@ typedef union { // offset=0x7C
     ET_801B365C et_801B365C;
     ET_801B619C et_801B619C;
     ET_801B5470 et_801B5470;
+    ET_801B551C et_801B551C;
     ET_801B6CA4 et_801B6CA4;
+    ET_801B76E4 et_801B76E4;
     ET_801B7CC8 et_801B7CC8;
     ET_SpectralSwordRdai spectralSwordRdai;
     ET_BlackPanther blackPanther;
