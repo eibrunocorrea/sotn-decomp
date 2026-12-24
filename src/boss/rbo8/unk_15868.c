@@ -935,7 +935,7 @@ void func_us_80197B1C(Entity* self) {
     Entity* ent;
     s8* hitbox;
     s16 angle;
-    s16 angle2;
+    s16 spawnAngle;
     s32 length;
     s32 offY;
 
@@ -984,12 +984,12 @@ void func_us_80197B1C(Entity* self) {
                     ent->rotate = self->rotate;
                     ent->facingLeft = self->facingLeft;
                     length = self->ext.galamoth.length;
-                    angle2 = self->ext.galamoth.rotate;
+                    spawnAngle = self->ext.galamoth.rotate;
                     if (self->facingLeft) {
-                        angle2 = -angle2;
+                        spawnAngle = -spawnAngle;
                     }
-                    ent->posX.val -= (-length * rsin(angle2)) << 4;
-                    ent->posY.val += (-length * rcos(angle2)) << 4;
+                    ent->posX.val -= (-length * rsin(spawnAngle)) << 4;
+                    ent->posY.val += (-length * rcos(spawnAngle)) << 4;
                     if (self->ext.galamoth.unk8E) {
                         ent->rotate += ROT(180);
                     }
@@ -1025,12 +1025,12 @@ void func_us_80197B1C(Entity* self) {
                     ent->rotate = self->ext.galamoth.rotate;
                     ent->facingLeft = self->facingLeft;
                     length = self->ext.galamoth.length;
-                    angle2 = self->ext.galamoth.rotate;
+                    spawnAngle = self->ext.galamoth.rotate;
                     if (self->facingLeft) {
-                        angle2 = -angle2;
+                        spawnAngle = -spawnAngle;
                     }
-                    ent->posX.val -= (-length * rsin(angle2)) << 4;
-                    ent->posY.val += (-length * rcos(angle2)) << 4;
+                    ent->posX.val -= (-length * rsin(spawnAngle)) << 4;
+                    ent->posY.val += (-length * rcos(spawnAngle)) << 4;
                     if (self->ext.galamoth.unk8E) {
                         ent->rotate += ROT(180);
                     }
