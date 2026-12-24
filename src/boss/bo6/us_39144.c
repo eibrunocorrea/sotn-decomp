@@ -1522,7 +1522,85 @@ void func_us_801BC5C8(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BC678);
+extern s16 D_us_80181878[];
+extern s32 D_us_80181884[];
+extern s16 D_us_8018189C[];
+extern AnimationFrame D_us_801818A8[];
+
+void func_us_801BC678(Entity* self) {
+    s16 posX;
+
+    s16 paramsHi = self->params >> 8;
+    s16 paramsLo = self->params & 0xFF;
+
+    switch (self->step) {
+    case 0:
+        self->animSet = ANIMSET_DRA(5);
+        self->anim = D_us_801818A8;
+        self->zPriority = RIC.zPriority + 2;
+        self->flags = FLAG_UNK_20000000 | FLAG_POS_CAMERA_LOCKED;
+        self->blendMode = BLEND_TRANSP | BLEND_ADD;
+        self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY | ENTITY_OPACITY;
+        self->opacity = 0x60;
+        posX = D_us_80181878[paramsLo];
+        if (paramsHi == 0) {
+            posX += 6;
+        }
+        if (paramsHi == 1) {
+            posX -= 8;
+        }
+        if (paramsHi == 2) {
+            posX -= 6;
+        }
+        if (paramsHi == 5) {
+            posX = -6;
+        }
+        if (paramsHi == 3) {
+            self->posY.i.hi -= 8;
+        }
+        if (paramsHi == 4) {
+            DestroyEntity(self);
+            return;
+        }
+        if (paramsHi == 1) {
+            if (g_Ric.vram_flag & TOUCHING_ANY_SLOPE) {
+                posX /= 2;
+            }
+        }
+        if (self->facingLeft) {
+            posX = -posX;
+        }
+        self->posX.i.hi += posX;
+        self->posY.i.hi += 0x18;
+        self->scaleX = D_us_8018189C[paramsLo] + 0x40;
+        self->velocityY = D_us_80181884[paramsLo];
+        if (paramsHi == 1) {
+            self->velocityY = FIX(-0.25);
+            RicSetSpeedX(FIX(-0.1875));
+            self->scaleX = D_us_8018189C[1] + 0x40;
+        }
+        if (paramsHi == 5) {
+            self->velocityY = D_us_80181884[4 - paramsLo * 2];
+        }
+        if (paramsHi == 2) {
+            self->velocityY = FIX(-0.5);
+            RicSetSpeedX(FIX(-0.1875));
+            self->scaleX = D_us_8018189C[1] + 0x40;
+        }
+        self->scaleY = self->scaleX;
+        self->step++;
+        break;
+    case 1:
+        self->opacity -= 2;
+        self->posY.val += self->velocityY;
+        self->posX.val += self->velocityX;
+        if (self->poseTimer < 0) {
+            DestroyEntity(self);
+            return;
+        }
+        break;
+    }
+}
 
 extern unkStr_8011E4BC* D_us_801819AC[];
 extern s32 D_us_801D11C8[];
