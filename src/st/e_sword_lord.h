@@ -45,7 +45,9 @@ static u8 func_us_801CF57C(u8 step, Primitive* prim) {
         prim->drawMode =
             DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
         UnkPrimHelper(prim);
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
+#endif
         step++;
         /* fallthrough */
     case 1:
@@ -104,7 +106,9 @@ void EntitySwordLord(Entity* self) {
     s16 xDistance;
 
     if ((self->flags & FLAG_DEAD) && self->step < 6) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SWORD_LORD_DEATH);
+#endif
         self->hitboxState = 0;
         (self + 1)->hitboxState = 0;
         self->pose = 0;
@@ -214,7 +218,9 @@ void EntitySwordLord(Entity* self) {
             self->step = 3;
         }
         if (self->animCurFrame == 9 && !self->step_s) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_SWORD_LORD_SWIPE_ATTACK);
+#endif
             PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
             if (self->facingLeft) {
                 self->velocityX = FIX(-4.0);
@@ -259,9 +265,11 @@ void EntitySwordLord(Entity* self) {
             self->step = 3;
         }
         if (self->animCurFrame == 19 && self->step_s) {
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer) {
                 PlaySfxPositional(SFX_STOMP_HARD_E);
             }
+#endif
             if (self->facingLeft) {
                 EntityExplosionVariantsSpawner(self, 2, 1, 8, 30, 0, 4);
             } else {
@@ -287,8 +295,10 @@ void EntitySwordLord(Entity* self) {
                     EntityExplosionVariantsSpawner(self, 5, 3, 16, 30, 0, -4);
                 }
                 PlaySfxPositional(SFX_SWORD_LORD_STAB_ATTACK);
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_WEAPON_SWISH_B);
                 PlaySfxPositional(SFX_STOMP_HARD_D);
+#endif
                 self->ext.swordLord.unk7E = true;
             }
         }
@@ -315,6 +325,9 @@ void EntitySwordLord(Entity* self) {
                 }
                 self->pose = 0;
                 self->poseTimer = 0;
+#if VERSION < VER_BETA_HD
+                PlaySfxPositional(SFX_SWORD_LORD_DEATH);
+#endif
                 self->step_s++;
             }
             break;
@@ -333,12 +346,14 @@ void EntitySwordLord(Entity* self) {
             }
 
         case 2:
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer && self->pose == 1) {
                 PlaySfxPositional(SFX_ANIME_SWORD_B);
             }
+#endif
             if (AnimateEntity(anim4, self) == 0) {
                 s8 = 0;
-#ifdef STAGE_IS_NZ1
+#if defined(STAGE_IS_NZ1) || defined(STAGE_IS_TE3)
                 tempEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (tempEntity != NULL) {
                     CreateEntityFromEntity(E_VANDAL_SWORD, self, tempEntity);

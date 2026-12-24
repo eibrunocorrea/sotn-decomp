@@ -138,9 +138,11 @@ void EntityMalachi(Entity* self) {
             break;
         case 3:
             AnimateEntity(anim_flying, self);
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer && self->pose == 1) {
                 PlaySfxPositional(SFX_WING_FLAP_A);
             }
+#endif
             yVar = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
             yVar -= self->ext.malachi.flightHeight;
             if (yVar == 0) {
@@ -155,9 +157,11 @@ void EntityMalachi(Entity* self) {
             break;
         case 4:
             AnimateEntity(anim_flying, self);
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer && self->pose == 1) {
                 PlaySfxPositional(SFX_WING_FLAP_A);
             }
+#endif
             coll = UnkCollisionFunc2(sensors1);
             if (coll & 0x80) {
                 self->facingLeft ^= 1;
@@ -257,15 +261,19 @@ void EntityMalachi(Entity* self) {
             other->pose = 0;
             other->poseTimer = 0;
             self->ext.malachi.timer = 0x80;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_MAGIC_NOISE_SWEEP);
+#endif
             self->step_s++;
             /* fallthrough */
         case 1:
             if (self->ext.malachi.fly_to_shoot) {
                 AnimateEntity(anim_flying, self);
+#if VERSION >= VER_BETA_HD
                 if (!self->poseTimer && self->pose == 1) {
                     PlaySfxPositional(SFX_WING_FLAP_A);
                 }
+#endif
             }
             if (!--self->ext.malachi.timer) {
                 self->ext.malachi.shootCooldown = 0x180;
@@ -328,7 +336,9 @@ void EntityMalachi(Entity* self) {
             prim->drawMode = DRAW_DEFAULT;
             drawEnv = g_CurrentBuffer->draw;
             drawEnv.isbg = 1;
+#if VERSION >= VER_BETA_HD
             drawEnv.r0 = drawEnv.g0 = drawEnv.b0 = 0;
+#endif
             if (self->params) {
                 yVar = 0x180;
             } else {
@@ -447,7 +457,9 @@ void EntityMalachi(Entity* self) {
             xVar = Random() & 0x3F;
             yVar = self->ext.malachi.flightHeight;
             if (!(g_Timer & 0xF)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                 other = AllocEntity(&g_Entities[64], &g_Entities[256]);
                 if (other != NULL) {
                     CreateEntityFromCurrentEntity(E_EXPLOSION, other);
@@ -553,7 +565,9 @@ void EnittyMalachiShooter(Entity* self) {
         case 1:
             AnimateEntity(anim_skull_hexagram_flash, self);
             if (!--self->ext.malachi.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_A);
+#endif
                 other = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (other != NULL) {
                     CreateEntityFromEntity(E_MALACHI_BALL, self, other);
@@ -616,8 +630,10 @@ void EntityMalachiBall(Entity* self) {
             } else {
                 self->velocityX = FIX(-0.625);
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_MALACHI_ROLLING_ORB);
             self->ext.malachi.timer = 0;
+#endif
             self->step++;
         }
         break;
@@ -629,10 +645,12 @@ void EntityMalachiBall(Entity* self) {
         } else {
             self->palette = D_us_80180910[3] + 1;
         }
+#if VERSION >= VER_BETA_HD
         self->ext.malachi.timer++;
         if (!(self->ext.malachi.timer & 0x3F)) {
             PlaySfxPositional(SFX_MALACHI_ROLLING_ORB);
         }
+#endif
         other = AllocEntity(&g_Entities[224], &g_Entities[256]);
         if (other != NULL) {
             CreateEntityFromEntity(E_MALACHI_BALL_WISP, self, other);
@@ -671,7 +689,11 @@ void EntityMalachiBallWisp(Entity* self) {
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitParticle);
+#if VERSION < VER_BETA_HD
+        self->animSet = ANIMSET_OVL(2);
+#else
         self->animSet = 0xE;
+#endif
         self->unk5A = 0x5C;
         self->palette = 0x2EE;
         self->drawFlags = ENTITY_ROTATE | ENTITY_SCALEX;

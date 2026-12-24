@@ -231,7 +231,9 @@ void EntitySalome(Entity* self) {
         // 0 = skull, 1 = cat
         self->ext.salome.thrownObject = Random() & 1;
         self->ext.salome.attackTimer = 0x30;
+#if VERSION >= VER_BETA_HD
         self->zPriority = 0xAA;
+#endif
 
         // Spawn the magical shield entity
         entity = self + 1;
@@ -246,6 +248,9 @@ void EntitySalome(Entity* self) {
         entity->params = 1;
 
         SetStep(IDLE);
+#if VERSION < VER_BETA_HD
+        break;
+#endif
         // fallthrough
     case IDLE:
         switch (self->step_s) {
@@ -325,7 +330,9 @@ void EntitySalome(Entity* self) {
                         entity->posX.i.hi -= 0x1C;
                     }
                     entity->posY.i.hi += 4;
+#if VERSION >= VER_BETA_HD
                     entity->zPriority = self->zPriority + 1;
+#endif
                 }
             }
             self->ext.salome.attackTimer = 0x30;
@@ -375,7 +382,9 @@ void EntitySalome(Entity* self) {
                         CreateEntityFromEntity(E_SALOME_SKULL, self, entity);
                     }
 
+#if VERSION >= VER_BETA_HD
                     entity->zPriority = self->zPriority + 1;
+#endif
                     entity->facingLeft = self->facingLeft;
                     if (self->facingLeft) {
                         entity->posX.i.hi += 0x14;
@@ -535,6 +544,9 @@ void EntitySalomeMagicOrb(Entity* self) {
         angle = GetAngleBetweenEntities(player, self);
         self->velocityX = (rcos(angle) * FIX(-1.0)) >> 0xC;
         self->velocityY = (rsin(angle) * FIX(-1.0)) >> 0xC;
+#if VERSION < VER_BETA_HD
+        self->zPriority = PLAYER.zPriority + 2;
+#endif
     }
     AnimateEntity(anim_magic_orb, self);
     MoveEntity();
@@ -570,6 +582,7 @@ void EntitySalomeSkull(Entity* self) {
         }
         self->velocityY = FIX(-1.0);
         // fallthrough
+#if VERSION >= VER_BETA_HD
     case 1:
         AnimateEntity(anim_skull_rotate, self);
         MoveEntity();
@@ -582,6 +595,9 @@ void EntitySalomeSkull(Entity* self) {
         }
         break;
     case 2:
+#else
+    case 1:
+#endif
         if (self->ext.salome.touchedGround) {
             AnimateEntity(anim_skull_rotate_decel, self);
         } else {
@@ -630,6 +646,7 @@ void EntitySalomeSkull(Entity* self) {
             }
         }
 
+#if VERSION >= VER_BETA_HD
         if (self->velocityY < 0) {
             posY -= 0x10;
             g_api.CheckCollision(posX, posY, &collider, 0);
@@ -639,6 +656,7 @@ void EntitySalomeSkull(Entity* self) {
                 self->velocityY = 0;
             }
         }
+#endif
         break;
     }
 }
@@ -651,6 +669,7 @@ void EntitySalomeCat(Entity* self) {
     s32 posX;
     s32 posY;
 
+#if VERSION >= VER_BETA_HD
     hitFlags = self->hitFlags;
     if (self->flags & FLAG_DEAD) {
         hitFlags |= 3;
@@ -664,10 +683,20 @@ void EntitySalomeCat(Entity* self) {
         }
     }
 
+#else
+    if (self->hitFlags && !(self->hitFlags & 0x80)) {
+        self->ext.salome.unk9D = 1;
+        self->velocityY = FIX(-2.0);
+        SetStep(1);
+    }
+#endif
+
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitSalomeCat);
+#if VERSION >= VER_BETA_HD
         self->attackElement = 7;
+#endif
         self->drawFlags |= ENTITY_ROTATE;
         if (self->facingLeft) {
             self->velocityX = FIX(0.5);
@@ -706,11 +735,15 @@ void EntitySalomeCat(Entity* self) {
         posX = self->posX.i.hi;
         posY = self->posY.i.hi;
         if (self->velocityX > 0) {
+#if VERSION >= VER_BETA_HD
             if (!self->ext.salome.touchedGround) {
                 posX += 2;
             } else {
                 posX += 8;
             }
+#else
+            posX += 8;
+#endif
             g_api.CheckCollision(posX, posY, &collider, 0);
             if (collider.effects & EFFECT_SOLID) {
                 if (self->ext.salome.touchedGround & 1) {
@@ -721,11 +754,15 @@ void EntitySalomeCat(Entity* self) {
                 self->ext.salome.touchedGround |= 1;
             }
         } else {
+#if VERSION >= VER_BETA_HD
             if (!self->ext.salome.touchedGround) {
                 posX -= 2;
             } else {
                 posX -= 8;
             }
+#else
+            posX -= 8;
+#endif
             g_api.CheckCollision(posX, posY, &collider, 0);
             if (collider.effects & EFFECT_SOLID) {
                 if (self->ext.salome.touchedGround & 1) {
@@ -738,11 +775,15 @@ void EntitySalomeCat(Entity* self) {
         }
 
         posX = self->posX.i.hi;
+#if VERSION >= VER_BETA_HD
         if (self->ext.salome.touchedGround & 2) {
             posY = self->posY.i.hi + 8;
         } else {
             posY = self->posY.i.hi + 2;
         }
+#else
+        posY = self->posY.i.hi + 7;
+#endif
 
         g_api.CheckCollision(posX, posY, &collider, 0);
         if (collider.effects & EFFECT_SOLID) {

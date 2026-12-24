@@ -50,6 +50,9 @@ void EntityHarpy(Entity* self) {
         entity = self + 1;
         CreateEntityFromCurrentEntity(E_HARPY_KICK, entity);
         SetStep(2);
+#if VERSION < VER_BETA_HD
+        break;
+#endif
         /* fallthrough */
     case 2:
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;

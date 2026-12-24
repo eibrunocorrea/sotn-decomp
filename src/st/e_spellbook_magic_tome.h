@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <scratchpad.h>
 
+#if VERSION < VER_BETA_HD
+#define SPELLBOOK_PRIORITY 0xC0
+#else
+#define SPELLBOOK_PRIORITY 0x90
+#endif
+
 static SVECTOR D_us_80182F44 = {4, 0, 16};
 static SVECTOR D_us_80182F4C = {0, 0, 16};
 static SVECTOR D_us_80182F54 = {4, 28, 16};
@@ -133,7 +139,7 @@ void func_us_801D1BCC(void) {
                     ((g_CurrentEntity->ext.spellbookMagicTome.unk8A + 0x200) /
                          4 -
                      *scratchpad2) +
-                    0x90;
+                    SPELLBOOK_PRIORITY;
                 vecPtr += 4;
                 prim = prim->next;
             }
@@ -154,7 +160,7 @@ void func_us_801D1BCC(void) {
     g_CurrentEntity->ext.spellbookMagicTome.unk88 =
         ((g_CurrentEntity->ext.spellbookMagicTome.unk8A + 0x200) / 4 -
          *scratchpad2) +
-        0x90;
+        SPELLBOOK_PRIORITY;
 }
 
 void func_us_801D1F50(RECT* rect) {
@@ -387,9 +393,11 @@ void EntitySpellbook(Entity* self) {
                 tempEntity->zPriority = 0xD0;
             }
         }
+#if VERSION >= VER_BETA_HD
         if ((g_Timer & 0xF) == 0) {
             PlaySfxPositional(SFX_EXPLODE_B);
         }
+#endif
         switch (self->step_s) {
         case 0:
             self->ext.spellbookMagicTome.unkA4.vx = 0x40;
@@ -421,7 +429,11 @@ void EntitySpellbook(Entity* self) {
                 }
             }
             if ((self->ext.spellbookMagicTome.unk80 & 7) == 0) {
+#if VERSION < VER_BETA_HD
+                g_api.PlaySfx(SFX_SPELLBOOK_DEATH);
+#else
                 PlaySfxPositional(SFX_SPELLBOOK_DEATH);
+#endif
             }
             if (!--self->ext.spellbookMagicTome.unk80) {
                 self->flags |= FLAG_DESTROY_IF_OUT_OF_CAMERA;
@@ -685,9 +697,11 @@ void EntityMagicTome(Entity* self) {
                 tempEntity->zPriority = 0xC0;
             }
         }
+#if VERSION >= VER_BETA_HD
         if ((g_Timer & 0xF) == 0) {
             PlaySfxPositional(SFX_EXPLODE_B);
         }
+#endif
         switch (self->step_s) {
         case 0:
             self->ext.spellbookMagicTome.unkA4.vx = 0x40;
@@ -757,7 +771,9 @@ void func_us_801D35B8(Entity* self) {
     case 1:
         self->hitboxState = 0;
         if (self->ext.spellbookMagicTome.unk94) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_MAGIC_TOME_ATTACK);
+#endif
             SetStep(2);
         }
         tempEntity = self - 1;
@@ -788,7 +804,11 @@ void func_us_801D35B8(Entity* self) {
             self->zPriority = tempEntity->ext.spellbookMagicTome.unk88;
             self->scaleX = self->scaleY += 8;
             if (self->scaleX >= 0x120) {
+#if VERSION < VER_BETA_HD
+                self->step_s++;
+#else
                 self->step_s = 2;
+#endif
             }
             if (self->scaleX > 0x80) {
                 self->hitboxState = 1;
@@ -802,7 +822,11 @@ void func_us_801D35B8(Entity* self) {
             tempEntity = self - 1;
             if (tempEntity->flags & FLAG_DEAD) {
                 self->hitboxState = 0;
+#if VERSION < VER_BETA_HD
+                self->step_s++;
+#else
                 self->step_s = 2;
+#endif
             }
             break;
 

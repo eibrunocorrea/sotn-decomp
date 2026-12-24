@@ -1,4 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#ifndef PAL_VANDAL_ALASTOR
+#define PAL_VANDAL_ALASTOR 0x210
+#endif
+
+// the early build waits longer and dashes slower
+#if VERSION < VER_BETA_HD
+#define VANDAL_SWORD_DASH FLT(0x40)
+#define VANDAL_SWORD_INTRO_TIME 0x100
+#define VANDAL_SWORD_FIRST_CHASE_TIME 0x140
+#define VANDAL_SWORD_CHASE_TIME 0x140
+#define VANDAL_SWORD_HOMING_TIME 0x80
+#define VANDAL_SWORD_AIM_SPEED 0x40
+#define VANDAL_SWORD_DRAW_TIME 0x80
+#define VANDAL_SWORD_DASH_TIME 0x20
+#else
+#define VANDAL_SWORD_DASH FLT(0x50)
+#define VANDAL_SWORD_INTRO_TIME 0x60
+#define VANDAL_SWORD_FIRST_CHASE_TIME 0x40
+#define VANDAL_SWORD_CHASE_TIME 0x60
+#define VANDAL_SWORD_HOMING_TIME 0x60
+#define VANDAL_SWORD_AIM_SPEED 0x60
+#define VANDAL_SWORD_DRAW_TIME 0x30
+#define VANDAL_SWORD_DASH_TIME 0x18
+#endif
+
 typedef struct AlastorData {
     u8 unk0;
     u8 unk1;
@@ -62,7 +87,7 @@ static s32 VandalSwordDrawAlastor(s32 arg0, s32 arg1) {
 
     switch (arg1) {
     case 0:
-        prim->clut = 0x210;
+        prim->clut = PAL_VANDAL_ALASTOR;
         prim->u0 = prim->u2 = temp_s1->unk0;
         prim->u1 = prim->u3 = temp_s1->unk0 + temp_s1->unk2;
         prim->v0 = prim->v1 = temp_s1->unk1;
@@ -78,7 +103,8 @@ static s32 VandalSwordDrawAlastor(s32 arg0, s32 arg1) {
                  abs(rsin(g_CurrentEntity->ext.vandalSword.alastorAngle)) >>
              0xC);
         prim->clut =
-            ((g_CurrentEntity->ext.vandalSword.alastorClutState & 0xF) + 0x210);
+            ((g_CurrentEntity->ext.vandalSword.alastorClutState & 0xF) +
+             PAL_VANDAL_ALASTOR);
         prim->r0 = prim->g0 = prim->b0 = temp_s2;
         LOW(prim->r1) = LOW(prim->r0);
         LOW(prim->r2) = LOW(prim->r0);
@@ -187,7 +213,7 @@ void EntityVandalSword(Entity* self) {
         prim = &g_PrimBuf[primIndex];
         self->ext.vandalSword.prim7C = prim;
         prim->tpage = 0x14;
-        prim->clut = 0x210;
+        prim->clut = PAL_VANDAL_ALASTOR;
         prim->priority = self->zPriority;
         prim->drawMode = DRAW_HIDE;
         prim = prim->next;
@@ -200,7 +226,7 @@ void EntityVandalSword(Entity* self) {
         switch (self->step_s) {
         case 0:
             VandalSwordDrawAlastor(0, 0);
-            self->ext.vandalSword.timer = 0x60;
+            self->ext.vandalSword.timer = VANDAL_SWORD_INTRO_TIME;
             self->step_s++;
             // fallthrough
 
@@ -216,7 +242,7 @@ void EntityVandalSword(Entity* self) {
             } else {
                 self->ext.vandalSword.angle = 0;
             }
-            self->ext.vandalSword.timer2 = 0x40;
+            self->ext.vandalSword.timer2 = VANDAL_SWORD_FIRST_CHASE_TIME;
             if (VandalSwordDrawAlastor(0, 2)) {
                 SetStep(3);
             }
@@ -233,7 +259,7 @@ void EntityVandalSword(Entity* self) {
             angle = rand() & PSP_RANDMASK;
             prim->x0 += FLT_TO_I(rcos(angle) * 0x30);
             prim->y0 += FLT_TO_I(rcos(angle) * 0x30);
-            self->ext.vandalSword.timer = 0x60;
+            self->ext.vandalSword.timer = VANDAL_SWORD_HOMING_TIME;
             // fallthrough
 
         case 1:
@@ -258,7 +284,7 @@ void EntityVandalSword(Entity* self) {
         }
 
         if (!--self->ext.vandalSword.timer2) {
-            self->ext.vandalSword.timer2 = 0x60;
+            self->ext.vandalSword.timer2 = VANDAL_SWORD_CHASE_TIME;
             SetStep(5);
         }
         break;
@@ -279,10 +305,10 @@ void EntityVandalSword(Entity* self) {
             if (self->facingLeft) {
                 angle = -angle;
             }
-            if (ApproachTarget(&self->rotate, angle, 0x60)) {
+            if (ApproachTarget(&self->rotate, angle, VANDAL_SWORD_AIM_SPEED)) {
                 angle = self->ext.vandalSword.angle;
-                self->velocityX = FLT_TO_I(rcos(angle) * FLT(0x50));
-                self->velocityY = FLT_TO_I(rsin(angle) * FLT(0x50));
+                self->velocityX = FLT_TO_I(rcos(angle) * VANDAL_SWORD_DASH);
+                self->velocityY = FLT_TO_I(rsin(angle) * VANDAL_SWORD_DASH);
                 self->step_s++;
             }
             break;
@@ -298,7 +324,7 @@ void EntityVandalSword(Entity* self) {
                 self->rotate = -self->rotate;
             }
             VandalSwordDrawAlastor(1, 0);
-            self->ext.vandalSword.timer = 0x30;
+            self->ext.vandalSword.timer = VANDAL_SWORD_DRAW_TIME;
             self->step_s++;
             // fallthrough
 
@@ -311,7 +337,7 @@ void EntityVandalSword(Entity* self) {
 
         case 4:
             if (VandalSwordDrawAlastor(1, 2)) {
-                self->ext.vandalSword.timer = 0x18;
+                self->ext.vandalSword.timer = VANDAL_SWORD_DASH_TIME;
                 PlaySfxPositional(SFX_VANDAL_SWORD_ATTACK);
                 self->step_s++;
             }
@@ -420,7 +446,7 @@ void EntityVandalSwordDeath(Entity* self) {
     if (!(self->opacity & 7)) {
         self->palette++;
     }
-    if (self->palette > 0x21E) {
+    if (self->palette > PAL_VANDAL_ALASTOR + 0xE) {
         DestroyEntity(self);
     }
 }

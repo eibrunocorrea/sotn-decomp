@@ -181,7 +181,9 @@ static bool HuntingGirlDrawAttack(HuntingGirlAttackStep* attackPattern) {
         rotation = angle;
         g_CurrentEntity->ext.huntingGirl.rotate = rotation;
         if (g_CurrentEntity->ext.huntingGirl.attacking) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_ANIME_SWORD_B);
+#endif
             prim = g_CurrentEntity->ext.huntingGirl.attackPrim;
             prim->p3 = 8;
             prim->drawMode = DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS |
@@ -491,7 +493,9 @@ void EntityHuntingGirl(Entity* self) {
                     self->ext.huntingGirl.spiritPrim;
                 self->ext.huntingGirl.attackStep = 0;
                 self->ext.huntingGirl.frames = 0;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_HUNTING_GIRL_ATTACK);
+#endif
                 self->step_s++;
             }
             break;
@@ -555,7 +559,9 @@ void EntityHuntingGirl(Entity* self) {
                  prim = prim->next) {
                 prim->drawMode = DRAW_HIDE;
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_HUNTING_GIRL_PAIN);
+#endif
             self->step_s++;
             // fallthrough
         case HUNTING_GIRL_HIT_KNOCKBACK:
@@ -580,7 +586,11 @@ void EntityHuntingGirl(Entity* self) {
         switch (self->step_s) {
         case HUNTING_GIRL_DEATH_INIT:
             entity = self + 1;
+#if VERSION < VER_BETA_HD
+            for (count = 0; count < 4; count++, entity++) {
+#else
             for (count = 0; count < 3; count++, entity++) {
+#endif
                 DestroyEntity(entity);
             }
             self->hitboxState = 0;
@@ -595,7 +605,9 @@ void EntityHuntingGirl(Entity* self) {
                 self->ext.huntingGirl.random + 3, SPIRIT_INIT);
             self->velocityX = 0;
             self->velocityY = FIX(-3.0);
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_HUNTING_GIRL_DEATH);
+#endif
             self->step_s++;
             // fallthrough
         case HUNTING_GIRL_DEATH_KNOCKBACK:
@@ -618,7 +630,9 @@ void EntityHuntingGirl(Entity* self) {
             MoveEntity();
             self->velocityY += FIX(0.0625);
             if (!(g_Timer & 7)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_SMALL_FLAME_IGNITE);
+#endif
                 entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (entity != NULL) {
                     CreateEntityFromEntity(E_INTENSE_EXPLOSION, self, entity);

@@ -273,7 +273,9 @@ void EntityFrozenHalf(Entity* self) {
         case 0:
             entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (entity != NULL) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_GLASS_SHARDS);
+#endif
                 CreateEntityFromEntity(
                     E_FROZEN_HALF_THROWN_CHUNK, self, entity);
                 if (self->facingLeft) {
@@ -299,8 +301,10 @@ void EntityFrozenHalf(Entity* self) {
                 self->ext.frozenHalf.entity = NULL;
                 SetStep(PLAYER_AGGRO);
             } else if (!(entity->drawFlags & ENTITY_SCALEX)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_FROZEN_HALF_ATTACK);
                 PlaySfxPositional(SFX_GLASS_SHARDS);
+#endif
                 self->ext.frozenHalf.entity = NULL;
                 self->ext.frozenHalf.timer = 0x20;
                 self->step_s++;
@@ -327,8 +331,10 @@ void EntityFrozenHalf(Entity* self) {
             break;
         case 1:
             if (!AnimateEntity(anim_cast_blizzard, self)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_FROZEN_HALF_MAXIMUM_POWER);
                 PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
+#endif
                 self->ext.frozenHalf.timer = 0x40;
                 self->step_s++;
             }
@@ -365,7 +371,9 @@ void EntityFrozenHalf(Entity* self) {
                 entity->zPriority = self->zPriority - 1;
                 self->ext.frozenHalf.entity = entity;
                 self->step_s++;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_TRANSFORM_3X);
+#endif
             } else {
                 self->ext.frozenHalf.entity = NULL;
                 SetSubStep(5);
@@ -810,9 +818,11 @@ void EntityFrozenHalfBlizzard(Entity* self) {
             entity->params = 1;
         }
 
+#if VERSION >= VER_BETA_HD
         if (!(self->ext.frozenHalf.timer & 0x1F)) {
             g_api.PlaySfx(SFX_FROZEN_HALF_BLIZZARD);
         }
+#endif
 
         if (!--self->ext.frozenHalf.timer) {
             DestroyEntity(self);
@@ -886,7 +896,11 @@ void EntityFrozenHalfFrostMist(Entity* self) {
     case 0:
         InitializeEntity(g_EInitParticle);
         if (!self->params) {
+#if VERSION < VER_BETA_HD
+            self->animSet = ANIMSET_OVL(2);
+#else
             self->animSet = 0xE;
+#endif
             self->unk5A = 0x5C;
             self->velocityY = FIX(1.0);
         } else {
