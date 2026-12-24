@@ -850,7 +850,109 @@ void func_us_801C5EE4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C2850_from_no4);
+void func_us_801C2850_from_no4(Entity* self) {
+    Primitive* prim;
+    s32 primIndex;
+    s32 scrollX;
+    s32 scrollY;
+    s32 var_s4;
+    s32 var_s3;
+    s32 var_s2;
+    s32 var_s1;
+
+    if (!self->step) {
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = 0;
+        primIndex = g_api.AllocPrimitives(PRIM_G4, 3);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.et_801C12B0.prim = prim;
+
+        while (prim != NULL) {
+            prim->priority = 0x9E;
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+    }
+
+    prim = self->ext.et_801C12B0.prim;
+    scrollX = g_Tilemap.scrollX.i.hi;
+    scrollY = g_Tilemap.scrollY.i.hi;
+    self->ext.et_801C12B0.unk80++;
+    if (scrollY < 0x410) {
+        var_s4 = 0x20;
+        var_s3 = 0x220;
+        var_s4 -= scrollY;
+        var_s3 -= scrollY;
+        var_s1 = scrollY & 7;
+        if (var_s4 < -0x10) {
+            var_s4 = (-var_s1 & 7) - 0x10;
+        }
+        if (var_s3 > 0xF0) {
+            var_s3 = (-var_s1 & 7) + 0xF0;
+        }
+        var_s1 = 0x220 - (var_s4 + scrollY);
+        var_s2 = 0x220 - (var_s3 + scrollY);
+        if (self->ext.et_801C12B0.unk80 & 1) {
+            var_s1 *= 0x13;
+            var_s1 /= 40;
+            var_s2 *= 0x13;
+            var_s2 /= 40;
+        } else {
+            var_s1 *= 0x12;
+            var_s1 /= 40;
+            var_s2 *= 0x12;
+            var_s2 /= 40;
+        }
+
+        // Prim 1
+        prim->r0 = prim->r1 = prim->b0 = prim->b1 = prim->g0 = prim->g1 =
+            var_s1;
+        prim->r2 = prim->r3 = prim->b2 = prim->b3 = prim->g2 = prim->g3 =
+            var_s2;
+        prim->x0 = prim->x2 = 0x180 - scrollX;
+        prim->x1 = prim->x3 = 0xE0 - scrollX;
+        prim->y0 = prim->y1 = var_s4;
+        prim->y2 = prim->y3 = var_s3;
+        prim->drawMode = DRAW_DITHERING | DRAW_TPAGE2 | DRAW_TPAGE |
+                         DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        prim = prim->next;
+
+        // Prim 2
+        prim->r0 = prim->r2 = prim->b0 = prim->b2 = prim->g0 = prim->g2 = 0;
+        prim->r1 = prim->b1 = prim->g1 = var_s1;
+        prim->r3 = prim->b3 = prim->g3 = var_s2;
+        prim->x0 = prim->x2 = 0x1E0 - scrollX;
+        prim->x1 = prim->x3 = 0x180 - scrollX;
+        prim->y0 = prim->y1 = var_s4;
+        prim->y2 = prim->y3 = var_s3;
+        prim->drawMode = DRAW_DITHERING | DRAW_TPAGE2 | DRAW_TPAGE |
+                         DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        prim = prim->next;
+
+        // Prim 3
+        prim->r0 = prim->b0 = prim->g0 = var_s1;
+        prim->r2 = prim->b2 = prim->g2 = var_s2;
+        prim->r1 = prim->b1 = prim->g1 = prim->r3 = prim->b3 = prim->g3 = 0;
+        prim->x0 = prim->x2 = 0xE0 - scrollX;
+        prim->x1 = prim->x3 = 0x80 - scrollX;
+        prim->y0 = prim->y1 = var_s4;
+        prim->y2 = prim->y3 = var_s3;
+        prim->drawMode = DRAW_DITHERING | DRAW_TPAGE2 | DRAW_TPAGE |
+                         DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+        prim = prim->next;
+    }
+
+    while (prim != NULL) {
+        prim->drawMode = DRAW_HIDE;
+        prim = prim->next;
+    }
+}
 
 void func_us_801C2B78_from_no4(Entity* self) {
     Primitive* prim;
