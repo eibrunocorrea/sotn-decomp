@@ -831,6 +831,8 @@ typedef struct {
     /* 0x82 */ s16 angle;
     /* 0x84 */ char pad_84[0x1C];
     /* 0xA0 */ struct Entity* target;
+    /* 0xA4 */ s16 : 16;
+    /* 0xA6 */ s16 rotVel;
 } ET_Beelzebub;
 
 typedef struct ET_CastleDoor {

@@ -68,7 +68,56 @@ void func_us_80193C2C(Entity* self) {
 
 INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80193E24);
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80194108);
+extern EInit D_us_801804D0;
+extern SpriteParts* D_us_801915F0[];
+static void func_us_8019D260_from_rcen(void);
+
+void func_us_80194108(Entity* self) {
+    Entity* newEntity;
+    SpriteParts* frame;
+    s32 bottom;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804D0);
+        self->drawFlags = ENTITY_ROTATE;
+        self->animCurFrame = self->params;
+        self->ext.beelzebub.rotVel = (Random() & 3) + 2;
+        PlaySfxPositional(SFX_BO1_UNK_7C7);
+        // fallthrough
+    case 1:
+        MoveEntity();
+        self->velocityY += FIX(1.0 / 16);
+        self->rotate += self->ext.beelzebub.rotVel;
+        frame = D_us_801915F0[self->animCurFrame];
+        bottom = frame->parts[0].offsety;
+        bottom += frame->parts[0].height;
+        if (!(g_Timer & 7)) {
+            newEntity = AllocEntity(&g_Entities[192], &g_Entities[248]);
+            if (newEntity != NULL) {
+                CreateEntityFromEntity(E_UNK_1D, self, newEntity);
+                newEntity->posY.i.hi +=
+                    frame->parts[0].offsety + frame->parts[0].height / 2;
+                newEntity->posX.i.hi += (Random() & 0xF) - 8;
+                newEntity->params = 1;
+                newEntity->zPriority = self->zPriority + 1;
+            }
+        }
+        bottom += self->posY.i.hi + g_Tilemap.scrollY.i.hi;
+        if (bottom > 0x1C0) {
+            newEntity = AllocEntity(&g_Entities[192], &g_Entities[248]);
+            if (newEntity != NULL) {
+                CreateEntityFromEntity(E_EXPLOSION, self, newEntity);
+                newEntity->posY.i.hi +=
+                    frame->parts[0].offsety + frame->parts[0].height / 2;
+                newEntity->params = 3;
+            }
+            func_us_8019D260_from_rcen();
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 // same as polarPlacePart (src/st/giantbro_helpers.h), without the debug print
 void func_us_8019ED80_from_rbo2(Entity* self) {
