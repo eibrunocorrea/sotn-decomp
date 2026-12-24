@@ -247,7 +247,9 @@ void EntityParanthropus(Entity* self) {
     switch (self->step) {
     case INIT:
         InitializeEntity(g_EInitParanthropus);
+#if VERSION >= VER_BETA_HD
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+#endif
         if (self->params == 11) {
             self->zPriority++;
             self->animCurFrame = 0x2A;
@@ -270,11 +272,17 @@ void EntityParanthropus(Entity* self) {
         break;
     case FALL_TO_GROUND:
         UnkCollisionFunc3(sensors_ground);
+#if VERSION >= VER_BETA_HD
         self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+#endif
         if (GetDistanceToPlayerX() < 0x60) {
+#if VERSION < VER_BETA_HD
+            self->step = DIVE_RECOVERY;
+#else
             self->step_s = 0;
             self->ext.paranthropus.nextAttack = BONE_THROW;
             ParanthropusSetStep(WALK);
+#endif
         }
         break;
     case DIVE_RECOVERY:
@@ -399,10 +407,12 @@ void EntityParanthropus(Entity* self) {
             self->ext.paranthropus.unk7E = true;
         }
 
+#if VERSION >= VER_BETA_HD
         if (self->pose == 7 && !self->poseTimer) {
             PlaySfxPositional(SFX_EXPLODE_B);
         }
 
+#endif
         if (!AnimateEntity(anim_swing_bone, self)) {
             self->ext.paranthropus.nextAttack = BELLY_DIVE;
             ParanthropusSetStep(WALK);

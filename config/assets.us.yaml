@@ -1979,6 +1979,96 @@ files:
           - [0x30FAC, skip] # unused sprites
           - [0x31B30, skip] # sprites
   - target: disks/us/ST/TE2/TE2.BIN
+    asset_path: assets/st/te2
+    src_path: src/st/te2
+    splat_config_path: config/splat.us.stte2.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, sprite_banks]
+          - [0x8C, skip] # sprite banks 24 and 25
+          - [0x94, paldef, palette_def]
+          - [0x16C, skip]
+          - [0x17C, layers, layers]
+          - [0x3AC, gfx_banks, graphics_banks]
+          - [0x618, layout, entity_layouts]
+          - [0x7C0, skip]
+          - [0x3550, rooms, rooms]
+          - [0x35C4, skip]
+          - [0x38BC, cmpgfx, gfx_dodo, 128, 128, 4] # unused
+          - [0x4130, cmpgfx, gfx_paranthropus_1, 128, 128, 4, 0x1E6E0]
+          - [0x49FC, cmpgfx, gfx_paranthropus_2, 128, 128, 4, 0x1E6E0]
+          - [0x5074, cmpgfx, gfx_flea_rider, 128, 128, 4, 0x1E740]
+          - [0x5CC4, cmpgfx, gfx_spittle_bone_1, 128, 128, 4, 0x1E780]
+          - [0x691C, cmpgfx, gfx_spittle_bone_2, 128, 128, 4, 0x1E780]
+          - [0x7614, cmpgfx, gfx_black_panther, 128, 128, 4, 0x1E7E0]
+          - [0x7F8C, cmpgfx, gfx_flea_man_armor, 128, 128, 4, 0x1E820]
+          - [0x8A58, cmpgfx, gfx_mudman, 128, 128, 4, 0x1E880]
+          - [0x9464, cmpgfx, gfx_dark_octopus, 128, 128, 4, 0x1E8E0]
+          - [0x9DC8, cmpgfx, gfx_cave_troll_1, 128, 128, 4, 0x1E9C0]
+          - [0xACD8, cmpgfx, gfx_cave_troll_2, 128, 128, 4, 0x1E9C0]
+          - [0xB470, cmpgfx, gfx_cave_troll_3, 128, 128, 4, 0x1E9C0]
+          - [0xBC50, cmpgfx, gfx_ghost_dancer_1, 128, 128, 4, 0x1E9E0]
+          - [0xC764, cmpgfx, gfx_ghost_dancer_2, 128, 128, 4, 0x1E9E0]
+          - [0xCBCC, cmpgfx, gfx_lossoth, 128, 128, 4, 0x1EA20]
+          - [0xD8D0, cmpgfx, gfx_lossoth_fireball, 128, 128, 4, 0x1EA20]
+          - [0xE188, cmpgfx, gfx_bitterfly, 128, 128, 4, 0x1EBC0]
+          - [0xF0B4, cmpgfx, gfx_hammer, 128, 128, 4, 0x1EC60]
+          - [0xF45C, cmpgfx, gfx_gurkha, 128, 128, 4, 0x1EC60]
+          - [0xFBBC, cmpgfx, gfx_ouija_table, 128, 128, 4, 0x1ED80]
+          - [0xFFC8, cmpgfx, gfx_sniper_of_goth_1, 128, 128, 4, 0x1EDE0]
+          - [0x1095C, cmpgfx, gfx_sniper_of_goth_2, 128, 128, 4, 0x1EDE0]
+          - [0x11404, cmpgfx, gfx_sniper_of_goth_3, 128, 128, 4, 0x1EDE0]
+          - [0x12194, cmpgfx, gfx_minotaur_werewolf_1, 128, 128, 4, 0x1EEA0]
+          - [0x12E84, cmpgfx, gfx_minotaur_werewolf_2, 128, 128, 4, 0x1EEA0]
+          - [0x13EB0, cmpgfx, gfx_minotaur_werewolf_3, 128, 128, 4, 0x1EEA0]
+          - [0x14E90, cmpgfx, gfx_minotaur_werewolf_4, 128, 128, 4, 0x1EEA0]
+          - [0x15F30, cmpgfx, gfx_minotaur_werewolf_5, 128, 128, 4, 0x1EEA0]
+          - [0x1707C, cmpgfx, gfx_minotaur_werewolf_6, 128, 128, 4, 0x1EEA0]
+          - [0x17F8C, cmpgfx, gfx_minotaur_werewolf_7, 128, 128, 4, 0x1EEA0]
+          - [0x18A9C, cmpgfx, gfx_minotaur_werewolf_8, 128, 128, 4, 0x1EEA0]
+          - [0x19A14, cmpgfx, gfx_minotaur_werewolf_9, 128, 128, 4, 0x1EEA0]
+          - [0x1A940, cmpgfx, gfx_minotaur_werewolf_10, 128, 128, 4, 0x1EEA0]
+          - [0x1B950, cmpgfx, gfx_minotaur_werewolf_11, 128, 128, 4, 0x1EEA0]
+          - [0x1C8B8, cmpgfx, gfx_minotaur_werewolf_12, 128, 128, 4, 0x1EEA0]
+          - [0x1D684, cmpgfx, gfx_minotaur_werewolf_13, 128, 128, 4, 0x1EEA0]
+          - [0x1D8FC, cmpgfx, gfx_smoke, 128, 128, 4]
+          - [0x1E6E0, palette, pal_paranthropus, 16] # 0x200
+          - [0x1E740, palette, pal_flea_rider, 16] # 0x203
+          - [0x1E780, palette, pal_spittle_bone, 16] # 0x205
+          - [0x1E7E0, palette, pal_black_panther, 16] # 0x208
+          - [0x1E800, palette, pal_1E800, 16] # guessed: unused, no palette def refers to it
+          - [0x1E820, palette, pal_flea_man_armor, 16] # 0x209
+          - [0x1E880, palette, pal_mudman, 16] # 0x20C
+          - [0x1E8C0, palette, pal_1E8C0, 16] # guessed: unused, no palette def refers to it
+          - [0x1E8E0, palette, pal_dark_octopus, 16] # 0x20E
+          - [0x1E9C0, palette, pal_cave_troll, 16] # 0x215
+          - [0x1E9E0, palette, pal_ghost_dancer, 16] # 0x216
+          - [0x1EA20, palette, pal_lossoth, 16] # 0x218
+          - [0x1EBC0, palette, pal_bitterfly, 16] # 0x225
+          - [0x1EC60, palette, pal_gurkha, 16] # 0x22A
+          - [0x1ED80, palette, pal_ouija_table, 16] # 0x233
+          - [0x1EDE0, palette, pal_sniper_of_goth, 16] # 0x236
+          - [0x1EEA0, palette, pal_minotaur_werewolf, 16] # 0x23F
+          - [0x1EFA0, palette, pal_1EFA0, 16] # guessed: unused, no palette def refers to it
+          - [0x1F020, palette, pal_1F020, 16] # 0x247
+          - [0x1F140, palette, pal_1F140, 16] # guessed: unused, no palette def refers to it
+          - [0x1F160, palette, pal_1F160, 16] # 0x250
+          - [0x1F360, palette, pal_1F360, 16] # guessed: unused, no palette def refers to it
+          - [0x1F380, palette, pal_1F380, 16] # guessed: unused, no palette def refers to it
+          - [0x1F3A0, palette, pal_1F3A0, 16] # guessed: unused, no palette def refers to it
+          - [0x1F3C0, palette, pal_1F3C0, 16] # guessed: unused, no palette def refers to it
+          - [0x1F3E0, palette, pal_1F3E0, 16] # guessed: unused, no palette def refers to it
+          - [0x1F400, palette, pal_1F400, 16] # guessed: unused, no palette def refers to it
+          - [0x1F420, skip] # tile data
+          - [0x31430, tiledef, load]
+          - [0x31840, tiledef, save]
+          - [0x35850, skip] # sprites
+          - [0x3FD58, spriteset, sprites_te2_23]
+          - [0x409B4, spriteset, sprites_te2_24]
+          - [0x40B6C, skip] # werewolf data
+  - target: disks/us/ST/TE2/TE2.BIN
   - target: disks/us/ST/TE3/TE3.BIN
     asset_path: assets/st/te3
     src_path: src/st/te3

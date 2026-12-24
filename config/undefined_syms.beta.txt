@@ -1,4 +1,13 @@
+FntFlush = 0x800116FC;
+DrawSync = 0x8001290C;
+PutDrawEnv = 0x80012E8C;
+PutDispEnv = 0x80012FE4;
+PadRead = 0x80015288;
+VSync = 0x80015308;
 g_CastleFlags       = 0x8003BDE8;
 g_api               = 0x8003C670;
-g_Player            = 0x80072684;
+g_CurrentBuffer = 0x8006C234;
 D_8006C384          = 0x8006C23C;
+D_8006C384 = 0x8006C23C;
+D_8006C38C = 0x8006C244;
+g_Player            = 0x80072684;
