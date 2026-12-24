@@ -66,7 +66,98 @@ void func_us_80193C2C(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/rbo1/nonmatchings/unk_12274", func_us_80193E24);
+extern EInit D_us_801804B8;
+extern u8 D_us_80180878[];
+
+void func_us_80193E24(Entity* self) {
+    Collider collider; // unused
+    Entity* target;
+    u16 angle;
+    s32 x, y;
+
+    if (g_BossMgrState & BOSS_MGR_DEFEAT) {
+        self->flags |= FLAG_DEAD;
+    }
+
+    if (self->flags & FLAG_DEAD) {
+        self->step = 0;
+        self->drawFlags = ENTITY_DEFAULT;
+        self->pfnUpdate = EntityExplosion;
+        self->params = 0;
+        return;
+    }
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_801804B8);
+        self->animCurFrame = 10;
+        self->drawFlags = ENTITY_ROTATE;
+        self->zPriority = 0x90;
+        // fallthrough
+    case 1:
+        target = self->ext.beelzebub.target;
+        if (target->flags & FLAG_DEAD) {
+            self->step = 2;
+        }
+        if (!self->step_s) {
+            x = target->posX.i.hi;
+            y = target->posY.i.hi;
+            angle = ratan2(y - self->posY.i.hi, x - self->posX.i.hi);
+            self->ext.beelzebub.angle = angle;
+            self->ext.beelzebub.timer = (Random() & 0xF) + 4;
+            self->step_s++;
+        }
+        AnimateEntity(D_us_80180878, self);
+        MoveEntity();
+        angle =
+            LimitAngleChange(0x20, self->rotate, self->ext.beelzebub.angle);
+        self->velocityX = rcos((s16)angle) * 4;
+        self->velocityY = rsin((s16)angle) * 4;
+        self->rotate = angle;
+        if (!--self->ext.beelzebub.timer) {
+            self->step_s = 0;
+            if (!(Random() & 0x7F)) {
+                self->step = 2;
+            }
+        }
+        break;
+
+    case 2:
+        self->flags |= FLAG_DESTROY_IF_BARELY_OUT_OF_CAMERA;
+        MoveEntity();
+        self->velocityY += FIX(1.0 / 32);
+        if (self->posY.i.hi + g_Tilemap.scrollY.i.hi + 1 > 0x1C0) {
+            self->drawFlags = ENTITY_DEFAULT;
+            self->velocityX = 0;
+            self->velocityY = 0;
+            self->posY.i.hi = 0x1BF - g_Tilemap.scrollY.i.hi;
+            self->facingLeft = GetSideToPlayer() & 1;
+            self->step++;
+        }
+        break;
+
+    case 3:
+        AnimateEntity(D_us_80180878, self);
+        MoveEntity();
+        if (self->facingLeft) {
+            self->velocityX = FIX(-0.25);
+        } else {
+            self->velocityX = FIX(0.25);
+        }
+        x = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
+        if (self->velocityX > 0) {
+            if (x > 0x3D0) {
+                x = 0;
+            }
+        } else if (x < 0xC0) {
+            x = 0;
+        }
+        if (!x) {
+            DestroyEntity(self);
+        }
+        break;
+    }
+}
 
 extern EInit D_us_801804D0;
 extern SpriteParts* D_us_801915F0[];
