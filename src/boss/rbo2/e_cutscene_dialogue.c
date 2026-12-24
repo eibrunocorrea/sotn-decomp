@@ -2,8 +2,29 @@
 #include "rbo2.h"
 #include <cutscene.h>
 
-extern Dialogue g_Dialogue;
-extern const char* actor_names[];
+// bss
+static bool D_us_801AE850; // cutscene skip requested
+Dialogue g_Dialogue;
+STATIC_PAD_BSS(104);
+u32 g_CutsceneFlags;
+static bool D_us_801AE904; // dialogue box was opened
+
+// data
+static u8 D_us_80180B60[] = {0, 0x40, 0, 0}; // portrait u coords
+static u8 D_us_80180B64[] = {0, 0, 0, 0};    // portrait v coords
+static u16 D_us_80180B68[] = {0x210, 0x218}; // portrait cluts
+static u16 D_us_80180B6C[] = {0, 0x20};      // portrait x positions
+static u16 D_us_80180B70[] = {
+    PAL_UNK_1A1, PAL_UNK_1A1, PAL_UNK_1A1, PAL_UNK_1A1}; // CutsceneUnk4 cluts
+// red line increments
+static s16 D_us_80180B78[] = {
+    8,  19, 17, 49, 79, 38, 54, 29, 27, 51, 44, 33, 25, 10, 51, 31, 72, 47,
+    19, 25, 77, 75, 23, 29, 18, 2,  27, 42, 80, 69, 50, 13, 42, 77, 6,  39,
+    7,  72, 47, 27, 54, 34, 57, 20, 57, 29, 10, 53, 16, 27, 61, 23, 46, 11,
+    73, 66, 61, 42, 1,  12, 27, 52, 65, 53, 8,  14, 77, 17, 52, 65, 41, 72};
+static const char* actor_names[] = {_S("Alucard"), _S("Death")};
+
+extern u8 cutscene_script[];
 
 #include "../../st/cutscene_unk1.h"
 
@@ -22,10 +43,6 @@ extern const char* actor_names[];
 
 #include "../../st/cutscene_scale_avatar.h"
 
-INCLUDE_RODATA("boss/rbo2/nonmatchings/e_cutscene_dialogue", D_us_8019AE04);
-
-INCLUDE_RODATA("boss/rbo2/nonmatchings/e_cutscene_dialogue", D_us_8019AE0C);
-
 enum DialogueSteps {
     DIALOGUE_INIT,
     DIALOGUE_RUN,
@@ -42,19 +59,6 @@ enum DialogueSubsteps {
     DIALOG_BOX_DRAW_RED,
     DIALOG_BOX_DRAW_BLUE,
 };
-
-// bss
-extern bool D_us_801AE850; // cutscene skip requested
-extern bool D_us_801AE904; // dialogue box was opened
-
-// data
-extern u8 D_us_80180B60[];    // portrait u coords
-extern u8 D_us_80180B64[];    // portrait v coords
-extern u16 D_us_80180B68[];   // portrait cluts
-extern u16 D_us_80180B6C[];   // portrait x positions
-extern u16 D_us_80180B70[];   // CutsceneUnk4 cluts
-extern s16 D_us_80180B78[72]; // red line increments
-extern u8 D_us_80181878[];    // cutscene script
 
 void EntityCutsceneDialogue(Entity* self) {
     Primitive* prim;
@@ -101,7 +105,7 @@ void EntityCutsceneDialogue(Entity* self) {
             DestroyEntity(self);
             break;
         }
-        if (SetCutsceneScript(D_us_80181878)) {
+        if (SetCutsceneScript(cutscene_script)) {
             self->flags |= FLAG_HAS_PRIMS | FLAG_UNK_2000;
             self->primIndex = g_Dialogue.primIndex[2];
             g_CutsceneHasControl = true;

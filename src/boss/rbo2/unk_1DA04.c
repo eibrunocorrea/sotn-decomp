@@ -2,7 +2,6 @@
 #include "rbo2.h"
 #include "sfx.h"
 
-extern s32 g_BossMgrState;
 s16 _LimitAngleChange(s16 delta, s16 base, s16 target);
 
 typedef struct {
@@ -14,22 +13,126 @@ typedef struct {
     u16 rotate;
 } unkStr_092650E0;
 
+typedef struct {
+    u16 animSet;
+    u16 unk5A;
+    u16 palette;
+    u16 blendMode;
+    AnimateEntityFrame* anim;
+} EInitUnk22;
+
 extern EInit g_EInitDeath2;
-extern unkStr_092650E0 D_us_8018078C[];
-extern s32 D_us_80180784;
-extern s32 D_us_80180788;
 extern EInit D_us_801804E8;
-extern s16 D_us_8018081C[];
-extern s16 D_us_80180834[];
-extern s16 D_us_80180844[];
-extern s16 D_us_80180A9C[];
-extern unkStr_801CDD80 D_us_801808A4[];
-extern unkStr_801CDD80 D_us_801808E4[];
-extern unkStr_801CDD80 D_us_8018095C[];
-extern unkStr_801CDD80 D_us_801809E4[];
-extern unkStr_801CDD80 D_us_80180A34[];
-extern unkStr_801CDD80 D_us_80180A84[];
-extern unkStr_801CDD80 D_us_80180AB8[];
+
+static s32 D_us_80180784 = 0;
+static s32 D_us_80180788 = 0;
+
+static unkStr_092650E0 D_us_8018078C[] = {
+    {1, 0, 0xFFE8, 1, 1, 0xFF00},   {3, 1, 24, 7, 2, 0x0000},
+    {4, 3, 18, 8, 3, 0x0000},       {5, 4, 0, 10, 4, 0x0000},
+    {6, 1, 24, 11, 0xFFFF, 0x0000}, {7, 6, 18, 12, 0xFFFE, 0x0000},
+    {8, 7, 0, 14, 0xFFFD, 0x0000},  {9, 0, 26, 3, 1, 0x0000},
+    {10, 9, 18, 4, 2, 0x0000},      {11, 10, 12, 5, 3, 0x0000},
+    {12, 11, 0, 6, 4, 0x0000},      {0, 0, 0, 0, 0, 0x0000},
+};
+
+// entity offsets from the current entity, zero terminated
+static s16 D_us_8018081C[] = {1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0};
+static s16 D_us_80180834[] = {1, 3, 4, 6, 7, 5, 8, 0};
+static s16 D_us_80180844[] = {1, 3, 4, 6, 7, 5, 8, 9, 10, 11, 12, 0};
+
+// target angles for each part and keyframe tables {duration, angles}
+static s16 D_us_8018085C[] = {-0x100, -0x100, 0x180, 0x180, 0x200, 0x180,
+                              0x200,  0x100,  0x180, 0x200, 0x380, 0x0};
+static s16 D_us_80180874[] = {-0x140, 0x100, 0x100, 0x1C0, 0x240, 0x180,
+                              0x300,  0x140, 0x1C0, 0x240, 0x3C0, 0x0};
+static s16 D_us_8018088C[] = {0x0,   -0x100, 0x180, 0x0,   0x240, 0x200,
+                              0x300, -0x40,  0x100, 0x180, 0x240, 0x0};
+static unkStr_801CDD80 D_us_801808A4[] = {
+    {32, D_us_8018085C}, {64, D_us_80180874}, {48, D_us_8018088C}, {0, NULL}};
+static s16 D_us_801808C4[] = {
+    -0x80, -0x40, 0x200, -0x80, 0x180, 0x200, 0x300, 0x0};
+static s16 D_us_801808D4[] = {
+    0x20, -0x140, 0x100, 0x80, 0x2C0, 0x240, 0x380, 0x0};
+static unkStr_801CDD80 D_us_801808E4[] = {
+    {16, D_us_8018088C},
+    {24, D_us_801808C4},
+    {16, D_us_8018088C},
+    {64, D_us_801808D4},
+    {0, NULL}};
+static s16 D_us_8018090C[] = {
+    0x100, 0x400, 0x680, 0x480, 0x700, 0x700, 0x900, 0x0};
+static s16 D_us_8018091C[] = {
+    0x180, 0x600, 0x700, 0x780, 0x880, 0x740, 0x980, 0x0};
+static s16 D_us_8018092C[] = {
+    -0x180, 0x400, 0x400, 0x400, 0x400, 0x400, 0x400, 0x0};
+static s16 D_us_8018093C[] = {
+    -0x300, 0x100, 0x180, 0x180, 0x200, 0x180, 0x200, 0x0};
+static s16 D_us_8018094C[] = {
+    -0x2C0, 0x120, 0x1C0, 0x1C0, 0x280, 0x180, 0x200, 0x0};
+static unkStr_801CDD80 D_us_8018095C[] = {
+    {32, D_us_8018090C},
+    {32, D_us_8018091C},
+    {4, D_us_8018092C},
+    {2, D_us_8018093C},
+    {32, D_us_8018094C},
+    {64, D_us_8018088C},
+    {0, NULL}};
+static s16 D_us_80180994[] = {
+    0x100, 0x600, 0x800, -0x80, 0x380, 0x800, 0x400, 0x0};
+static s16 D_us_801809A4[] = {
+    0x200, 0x680, 0x900, 0xC0, 0x380, 0xA80, 0x400, 0x0};
+static s16 D_us_801809B4[] = {
+    -0x180, 0x300, 0x480, -0x200, 0x200, 0x400, 0x400, 0x0};
+static s16 D_us_801809C4[] = {
+    -0x1C0, 0x380, 0x4C0, -0x180, 0x240, 0x480, 0x400, 0x0};
+static s16 D_us_801809D4[] = {
+    -0x80, -0x100, 0x200, 0x40, 0x180, 0x280, 0x200, 0x0};
+static unkStr_801CDD80 D_us_801809E4[] = {
+    {32, D_us_80180994}, {24, D_us_801809A4}, {4, D_us_801809B4},
+    {32, D_us_801809C4}, {64, D_us_801809D4}, {0, NULL}};
+static s16 D_us_80180A14[] = {
+    -0x180, -0x100, 0x100, -0x180, 0x200, 0x180, 0x280, 0x0};
+static s16 D_us_80180A24[] = {
+    -0x1C0, -0x100, 0x140, -0x180, 0x1C0, 0x180, 0x280, 0x0};
+static unkStr_801CDD80 D_us_80180A34[] = {
+    {6, D_us_80180A14}, {8, D_us_80180A24}, {16, D_us_8018088C}, {0, NULL}};
+static s16 D_us_80180A54[] = {
+    0x180, -0x100, 0x80, 0x0, 0x0, 0xC0, 0x0, 0x0, -0x40, -0x80, -0x80, 0x0};
+static s16 D_us_80180A6C[] = {0x200, -0x100, -0x100, -0x80, -0x80,  -0x100,
+                              -0x80, 0x0,    -0x40,  -0x80, -0x100, 0x0};
+static unkStr_801CDD80 D_us_80180A84[] = {
+    {6, D_us_80180A54}, {64, D_us_80180A6C}, {0, NULL}};
+
+static s16 D_us_80180A9C[] = {9, 10, 11, 12, 0, 0};
+static s16 D_us_80180AA8[] = {0x100, 0x120, 0x20, -0xC0};
+static s16 D_us_80180AB0[] = {-0x80, 0x0, 0x180, 0x300};
+static unkStr_801CDD80 D_us_80180AB8[] = {
+    {64, D_us_80180AA8}, {64, D_us_80180AB0}, {0, NULL}};
+
+// unreferenced animation
+static u8 D_us_80180AD0[] = {
+    0x03, 0x01, 0x03, 0x02, 0x03, 0x03, 0x03, 0x04, 0x03, 0x05,
+    0x03, 0x06, 0x03, 0x07, 0x03, 0x08, 0x03, 0x09, 0x03, 0x0A,
+    0x03, 0x0B, 0x03, 0x0C, 0x03, 0x0D, 0xFF, 0x00};
+static AnimateEntityFrame D_us_80180AEC[] = {
+    {3, 1}, {3, 2}, {3, 3},  {3, 4},  {3, 5},  {3, 6},  {3, 7},
+    {3, 8}, {3, 9}, {3, 10}, {3, 11}, {3, 12}, {3, 13}, {0xFF, 0}};
+// unreferenced animation
+static u8 D_us_80180B08[] = {
+    0x02, 0x01, 0x02, 0x02, 0x02, 0x03, 0x02, 0x04, 0x02, 0x05,
+    0x02, 0x06, 0x02, 0x07, 0x02, 0x08, 0x02, 0x09, 0x02, 0x0A,
+    0x02, 0x0B, 0x02, 0x0C, 0x02, 0x0D, 0xFF, 0x00};
+static AnimateEntityFrame D_us_80180B24[] = {
+    {2, 1}, {2, 2},  {2, 3},  {2, 4},  {2, 5},  {2, 6},  {2, 7},   {2, 8},
+    {2, 9}, {2, 10}, {2, 11}, {2, 12}, {2, 13}, {2, 14}, {0xFF, 0}};
+static EInitUnk22 D_us_80180B44[] = {
+    {ANIMSET_OVL(6), 0x0058, 4, BLEND_ADD | BLEND_TRANSP, D_us_80180B24},
+    {ANIMSET_OVL(5), 0x0059, 8, BLEND_ADD | BLEND_TRANSP, D_us_80180AEC},
+};
+
+s32 g_BossMgrState = 0;
+
 void func_801CE1E8(s32 step);
 void func_801CDF1C(s16* entIndices, unkStr_801CDD80* arg1, s32 arg2);
 void polarPlacePartsWithAngvel(s16* entOffsets);
@@ -709,15 +812,6 @@ static void func_us_8019D260_from_rcen(void) {
     }
 }
 
-typedef struct {
-    u16 animSet;
-    u16 unk5A;
-    u16 palette;
-    u16 blendMode;
-    AnimateEntityFrame* anim;
-} EInitUnk22;
-
-extern EInitUnk22 D_us_80180B44[];
 extern EInit g_EInitParticle;
 
 void func_us_8019F260(Entity* self) {
@@ -784,7 +878,6 @@ void func_us_8019F260(Entity* self) {
 }
 
 extern EInit g_EInitInteractable;
-extern s32 g_BossMgrState;
 extern u32 g_CutsceneFlags;
 
 void EntityBossFightManager(Entity* self) {
