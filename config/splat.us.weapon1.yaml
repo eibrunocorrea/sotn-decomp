@@ -147,7 +147,6 @@ segments:
     subsegments:
       - [0x2E000, .data, w_init]
       - [0x2E040, .data, w_006]
-      - [0x2E884, data, w_006]
       - [0x2EC3C, .data, right_hand]
       - [0x2EC40, .rodata, w_006]
       - [0x2EC54, c, w_006]
