@@ -1456,7 +1456,196 @@ void func_us_801B77D8(void) {
     }
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepHit);
+extern AnimationFrame D_us_8018221C[];
+extern AnimationFrame D_us_80182224[];
+extern AnimationFrame D_us_8018228C[];
+
+void RicStepHit(s32 damageEffect, u32 damageKind, s16 prevStep, s32 prevStepS) {
+    switch (RIC.step_s) {
+    case 0:
+        RicResetPose();
+        if (damageKind < 0x10) {
+            func_us_801B77D8();
+        } else {
+            RIC.entityRoomIndex = RIC.facingLeft;
+        }
+        if (damageEffect & ELEMENT_THUNDER) {
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, BP_HIT_BY_THUNDER, 0);
+            RIC.velocityY = FIX(-4);
+            func_us_801B9ACC(FIX(-1.25));
+            RIC.step_s = 1;
+            RIC.anim = D_us_8018224C;
+            g_Ric.damagePalette = PAL_FLAG(0x220);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, BP_HIT_BY_THUNDER, 0);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x46), 0);
+            g_Ric.timers[PL_T_2] = 6;
+            g_api.PlaySfx(SFX_BOSS_RIC_PAIN_F);
+            return;
+        }
+        if (damageEffect & ELEMENT_ICE) {
+            damageKind = 3;
+        }
+        switch (damageKind) {
+        case 2:
+            switch (prevStep) {
+            case 1:
+            case 2:
+                RIC.velocityY = 0;
+                func_us_801B9ACC(FIX(-1.25));
+                RIC.step_s = 6;
+                RIC.anim = D_us_80182224;
+                g_api.PlaySfx(SFX_BOSS_RIC_PAIN_B);
+                RicCreateEntFactoryFromEntity(
+                    g_CurrentEntity, BP_SKID_SMOKE, 0);
+                break;
+            case 3:
+                RIC.velocityY = 0;
+                func_us_801B9ACC(FIX(-1.25));
+                RIC.step_s = 7;
+                RIC.anim = D_us_8018228C;
+                RicCreateEntFactoryFromEntity(
+                    g_CurrentEntity, BP_SKID_SMOKE, 0);
+                g_api.PlaySfx(SFX_BOSS_RIC_PAIN_A);
+                break;
+            case 5:
+            case 4:
+                RIC.velocityY = FIX(-3);
+                func_us_801B9ACC(FIX(-1.25));
+                RIC.step_s = 1;
+                RIC.anim = D_us_8018221C;
+                g_api.PlaySfx(SFX_BOSS_RIC_PAIN_C);
+                break;
+            }
+            break;
+        default:
+        case 4:
+        case 16:
+        case 3:
+            switch (prevStep) {
+            default:
+            case 1:
+            case 2:
+                RIC.velocityY = FIX(-4);
+                func_us_801B9ACC(FIX(-1.25));
+                RIC.step_s = 1;
+                RIC.anim = D_us_8018221C;
+                g_api.PlaySfx(SFX_BOSS_RIC_PAIN_D);
+                break;
+            case 3:
+                RIC.velocityY = 0;
+                func_us_801B9ACC(FIX(-1.25));
+                RIC.step_s = 7;
+                RIC.anim = D_us_8018228C;
+                RicCreateEntFactoryFromEntity(
+                    g_CurrentEntity, BP_SKID_SMOKE, 0);
+                g_api.PlaySfx(SFX_BOSS_RIC_PAIN_E);
+                break;
+            case 5:
+            case 4:
+                RIC.velocityY = FIX(-3);
+                func_us_801B9ACC(FIX(-1.25));
+                RIC.step_s = 1;
+                RIC.anim = D_us_8018221C;
+                g_api.PlaySfx(SFX_VO_RIC_PAIN_B);
+                g_api.PlaySfx(SFX_BOSS_RIC_PAIN_E);
+                break;
+            }
+            break;
+        }
+        g_Ric.damagePalette = PAL_FLAG(PAL_CC_RED_EFFECT_A);
+        g_Ric.timers[PL_T_2] = 6;
+        if (damageEffect & ELEMENT_FIRE) {
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_HIT_BY_FIRE, 1), 0);
+            RicCreateEntFactoryFromEntity(g_CurrentEntity, 9, 0);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x43), 0);
+            g_Ric.damagePalette = PAL_FLAG(PAL_CC_FIRE_EFFECT);
+            g_Ric.timers[PL_T_2] = 0x10;
+            return;
+        }
+        if (damageEffect & ELEMENT_ICE) {
+            RicCreateEntFactoryFromEntity(g_CurrentEntity, BP_HIT_BY_ICE, 0);
+            g_Ric.timers[PL_T_2] = 0xC;
+            g_Ric.damagePalette = PAL_FLAG(PAL_CC_BLUE_EFFECT_A);
+            return;
+        }
+        if (damageEffect & ELEMENT_DARK) {
+            RicCreateEntFactoryFromEntity(g_CurrentEntity, BP_HIT_BY_DARK, 0);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x56), 0);
+            g_Ric.timers[PL_T_2] = 0x10;
+            g_Ric.damagePalette = PAL_FLAG(PAL_CC_DARK_EFFECT);
+            return;
+        }
+        if (damageEffect & ELEMENT_HOLY) {
+            RicCreateEntFactoryFromEntity(g_CurrentEntity, BP_HIT_BY_HOLY, 0);
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x57), 0);
+            g_Ric.timers[PL_T_2] = 8;
+            g_Ric.damagePalette = PAL_FLAG(PAL_CC_GREEN_EFFECT_A);
+            return;
+        }
+        if (!(damageEffect & 0xF840)) {
+            RicCreateEntFactoryFromEntity(
+                g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x53), 0);
+            return;
+        }
+        break;
+    case 1:
+        if ((g_Ric.vram_flag & TOUCHING_CEILING) &&
+            (RIC.velocityY < FIX(-1))) {
+            RIC.velocityY = FIX(-1);
+        }
+        if (RicCheckInput(
+                CHECK_80 | CHECK_GRAVITY_HIT | CHECK_GROUND_AFTER_HIT)) {
+            return;
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        DecelerateX(FIX(0.125));
+        if (!(g_Ric.vram_flag & TOUCHING_GROUND)) {
+            RicSetFall();
+        }
+        if (RIC.poseTimer < 0) {
+            if (g_Ric.unk5C) {
+                if (g_Status.hp < 0x14) {
+                    RicSetDeadPrologue();
+                    return;
+                }
+                RicSetStand(RIC.velocityX);
+                return;
+            }
+            RicSetStand(RIC.velocityX);
+            return;
+        }
+        break;
+    case 7:
+        DecelerateX(FIX(0.125));
+        if (!(g_Ric.vram_flag & TOUCHING_GROUND)) {
+            RicSetFall();
+        }
+        if (RIC.poseTimer < 0) {
+            if (g_Ric.unk5C) {
+                if (g_Status.hp < 0x14) {
+                    RicSetDeadPrologue();
+                    return;
+                }
+                RicSetCrouch(0, RIC.velocityX);
+                return;
+            }
+            RicSetCrouch(0, RIC.velocityX);
+        }
+        break;
+    }
+}
 
 extern AnimationFrame D_us_801820CC[];
 extern RECT D_us_8018127C;
