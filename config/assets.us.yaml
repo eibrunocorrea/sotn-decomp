@@ -2068,7 +2068,6 @@ files:
           - [0x3FD58, spriteset, sprites_te2_23]
           - [0x409B4, spriteset, sprites_te2_24]
           - [0x40B6C, skip] # werewolf data
-  - target: disks/us/ST/TE2/TE2.BIN
   - target: disks/us/ST/TE3/TE3.BIN
     asset_path: assets/st/te3
     src_path: src/st/te3
