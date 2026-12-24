@@ -1076,7 +1076,9 @@ void EntityAzaghal(Entity* self) {
             prim = self->ext.azaghal.primTwo;
             PrimDecreaseBrightness(prim, 1);
             if (!--self->ext.azaghal.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                 self->ext.azaghal.timer = 4;
                 prim = self->ext.azaghal.primThree;
 
@@ -1095,7 +1097,9 @@ void EntityAzaghal(Entity* self) {
                     posY /= 4;
                     entity->posX.i.hi = posX;
                     entity->posY.i.hi = posY;
+#if VERSION >= VER_BETA_HD
                     entity->params = EXPLOSION_FIREBALL;
+#endif
                 }
                 self->ext.azaghal.animIndex++;
                 if (self->ext.azaghal.animIndex > 7) {

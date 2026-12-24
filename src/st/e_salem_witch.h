@@ -82,6 +82,12 @@ static u8 AnimFrames_Unused[] = {
 
 // clang-format on
 
+#if VERSION < VER_BETA_HD
+#define AGGRO_DISTANCE_Y 0x80
+#else
+#define AGGRO_DISTANCE_Y 0x70
+#endif
+
 // E_SALEM_WITCH
 // params: animCurFrame (for shadows only)
 // func_801A813C
@@ -174,7 +180,9 @@ void EntitySalemWitch(Entity* self) {
     };
 
     Entity* entity;
+#if VERSION >= VER_BETA_HD
     Collider collider;
+#endif
     s32 xPos;
     s16 idleCircleAngle;
     s32 isToRightOfPlayer;
@@ -198,7 +206,7 @@ void EntitySalemWitch(Entity* self) {
 
     case WAIT_TO_AGGRO:
         if ((GetDistanceToPlayerX() < 0xA0) &&
-            (GetDistanceToPlayerY() < 0x70)) {
+            (GetDistanceToPlayerY() < AGGRO_DISTANCE_Y)) {
             SetStep(IDLE);
         }
         break;
@@ -348,6 +356,7 @@ void EntitySalemWitch(Entity* self) {
                 }
             }
 
+#if VERSION >= VER_BETA_HD
             // Detect if movement put self near a wall
             xPos = self->posX.i.hi;
             yPos = self->posY.i.hi;
@@ -363,6 +372,7 @@ void EntitySalemWitch(Entity* self) {
             if (collider.effects & EFFECT_SOLID) {
                 self->ext.salemWitch.timer = 1;
             }
+#endif
             if (!--self->ext.salemWitch.timer) {
                 SetSubStep(ATTACK_PERFORM);
             }

@@ -1980,6 +1980,73 @@ files:
           - [0x31B30, skip] # sprites
   - target: disks/us/ST/TE2/TE2.BIN
   - target: disks/us/ST/TE3/TE3.BIN
+    asset_path: assets/st/te3
+    src_path: src/st/te3
+    splat_config_path: config/splat.us.stte3.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, sprite_banks]
+          - [0x8C, paldef, palette_def]
+          - [0x140, skip]
+          - [0x150, layers, layers]
+          - [0x380, gfx_banks, graphics_banks]
+          - [0x570, layout, entity_layouts]
+          - [0x718, skip]
+          - [0x2484, rooms, rooms]
+          - [0x24F8, skip]
+          - [0x26F0, cmpgfx, gfx_26F0, 128, 128, 4]
+          - [0x33FC, cmpgfx, gfx_33FC, 128, 128, 4]
+          - [0x4228, cmpgfx, gfx_4228, 128, 128, 4]
+          - [0x5174, cmpgfx, gfx_5174, 128, 128, 4]
+          - [0x5F58, cmpgfx, gfx_5F58, 128, 128, 4]
+          - [0x6CD0, cmpgfx, gfx_6CD0, 128, 128, 4]
+          - [0x7894, cmpgfx, gfx_7894, 128, 128, 4]
+          - [0x8810, cmpgfx, gfx_8810, 128, 128, 4]
+          - [0x8DEC, cmpgfx, gfx_8DEC, 128, 128, 4]
+          - [0x96B4, cmpgfx, gfx_96B4, 128, 128, 4]
+          - [0x9A28, cmpgfx, gfx_9A28, 128, 128, 4]
+          - [0x9E54, cmpgfx, gfx_9E54, 128, 128, 4]
+          - [0xA58C, cmpgfx, gfx_A58C, 128, 128, 4]
+          - [0xAFAC, cmpgfx, gfx_AFAC, 128, 128, 4]
+          - [0xBDBC, cmpgfx, gfx_BDBC, 128, 128, 4]
+          - [0xCA50, cmpgfx, gfx_CA50, 128, 128, 4]
+          - [0xD120, cmpgfx, gfx_D120, 128, 128, 4]
+          - [0xD5DC, cmpgfx, gfx_D5DC, 128, 128, 4]
+          - [0xE1E0, cmpgfx, gfx_E1E0, 128, 128, 4]
+          - [0xF344, cmpgfx, gfx_F344, 128, 128, 4]
+          - [0x10334, cmpgfx, gfx_10334, 128, 128, 4]
+          - [0x11270, cmpgfx, gfx_11270, 128, 128, 4]
+          - [0x120C8, cmpgfx, gfx_120C8, 128, 128, 4]
+          - [0x133F4, cmpgfx, gfx_133F4, 128, 128, 4]
+          - [0x1439C, cmpgfx, gfx_1439C, 128, 128, 4]
+          - [0x150C4, cmpgfx, gfx_150C4, 128, 128, 4]
+          - [0x160A0, cmpgfx, gfx_160A0, 128, 128, 4]
+          - [0x16DE0, cmpgfx, gfx_16DE0, 128, 128, 4]
+          - [0x17B24, cmpgfx, gfx_17B24, 128, 128, 4]
+          - [0x187CC, cmpgfx, gfx_187CC, 128, 128, 4]
+          - [0x19810, cmpgfx, gfx_19810, 128, 128, 4]
+          - [0x19D5C, palette, pal_19D5C, 16] # 0x200
+          - [0x19E1C, palette, pal_19E1C, 16] # 0x2E0
+          - [0x1A01C, palette, pal_1A01C, 16] # guessed: unused, no palette def refers to it
+          - [0x1A0DC, palette, pal_1A0DC, 16] # 0x206
+          - [0x1A11C, palette, pal_1A11C, 16] # 0x208
+          - [0x1A1DC, palette, pal_1A1DC, 16] # 0x20E
+          - [0x1A23C, palette, pal_1A23C, 16] # 0x211
+          - [0x1A2BC, palette, pal_1A2BC, 16] # 0x215
+          - [0x1A4DC, palette, pal_1A4DC, 16] # 0x226
+          - [0x1A63C, palette, pal_1A63C, 16] # 0x231
+          - [0x1A6DC, palette, pal_1A6DC, 16] # 0x236
+          - [0x1A89C, palette, pal_1A89C, 16] # guessed: unused, no palette def refers to it
+          - [0x1A8FC, palette, pal_1A8FC, 16] # 0x244
+          - [0x1AAFC, palette, pal_1AAFC, 16] # 0x254
+          - [0x1AB1C, palette, pal_1AB1C, 16] # 0x255
+          - [0x1AB3C, palette, pal_1AB3C, 16] # 0x256
+          - [0x1ABBC, skip]
+          - [0x2CBCC, tiledef, load]
+          - [0x2CFDC, tiledef, save]
+          - [0x30FEC, skip]
   - target: disks/us/ST/TE4/TE4.BIN
   - target: disks/us/ST/TE5/TE5.BIN
   - target: disks/us/BOSS/MAR/MAR.BIN

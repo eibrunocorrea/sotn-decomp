@@ -1,4 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// the early build attacks whatever the player's height
+#if VERSION < VER_BETA_HD
+#define CTULHU_PLAY_SFX(x) g_api.PlaySfx(x)
+#define CTULHU_PLAYER_IN_REACH true
+#else
+#define CTULHU_PLAY_SFX(x) PlaySfxPositional(x)
+#define CTULHU_PLAYER_IN_REACH (GetDistanceToPlayerY() < 0x60)
+#endif
+
 extern EInit g_EInitCtulhu;
 extern EInit g_EInitCtulhuFireball;
 extern EInit g_EInitCtulhuIceShockwave;
@@ -130,9 +139,11 @@ void EntityCtulhu(Entity* self) {
             break;
         case 3:
             AnimateEntity(anim_wing_flap, self);
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer && self->pose == 3) {
                 PlaySfxPositional(SFX_WING_FLAP_A);
             }
+#endif
             posY = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
             posY -= self->ext.ctulhu.y;
             if (posY == 0) {
@@ -148,9 +159,11 @@ void EntityCtulhu(Entity* self) {
         case 4:
             // Fly horizontally for a period
             AnimateEntity(anim_wing_flap, self);
+#if VERSION >= VER_BETA_HD
             if (!self->poseTimer && self->pose == 3) {
                 PlaySfxPositional(SFX_WING_FLAP_A);
             }
+#endif
             colRet = UnkCollisionFunc2(sensors_unk);
             if (colRet & 0x80) {
                 self->facingLeft ^= 1;
@@ -173,7 +186,9 @@ void EntityCtulhu(Entity* self) {
             // Land again
             self->animCurFrame = 6;
             if (UnkCollisionFunc3(sensors_ground) & 1) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                 SetSubStep(6);
             }
             break;
@@ -212,7 +227,9 @@ void EntityCtulhu(Entity* self) {
         case 2:
             self->animCurFrame = 6;
             if (UnkCollisionFunc3(sensors_ground) & 1) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                 SetSubStep(3);
             }
             break;
@@ -274,8 +291,8 @@ void EntityCtulhu(Entity* self) {
             if (angle < ROT(-56.25)) {
                 angle = ROT(-56.25);
             }
-            if (GetDistanceToPlayerY() < 0x60) {
-                PlaySfxPositional(SFX_FM_EXPLODE_SWISHES);
+            if (CTULHU_PLAYER_IN_REACH) {
+                CTULHU_PLAY_SFX(SFX_FM_EXPLODE_SWISHES);
                 newEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (newEntity != NULL) {
                     CreateEntityFromEntity(E_CTULHU_FIREBALL, self, newEntity);
@@ -296,9 +313,9 @@ void EntityCtulhu(Entity* self) {
         if (!AnimateEntity(anim_shoot_triple_fireball, self)) {
             SetStep(CTULHU_HOP);
         }
-        if (GetDistanceToPlayerY() < 0x60 && self->animCurFrame == 0x24 &&
+        if (CTULHU_PLAYER_IN_REACH && self->animCurFrame == 0x24 &&
             !self->poseTimer) {
-            PlaySfxPositional(SFX_FM_EXPLODE_SWISHES);
+            CTULHU_PLAY_SFX(SFX_FM_EXPLODE_SWISHES);
             for (i = 0; i < LEN(triple_fireball_rot_z); i++) {
                 newEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (newEntity != NULL) {
@@ -320,11 +337,12 @@ void EntityCtulhu(Entity* self) {
             SetStep(CTULHU_IDLE);
         }
 
-        if (GetDistanceToPlayerY() < 0x60 && self->pose == 0x9 &&
-            !self->poseTimer) {
+        if (CTULHU_PLAYER_IN_REACH && self->pose == 0x9 && !self->poseTimer) {
+#if VERSION >= VER_BETA_HD
             // Don't think SFX can overlap so this laugh never plays?
             PlaySfxPositional(SFX_CTULHU_LAUGH);
-            PlaySfxPositional(SFX_FM_THUNDER_EXPLODE);
+#endif
+            CTULHU_PLAY_SFX(SFX_FM_THUNDER_EXPLODE);
             newEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (newEntity != NULL) {
                 CreateEntityFromEntity(E_CTULHU_ICE_SHOCKWAVE, self, newEntity);
@@ -345,7 +363,9 @@ void EntityCtulhu(Entity* self) {
         case 0:
             // Once Ctulhu is on the group begin laughing SFX
             if (UnkCollisionFunc3(sensors_ground) & 1) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_CTULHU_LAUGH);
+#endif
                 self->step_s++;
             }
             break;
@@ -355,9 +375,11 @@ void EntityCtulhu(Entity* self) {
             }
             break;
         case 2:
+#if VERSION >= VER_BETA_HD
             if ((g_Timer & 0xF) == 0) {
                 PlaySfxPositional(SFX_CTULHU_ROAR);
             }
+#endif
             AnimateEntity(anim_laugh_static, self);
             // If player is revived, return back to standard action
             if (!(g_Player.status & PLAYER_STATUS_DEAD)) {
@@ -395,7 +417,9 @@ void EntityCtulhu(Entity* self) {
             drawEnv = g_CurrentBuffer->draw;
 
             drawEnv.isbg = 1;
+#if VERSION >= VER_BETA_HD
             drawEnv.r0 = drawEnv.g0 = drawEnv.b0 = 0;
+#endif
 
             if (self->params) {
                 posY = 0x180;
@@ -529,7 +553,7 @@ void EntityCtulhu(Entity* self) {
             // fallthrough
         case 2:
             if ((g_Timer & 7) == 0) {
-                PlaySfxPositional(SFX_FM_EXPLODE_B);
+                CTULHU_PLAY_SFX(SFX_FM_EXPLODE_B);
             }
             prim = self->ext.ctulhu.deathExplosionPrim;
             posX = Random() & 0x3F;
