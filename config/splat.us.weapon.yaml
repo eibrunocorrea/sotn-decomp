@@ -453,10 +453,10 @@ segments:
     subsegments:
       - [0xA5000, .data, w_init]
       - [0xA5040, .data, w_023]
-      - [0xA58A4, data, w_023]
       - [0xA5CF0, .data, left_hand]
       - [0xA5CF4, .rodata, w_023]
       - [0xA5D80, c, w_023]
+      - [0xA797C, .bss, w_023]
   - name: f_024
     type: grey4
     start: 0xA8000
