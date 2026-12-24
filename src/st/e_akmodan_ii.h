@@ -97,8 +97,17 @@ void EntityAkmodanII(Entity* self) {
         self->ext.akmodanII.baseZPriority = self->zPriority;
         entity = self + 1;
         CreateEntityFromEntity(E_ID(AKMODAN_ATTACK_HITBOX), self, entity);
+#if VERSION < VER_BETA_HD
+        break;
+    case 1:
+        // the early build waits for the floor before spawning the rest
+        if (!(UnkCollisionFunc3(sensors_unused[0]) & 1)) {
+            break;
+        }
+#else
         /* fall through */
     case 1:
+#endif
         entity = self + 2;
         CreateEntityFromEntity(E_ID(UNK_1A), self, entity);
         entity->params = 2;
@@ -108,16 +117,25 @@ void EntityAkmodanII(Entity* self) {
         entity->params = 3;
         entity->zPriority = self->zPriority - 1;
         SetStep(2);
+#if VERSION < VER_BETA_HD
+        break;
+#endif
     case 2:
         switch (self->step_s) {
         case 0:
+#if VERSION < VER_BETA_HD
+            if (GetDistanceToPlayerX() < 0x60) {
+#else
             if (g_BossMgrState & BOSS_MGR_FIGHT_ON) {
+#endif
                 self->step_s++;
             }
             break;
         case 1:
             if (!AnimateEntity(D_us_801805E4, self)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_STONE_MOVE_B);
+#endif
                 self->ext.akmodanII.unk84 = 1;
                 SetSubStep(2);
             }
@@ -139,9 +157,11 @@ void EntityAkmodanII(Entity* self) {
         if (!AnimateEntity(D_us_801805FC, self)) {
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
         }
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && (self->pose == 2 || self->pose == 8)) {
             PlaySfxPositional(SFX_AKMODAN_II_MOVE);
         }
+#endif
         if (self->facingLeft) {
             self->velocityX = FIX(0.5);
         } else {
@@ -178,10 +198,14 @@ void EntityAkmodanII(Entity* self) {
             SetStep(6);
         }
         if (GetDistanceToPlayerX() < 38 && self->facingLeft == side) {
+#if VERSION < VER_BETA_HD
+            SetStep(5);
+#else
             x = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
             if (x > 80 && x < 0x1B0) {
                 SetStep(5);
             }
+#endif
         }
         break;
     case 4:
@@ -192,9 +216,11 @@ void EntityAkmodanII(Entity* self) {
             self->hitboxHeight = 0x24;
             SetStep(3);
         }
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 3) {
             PlaySfxPositional(SFX_AKMODAN_II_ARM_STRETCH);
         }
+#endif
         break;
     case 5:
         switch (self->step_s) {
@@ -218,11 +244,17 @@ void EntityAkmodanII(Entity* self) {
             x -= entity->posX.i.hi;
             y -= entity->posY.i.hi;
             if (abs(x) < 8 && abs(y) < 12 &&
+#if VERSION < VER_BETA_HD
+                !(g_Player.status &
+                  (PLAYER_STATUS_DEAD | PLAYER_STATUS_WOLF_FORM |
+                   PLAYER_STATUS_MIST_FORM))) {
+#else
                 !(g_Player.status &
                   (PLAYER_STATUS_AXEARMOR | PLAYER_STATUS_DEAD |
                    PLAYER_STATUS_INVINCIBLE | PLAYER_STATUS_STONE |
                    PLAYER_STATUS_UNK40 | PLAYER_STATUS_WOLF_FORM |
                    PLAYER_STATUS_MIST_FORM))) {
+#endif
                 g_Player.grabState = GRAB_START;
                 g_Player.grabDamage = 8;
                 g_Player.grabReactionEffect = GRAB_REACTION_NORMAL;
@@ -347,7 +379,9 @@ void EntityAkmodanII(Entity* self) {
                     entity->zPriority = self->zPriority + 1;
                 }
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_AKMODAN_II_PAIN);
+#endif
             self->step_s++;
         }
         if (!AnimateEntity(D_us_80180610, self)) {
@@ -358,13 +392,17 @@ void EntityAkmodanII(Entity* self) {
         switch (self->step_s) {
         case 0:
             self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
             g_BossMgrState |= BOSS_MGR_DEFEAT;
+#endif
             if (self->ext.akmodanII.grabbing) {
                 g_Tilemap.x = self->ext.akmodanII.savedTileX;
                 g_Tilemap.width = self->ext.akmodanII.savedTileWidth;
                 g_Player.grabState = GRAB_NONE;
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_AKMODAN_II_DEATH);
+#endif
             self->step_s++;
             /* fall through */
         case 1:
@@ -511,7 +549,11 @@ void EntityAkmodanII(Entity* self) {
             }
             prim->drawMode = DRAW_DEFAULT;
             prim = prim->next;
+#if VERSION < VER_BETA_HD
+            self->ext.akmodanII.timer = 0x180;
+#else
             self->ext.akmodanII.timer = 0x100;
+#endif
             self->step_s++;
             /* fall through */
         case 4:
@@ -687,6 +729,12 @@ void EntityAkmodanII(Entity* self) {
             prim->priority = self->zPriority;
             prim->drawMode = DRAW_UNK02;
             if (!side) {
+#if VERSION < VER_BETA_HD
+                DestroyEntity(self);
+                return;
+            }
+            break;
+#else
                 g_BossMgrState |= BOSS_MGR_TERMINATED;
                 g_api.FreePrimitives(self->primIndex);
                 self->flags &= ~FLAG_HAS_PRIMS;
@@ -695,6 +743,7 @@ void EntityAkmodanII(Entity* self) {
             break;
         case 9:
             break;
+#endif
         }
         break;
     case 0xFF:
@@ -828,11 +877,13 @@ void EntityAkmodanaAttackHitbox(Entity* self) {
 void func_us_80195A8C(Entity* self) {
     s16 angle;
 
+#if VERSION >= VER_BETA_HD
     if (g_BossMgrState & BOSS_MGR_DEFEAT) {
         DestroyEntity(self);
         return;
     }
 
+#endif
     switch (self->step) {
     case 0:
         InitializeEntity(D_us_80180450);
@@ -886,11 +937,13 @@ void func_us_80195A8C(Entity* self) {
 }
 
 void func_us_80195D04(Entity* self) {
+#if VERSION >= VER_BETA_HD
     if (g_BossMgrState & BOSS_MGR_DEFEAT) {
         DestroyEntity(self);
         return;
     }
 
+#endif
     switch (self->step) {
     case 0:
         InitializeEntity(D_us_80180450);

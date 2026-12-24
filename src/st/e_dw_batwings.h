@@ -241,7 +241,9 @@ static void func_us_801AB768(batWingStruct* arg0) {
                 arg0->unk14 += 0x180;
                 break;
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_UNK_RNZ1_EXPLODE_822);
+#endif
             arg0->substep++;
             break;
         case 1:
@@ -410,7 +412,7 @@ static AnimateEntityFrame anim[] = {
 
 // BSS vars, not sure why order is reversed.
 // Likely something we could remove ifdef on, just don't know how
-#if VERSION == VER_US
+#if VERSION == VER_US || VERSION < VER_BETA_HD
 static batWingStruct wing1;
 static batWingStruct wing2;
 static batWingStruct* wingPtrs[2];
@@ -433,8 +435,10 @@ void EntityDarkwingBatWings(Entity* self) {
 
     wingPtrs[0] = &wing1;
     wingPtrs[1] = &wing2;
+#if VERSION >= VER_BETA_HD
     FntPrint("wing step %x\n", self->step);
     FntPrint("wing step_s %x\n", self->step_s);
+#endif
     mainBat = self - 1;
     if ((mainBat->flags & FLAG_DEAD) && (self->step != 5)) {
         for (i = 0; i < 2; i++) {
@@ -455,7 +459,11 @@ void EntityDarkwingBatWings(Entity* self) {
             self->ext.batwing.prim = prim;
             for (i = 0; i < 4; i++) {
                 prim->tpage = 0x13;
+#if VERSION < VER_BETA_HD
+                prim->clut = 0x23A;
+#else
                 prim->clut = 0x200;
+#endif
                 if (i % 2) {
                     prim->u0 = 0x80;
                     prim->u1 = 0x80;
@@ -486,7 +494,11 @@ void EntityDarkwingBatWings(Entity* self) {
             self->ext.batwing.prim2 = prim;
             for (i = 0; i < 4; i++) {
                 prim->tpage = 0x12;
+#if VERSION < VER_BETA_HD
+                prim->clut = 0x23A;
+#else
                 prim->clut = 0x200;
+#endif
                 if (i % 2) {
                     prim->u0 = 0x80;
                     prim->u1 = 0x80;
@@ -554,7 +566,11 @@ void EntityDarkwingBatWings(Entity* self) {
     case 3:
         switch (self->step_s) {
         case 0:
+#if VERSION < VER_BETA_HD
+            self->ext.batwing.timer = 0x50;
+#else
             self->ext.batwing.timer = 0x38;
+#endif
             mainBat = self - 1;
             if (!mainBat->ext.darkwing.unk85) {
                 self->step_s++;
@@ -622,7 +638,9 @@ void EntityDarkwingBatWings(Entity* self) {
                 wing2.unk0 = 0;
                 wing2.unk14 = 0;
                 self->step_s++;
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_UNK_RNZ1_DEBRIS_820);
+#endif
             }
             break;
         case 2:

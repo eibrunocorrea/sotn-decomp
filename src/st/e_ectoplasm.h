@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 extern PfnEntityUpdate EntityUpdates[];
 #define PfnEntityUpdates EntityUpdates
+#if VERSION >= VER_BETA_HD
 extern s32 D_us_80181ACC;
+#endif
 
-static s16 D_us_80182AE0[][4] = {
-    {0x0038, 0x0104, 0x0201, 0x0103}, {0x8038, 0x0104, 0x0201, 0x0103}};
+static s16 D_us_80182AE0[][4] = {{E_ID_38, 0x0104, 0x0201, 0x0103},
+                                 {0x8000 + E_ID_38, 0x0104, 0x0201, 0x0103}};
 static AnimationFrame D_us_80182AF0[] = {
     {2, 12}, {2, 13}, {2, 14}, {2, 15}, {0, 0}};
 static AnimationFrame D_us_80182B04[] = {
@@ -41,7 +43,9 @@ void func_us_801CCF6C(Entity* self) {
 
     s32 params = self->params;
     if (self->step == 0) {
+#if VERSION >= VER_BETA_HD
         InitializeEntity(g_EInitInteractable);
+#endif
         self->scaleX = D_us_80182AE0[params][0] & 0xFF;
         self->scaleY = D_us_80182AE0[params][1] & 0xFF;
         self->rotate = D_us_80182AE0[params][2] & 0x7F;
@@ -55,6 +59,9 @@ void func_us_801CCF6C(Entity* self) {
         self->hitEffect = D_us_80182AE0[params][0] & 0xFF00;
         self->hitboxOffX = D_us_80182AE0[params][1] >> 8;
         self->rotPivotY = 0;
+#if VERSION < VER_BETA_HD
+        self->step++;
+#endif
         switch (self->hitParams) {
         case 0:
             self->flags |= FLAG_POS_CAMERA_LOCKED;
@@ -133,10 +140,12 @@ void func_us_801CD318(Entity* self) {
     s32 xOffset;
     s32 yOffset;
 
+#if VERSION >= VER_BETA_HD
     if ((self->params & 0x10) && (D_us_80181ACC & 2)) {
         self->hitFlags |= 3;
         self->flags |= FLAG_DEAD;
     }
+#endif
     if (self->hitFlags & 3) {
         if (self->step < 4) {
             if (self->flags & FLAG_DEAD) {
@@ -146,9 +155,13 @@ void func_us_801CD318(Entity* self) {
                 self->ext.ectoplasm.unk96 = 0x100;
                 self->blendMode |= BLEND_TRANSP;
                 self->step = 4;
+#if VERSION >= VER_BETA_HD
                 self->ext.ectoplasm.unk82 = 0;
+#endif
             } else if (self->step != 3) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_ECTOPLASM_BOING);
+#endif
                 self->ext.ectoplasm.unk90 = 0;
                 self->step_s = self->step;
                 self->step = 3;
@@ -187,6 +200,7 @@ void func_us_801CD318(Entity* self) {
             self->ext.ectoplasm.unk92 = -0xA;
             self->ext.ectoplasm.unk94 = 0xA;
         }
+#if VERSION >= VER_BETA_HD
         if (self->params & 0x10) {
             self->ext.ectoplasm.unk84 = 0;
             self->flags |= FLAG_UNK_2000;
@@ -194,12 +208,15 @@ void func_us_801CD318(Entity* self) {
             self->animCurFrame = 0;
             self->step = 0x20;
         }
+#endif
         break;
 
+#if VERSION >= VER_BETA_HD
     case 32:
         func_us_801BB8DC(0);
         break;
 
+#endif
     case 1:
         self->ext.ectoplasm.unk7C += self->ext.ectoplasm.unk92;
         self->ext.ectoplasm.unk7E += 0x40;
@@ -251,9 +268,11 @@ void func_us_801CD318(Entity* self) {
         break;
 
     case 4:
+#if VERSION >= VER_BETA_HD
         if (self->ext.ectoplasm.unk82 == 0x20) {
             PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
         }
+#endif
         angle = self->ext.ectoplasm.unk90 & 0x7FF;
         self->scaleY = self->ext.ectoplasm.unk96 + (rsin(angle) >> 4);
         self->scaleX = self->ext.ectoplasm.unk96 - (rsin(angle) >> 6);
@@ -314,9 +333,11 @@ void func_us_801CD9EC(Entity* self) {
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitEctoplasm);
+#if VERSION >= VER_BETA_HD
         self->flags |=
             FLAG_DESTROY_IF_OUT_OF_CAMERA | FLAG_UNK_00200000 | FLAG_UNK_2000;
         self->flags &= ~FLAG_UNK_20000000;
+#endif
         if (self->params < 0x80) {
             self->anim = D_us_80182B04;
         } else {

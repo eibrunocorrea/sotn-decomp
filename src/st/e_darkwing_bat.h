@@ -73,6 +73,14 @@ extern EInit g_EInitDarkwingBat;
 
 // Move a rotation angle toward the target, but only by an
 // amount "increment". Return true if we reached the target.
+#if VERSION < VER_BETA_HD
+#define DARKWING_STATUS_NO_GRAB 0
+#else
+// invincibility and axe armor only block the grab in the later build
+#define DARKWING_STATUS_NO_GRAB                                                \
+    (PLAYER_STATUS_AXEARMOR | PLAYER_STATUS_INVINCIBLE)
+#endif
+
 static bool WakeupRotateHelper(s16* rot, s16 target, s16 increment) {
     if (abs(*rot - target) < increment) {
         *rot = target;
@@ -103,7 +111,11 @@ static s32 WindAttackHelper(s32 arg0) {
             if (other != NULL) {
                 CreateEntityFromEntity(
                     E_ID(DARKWING_WIND_DUST), g_CurrentEntity, other);
+#if VERSION < VER_BETA_HD
+                other->posY.i.hi = 184;
+#else
                 other->posY.i.hi = 200; // Dust spawns on the ground
+#endif
                 if (g_CurrentEntity->facingLeft) {
                     other->posX.i.hi += (i * 8);
                 } else {
@@ -123,7 +135,9 @@ static s32 WindAttackHelper(s32 arg0) {
         } else {
             other->velocityX -= FIX(1.0 / 8);
         }
+#if VERSION >= VER_BETA_HD
         var_s5 = g_Player.vram_flag & ~TOUCHING_GROUND;
+#endif
 #if TARGET == TARGET_PSP
         xVar = other->posX.i.hi;
         yVar = F(other->posY).i.hi + F(other->velocityY).i.hi;
@@ -138,6 +152,8 @@ static s32 WindAttackHelper(s32 arg0) {
             var_s5 = 1;
         }
         if (var_s5 == 0) {
+#elif VERSION < VER_BETA_HD
+        {
 #else
         if (var_s5 == 0 && g_PlayableCharacter == PLAYER_ALUCARD) {
 #endif
@@ -181,10 +197,9 @@ static s32 WindAttackHelper(s32 arg0) {
         other->posX.val -= other->velocityX / 2;
         return 0;
     }
-    if (!(g_Player.status & (PLAYER_STATUS_AXEARMOR | PLAYER_STATUS_DEAD |
-                             PLAYER_STATUS_UNK10000 | PLAYER_STATUS_INVINCIBLE |
-                             PLAYER_STATUS_STONE | PLAYER_STATUS_CROUCH |
-                             PLAYER_STATUS_MIST_FORM))) {
+    if (!(g_Player.status & (DARKWING_STATUS_NO_GRAB | PLAYER_STATUS_DEAD |
+                             PLAYER_STATUS_UNK10000 | PLAYER_STATUS_STONE |
+                             PLAYER_STATUS_CROUCH | PLAYER_STATUS_MIST_FORM))) {
         g_Player.grabState = GRAB_START;
         g_Player.grabDamage = 0;
         g_Player.grabReactionEffect = GRAB_REACTION_NORMAL;
@@ -219,10 +234,17 @@ void EntityDarkwingBat(Entity* self) {
         other = self + 1;
         CreateEntityFromEntity(E_ID(BAT_WINGS), self, other);
         other->zPriority = ((self->zPriority) + 1);
+#if VERSION < VER_BETA_HD
+        SetStep(0xFF);
+#endif
         SetStep(DB_IDLE);
         break;
     case DB_IDLE:
+#if VERSION < VER_BETA_HD
+        if (GetDistanceToPlayerX() < 0x50) {
+#else
         if (g_BossFlag & 1) {
+#endif
             SetStep(DB_WAKEUP);
         }
         break;
@@ -271,7 +293,11 @@ void EntityDarkwingBat(Entity* self) {
             self->ext.darkwing.unk85 = 0;
             self->ext.darkwing.unk86 = 0;
             self->ext.darkwing.wasHit = 0;
+#if VERSION < VER_BETA_HD
+            self->ext.darkwing.timer = 0x180;
+#else
             self->ext.darkwing.timer = 0xE0;
+#endif
             self->velocityY = FIX(1.0);
             self->ext.darkwing.randTo3 = Random() & 3;
             self->step_s++;
@@ -327,6 +353,7 @@ void EntityDarkwingBat(Entity* self) {
                 SetStep(stepOptions[self->ext.darkwing.randTo3]);
                 break;
             }
+#if VERSION >= VER_BETA_HD
             if (self->facingLeft) {
                 if (self->posX.i.hi > 0xC0) {
                     self->facingLeft = 0;
@@ -334,6 +361,7 @@ void EntityDarkwingBat(Entity* self) {
             } else if (self->posX.i.hi < 0x40) {
                 self->facingLeft = 1;
             }
+#endif
             break;
         }
         break;
@@ -359,9 +387,11 @@ void EntityDarkwingBat(Entity* self) {
             } else {
                 self->velocityX = FIX(-3.5);
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 3)) {
                 PlaySfxPositional(SFX_UNK_RNZ1_SWISH_823);
             }
+#endif
             if (self->ext.darkwing.timer) {
                 if (!--self->ext.darkwing.timer) {
                     self->pose = 0;
@@ -424,9 +454,11 @@ void EntityDarkwingBat(Entity* self) {
             if (!var_s4) {
                 self->ext.darkwing.attackCycles += 1;
             }
+#if VERSION >= VER_BETA_HD
             if ((!self->poseTimer) && (self->pose == 3)) {
                 PlaySfxPositional(SFX_UNK_RNZ1_WIND_824);
             }
+#endif
             var_s4 = 0;
             if ((self->pose > 3) && (self->pose < 8)) {
                 var_s4 = 1;
@@ -506,10 +538,9 @@ void EntityDarkwingBat(Entity* self) {
                 yVar = other->posY.i.hi - yVar;
                 if ((abs(xVar) < 0x10) && (abs(yVar) < 0x10) &&
                     !(g_Player.status &
-                      (PLAYER_STATUS_AXEARMOR | PLAYER_STATUS_DEAD |
-                       PLAYER_STATUS_UNK10000 | PLAYER_STATUS_INVINCIBLE |
-                       PLAYER_STATUS_STONE | PLAYER_STATUS_CROUCH |
-                       PLAYER_STATUS_MIST_FORM))) {
+                      (DARKWING_STATUS_NO_GRAB | PLAYER_STATUS_DEAD |
+                       PLAYER_STATUS_UNK10000 | PLAYER_STATUS_STONE |
+                       PLAYER_STATUS_CROUCH | PLAYER_STATUS_MIST_FORM))) {
                     g_Player.grabState = GRAB_START;
                     g_Player.grabDamage =
                         g_api.enemyDefs[ENEMY_DARKWING_BAT_UNK_114].attack;
@@ -652,7 +683,9 @@ void EntityDarkwingBat(Entity* self) {
     case DB_DEAD:
         switch (self->step_s) {
         case 0:
+#if VERSION >= VER_BETA_HD
             g_BossFlag |= 2;
+#endif
 #if VERSION == VER_US
             self->flags |= FLAG_UNK_00200000;
             self->hitboxState = 0;
@@ -664,12 +697,19 @@ void EntityDarkwingBat(Entity* self) {
             self->ext.darkwing.unk85 = 1;
             self->ext.darkwing.unk86 = 0;
             self->ext.darkwing.unk87 = 0;
+#if VERSION >= VER_BETA_HD
             self->velocityX = 0;
+#endif
             self->velocityY = FIX(-0.5);
+#if VERSION < VER_BETA_HD
+            self->step_s++;
+#endif
             if (g_Player.grabState) {
                 g_Player.grabState = GRAB_NONE;
             }
+#if VERSION >= VER_BETA_HD
             self->step_s++;
+#endif
             /* fallthrough */
         case 1:
             MoveEntity();
@@ -680,9 +720,14 @@ void EntityDarkwingBat(Entity* self) {
         case 2:
             MoveEntity();
             self->velocityY += FIX(0.0625);
+#if VERSION < VER_BETA_HD
+            if (self->posY.i.hi > 0xB8) {
+                self->posY.i.hi = 0xB8;
+#else
             if (self->posY.i.hi > 0xC8) {
                 PlaySfxPositional(SFX_UNK_RNZ1_EXPLODE_821);
                 self->posY.i.hi = 0xC8;
+#endif
                 self->step_s++;
             }
             break;
@@ -691,7 +736,9 @@ void EntityDarkwingBat(Entity* self) {
             if (!other->entityId) {
                 self->step_s++;
                 self->ext.darkwing.timer = 0x100;
+#if VERSION >= VER_BETA_HD
                 g_api.PlaySfx(SFX_FIREBALL_SHOT_A);
+#endif
             }
             break;
         case 4:
@@ -702,12 +749,16 @@ void EntityDarkwingBat(Entity* self) {
                 other->posY.i.hi += 8;
                 other->zPriority = ((self->zPriority) + 1);
             }
+#if VERSION >= VER_BETA_HD
             if (!(self->ext.darkwing.timer & 7)) {
                 PlaySfxPositional(SFX_FIREBALL_SHOT_B);
             }
+#endif
             if (!--self->ext.darkwing.timer) {
                 self->animCurFrame = 0;
+#if VERSION >= VER_BETA_HD
                 g_BossFlag |= 4;
+#endif
                 self->step_s++;
             }
             break;

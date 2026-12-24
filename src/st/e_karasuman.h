@@ -72,7 +72,9 @@ static AnimateEntityFrame anim_raven[] = {
 static AnimateEntityFrame anim_flinch[] = {
     {1, 53}, {3, 49}, {2, 52}, {1, 50}, {1, 51}, {24, 60}, POSE_END};
 
+#if VERSION >= VER_BETA_HD
 static AnimateEntityFrame anim_death[] = {{4, 51}, {24, 60}, POSE_END};
+#endif
 
 static FrameProperty D_us_8018127C[] = {
     {0x00, 0x00, 0x00, 0x00}, {0x00, 0x08, 0x04, 0x17},
@@ -100,6 +102,23 @@ extern s32 E_ID(KARASUMAN_FEATHER);
 extern s32 E_ID(KARASUMAN_RAVEN_ABSORB);
 #endif
 
+#if VERSION < VER_BETA_HD
+// the early build has no unused steps in between the attacks
+typedef enum {
+    KARA_INIT,
+    KARA_WAIT,
+    KARA_WAKEUP,
+    KARA_FLYING,
+    KARA_RISE,
+    KARA_FEATHER_ATTACK,
+    KARA_ORB_ATTACK,
+    KARA_DESCEND,
+    KARA_GATHER_RAVENS,
+    KARA_RAVEN_ATTACK,
+    KARA_FLINCH,
+    KARA_DEATH
+} KaraSteps;
+#else
 typedef enum {
     KARA_INIT,
     KARA_WAIT,
@@ -119,6 +138,7 @@ typedef enum {
     KARA_15_UNUSED,
     KARA_DEATH
 } KaraSteps;
+#endif
 
 void EntityKarasuman(Entity* self) {
     Entity* entity;
@@ -127,19 +147,30 @@ void EntityKarasuman(Entity* self) {
     s32 offsetY;
     s8* frameProperty;
 
+#if VERSION < VER_BETA_HD
+    if (self->hitFlags & 3 && self->step < KARA_FLINCH) {
+        SetStep(KARA_FLINCH);
+    }
+#else
     // If the step is odd, karasuman is vulnerable to flinching
     if (self->hitFlags & 3 && self->step & 1) {
         SetStep(KARA_FLINCH);
     }
+#endif
     if (self->flags & FLAG_DEAD && self->step < KARA_DEATH) {
+#if VERSION < VER_BETA_HD
+        PlaySfxPositional(SFX_UNK_BETA_79B);
+#endif
         SetStep(KARA_DEATH);
     }
 
     switch (self->step) {
     case KARA_INIT:
         InitializeEntity(g_EInitKarasuman);
+#if VERSION >= VER_BETA_HD
         self->flags &= ~(FLAG_UNK_800 | FLAG_UNK_400);
         self->animCurFrame = 1;
+#endif
         // fallthrough
 
     case KARA_WAIT:
@@ -152,7 +183,11 @@ void EntityKarasuman(Entity* self) {
         switch (self->step_s) {
         case 0:
             AnimateEntity(anim_breathing, self);
+#if VERSION < VER_BETA_HD
+            if (GetDistanceToPlayerX() < 0x50) {
+#else
             if (g_BossFlag & 1) {
+#endif
                 SetSubStep(1);
             }
             break;
@@ -186,6 +221,13 @@ void EntityKarasuman(Entity* self) {
         break;
 
     case KARA_FLYING:
+#if VERSION < VER_BETA_HD
+        if (!self->step_s) {
+            self->ext.karasuman.timer = 128;
+            self->step_s++;
+        }
+        AnimateEntity(anim_flapping, self);
+#else
         if (!self->step_s) {
             self->ext.karasuman.timer = 48;
             self->velocityY = 0;
@@ -208,6 +250,7 @@ void EntityKarasuman(Entity* self) {
             PlaySfxPositional(SFX_UNK_NZ1_722);
         }
 
+#endif
         if (!--self->ext.karasuman.timer) {
             if (self->ext.karasuman.flag0) {
                 SetStep(KARA_ORB_ATTACK);
@@ -221,13 +264,18 @@ void EntityKarasuman(Entity* self) {
         switch (self->step_s) {
         case 0:
             if (AnimateEntity(anim_4wings_featherattack, self) == 0) {
+#if VERSION < VER_BETA_HD
+                PlaySfxPositional(SFX_UNK_BETA_799);
+#endif
                 self->ext.karasuman.timer = 48;
                 SetSubStep(1);
             }
             break;
         case 1:
             if (!(g_Timer & 7)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_BAT_ECHO_C);
+#endif
                 for (i = 0; i < 8; i++) {
                     entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                     if (entity != NULL) {
@@ -295,16 +343,25 @@ void EntityKarasuman(Entity* self) {
                     entity->zPriority = self->zPriority + 1;
                 }
             }
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_UNK_BETA_799);
+            self->ext.karasuman.timer = 128;
+#else
             self->ext.karasuman.timer = 64;
+#endif
             self->step_s++;
             // fallthrough
         case 2:
             AnimateEntity(anim_flashing_make_orbs, self);
+#if VERSION >= VER_BETA_HD
             if (!(self->ext.karasuman.timer & 7)) {
                 PlaySfxPositional(SFX_RAPID_SYNTH_BUBBLE_SHORT);
             }
+#endif
             if (!--self->ext.karasuman.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_TELEPORT_BANG_A);
+#endif
                 self->ext.karasuman.flag1 = 1;
                 self->drawFlags = ENTITY_SCALEY | ENTITY_SCALEX;
                 self->scaleX = self->scaleY = 256;
@@ -344,7 +401,11 @@ void EntityKarasuman(Entity* self) {
             }
             break;
         case 1:
+#if VERSION < VER_BETA_HD
+            self->ext.karasuman.timer = 128;
+#else
             self->ext.karasuman.timer = 64;
+#endif
             self->ext.karasuman.flag2 = 1;
             self->step_s++;
             // fallthrough
@@ -358,10 +419,12 @@ void EntityKarasuman(Entity* self) {
                     entity->params = 1;
                 }
             }
+#if VERSION >= VER_BETA_HD
             if (!(self->ext.karasuman.timer & 7)) {
                 g_api.PlaySfx(SFX_WING_FLAP_A);
             }
 
+#endif
             if (!--self->ext.karasuman.timer) {
                 self->ext.karasuman.timer = 64;
                 self->step_s++;
@@ -389,6 +452,9 @@ void EntityKarasuman(Entity* self) {
                     self->velocityX = FIX(2.0);
                 }
                 self->velocityY = FIX(-2.0);
+#if VERSION < VER_BETA_HD
+                PlaySfxPositional(SFX_UNK_BETA_799);
+#endif
                 self->step_s++;
             }
             break;
@@ -399,7 +465,9 @@ void EntityKarasuman(Entity* self) {
                 self->velocityY -= self->velocityY / 8;
             }
             if (!(self->ext.karasuman.timer & 7)) {
+#if VERSION >= VER_BETA_HD
                 g_api.PlaySfx(SFX_WING_FLAP_A);
+#endif
                 entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (entity != NULL) {
                     CreateEntityFromEntity(
@@ -441,6 +509,9 @@ void EntityKarasuman(Entity* self) {
                     }
                 }
             };
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_UNK_BETA_79A);
+#endif
             self->step_s++;
         }
         MoveEntity();
@@ -452,6 +523,7 @@ void EntityKarasuman(Entity* self) {
             SetStep(KARA_DESCEND);
         }
         break;
+#if VERSION >= VER_BETA_HD
     case KARA_DEATH:
         switch (self->step_s) {
         case 0:
@@ -516,8 +588,12 @@ void EntityKarasuman(Entity* self) {
             for (i = 0; i < 4; i++) {
                 entity = AllocEntity(&g_Entities[160], &g_Entities[256]);
                 if (entity != NULL) {
+#if VERSION < VER_BETA_HD
+                    CreateEntityFromEntity(E_EXPLOSION, self, entity);
+#else
                     CreateEntityFromEntity(
                         E_ID(EXPLODE_PUFF_OPAQUE), self, entity);
+#endif
                     entity->facingLeft = Random() & 1;
                     entity->zPriority = self->zPriority + 1;
                     entity->posY.i.hi += 32;
@@ -541,6 +617,7 @@ void EntityKarasuman(Entity* self) {
             break;
         }
         break;
+#endif
     case 0xFF:
 #include "../pad2_anim_debug.h"
         break;
@@ -553,6 +630,7 @@ void EntityKarasuman(Entity* self) {
     self->hitboxWidth = *frameProperty++;
     self->hitboxHeight = *frameProperty++;
 
+#if VERSION >= VER_BETA_HD
     offsetX = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
     offsetY = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
     if (self->velocityX < 0) {
@@ -568,6 +646,7 @@ void EntityKarasuman(Entity* self) {
             self->posY.i.hi = 80 - g_Tilemap.scrollY.i.hi;
         }
     }
+#endif
 #endif
 }
 
@@ -618,7 +697,7 @@ void EntityKarasumanOrbAttack(Entity* self) {
     s16 angle;
     s16 angleBetweenEntities;
 
-#if TARGET != TARGET_PSP
+#if TARGET != TARGET_PSP && VERSION >= VER_BETA_HD
     if (g_BossFlag & 2) {
         DestroyEntity(self);
         return;
@@ -758,10 +837,12 @@ void EntityKarasumanRavenAttack(Entity* self) {
 
     case 10:
         entity = self->ext.karasuman.parent;
+#if VERSION >= VER_BETA_HD
         if (entity->entityId != E_ID(KARASUMAN)) {
             DestroyEntity(self);
             return;
         }
+#endif
         angle = GetAngleBetweenEntities(self, entity);
         angle = LimitAngleChange(64, self->ext.karasuman.angle, angle);
         self->velocityX = 64 * rcos(angle);
@@ -844,6 +925,7 @@ void EntityKarasumanFeather(Entity* self) {
     }
 }
 
+#if VERSION >= VER_BETA_HD
 void EntityKarasumanRavenAbsorb(Entity* self) {
     s16 angle;
 
@@ -896,3 +978,4 @@ void EntityKarasumanRavenAbsorb(Entity* self) {
         break;
     }
 }
+#endif

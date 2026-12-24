@@ -392,7 +392,9 @@ void EntityImp(Entity* self) {
             MoveEntity();
             self->velocityY += FIX(0.03125);
             if (!--self->ext.imp.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_E);
+#endif
                 other = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (other != NULL) {
                     CreateEntityFromEntity(E_EXPLOSION, self, other);
@@ -419,7 +421,9 @@ void EntityImpSmoke(Entity* self) {
         } else {
             self->posX.i.hi += 6;
         }
+#if VERSION >= VER_BETA_HD
         g_api.PlaySfx(SFX_BONE_THROW);
+#endif
     }
     self->posY.val -= FIX(0.5);
     if (AnimateEntity(&anim_imp_smoke, self) == 0) {

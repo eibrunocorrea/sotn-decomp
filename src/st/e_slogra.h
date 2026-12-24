@@ -144,10 +144,22 @@ void EntitySlogra(Entity* self) {
         SetStep(SLOGRA_DYING);
     }
 
+#if VERSION < VER_BETA_HD
+    // Gaibon grabbed Slogra: start the combo attack
+    if (self[8].ext.GS_Props.grabedAscending) {
+        if (self->step != SLOGRA_DYING &&
+            self->step != SLOGRA_GAIBON_COMBO_ATTACK) {
+            SetStep(SLOGRA_GAIBON_COMBO_ATTACK);
+        }
+    }
+#endif
+
     switch (self->step) {
     case SLOGRA_INIT:
         InitializeEntity(g_EInitSlogra);
+#if VERSION >= VER_BETA_HD
         self->facingLeft = Random() & 1;
+#endif
         otherEnt = self + 1;
         CreateEntityFromCurrentEntity(E_SLOGRA_SPEAR, otherEnt);
         // fallthrough
@@ -222,15 +234,19 @@ void EntitySlogra(Entity* self) {
 
     case SLOGRA_SPEAR_POKE:
         if (!self->step_s) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_SLOGRA_ROAR);
+#endif
             self->step_s++;
         }
         if (AnimateEntity(anim_spear_attack, self) == 0) {
             SetStep(SLOGRA_WALKING_WITH_SPEAR);
         }
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 4) {
             PlaySfxPositional(SFX_BOSS_WING_FLAP);
         }
+#endif
         break;
 
     case SLOGRA_SPEAR_FIRE:
@@ -241,7 +257,9 @@ void EntitySlogra(Entity* self) {
             // fallthrough
         case SLOGRA_FIRE_PROJECTILE:
             if (AnimateEntity(anim_projectile_attack, self) == 0) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_FM_EXPLODE_SWISHES);
+#endif
                 otherEnt = AllocEntity(&g_Entities[160], &g_Entities[192]);
                 if (otherEnt != NULL) {
                     CreateEntityFromEntity(
@@ -281,7 +299,11 @@ void EntitySlogra(Entity* self) {
             }
             break;
         case 1:
+#if VERSION < VER_BETA_HD
+            self->velocityY = FIX(-4.0);
+#else
             self->velocityY = FIX(-2.0);
+#endif
             if (GetSideToPlayer() & 1) {
                 self->velocityX = FIX(0.5);
             } else {
@@ -295,7 +317,11 @@ void EntitySlogra(Entity* self) {
                 self->ext.GS_Props.pickupFlag = 1;
             }
             collisionResult = UnkCollisionFunc3(sensors1);
+#if VERSION < VER_BETA_HD
+            self->velocityY -= FIX(0.140625);
+#else
             self->velocityY -= FIX(0.0625);
+#endif
             if (self->ext.GS_Props.nearDeath) {
                 animation = anim_knockback_no_spear;
             } else {
@@ -367,9 +393,11 @@ void EntitySlogra(Entity* self) {
         if (AnimateEntity(anim_attack_no_spear, self) == 0) {
             SetStep(SLOGRA_WALKING_WITHOUT_SPEAR);
         }
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 7) {
             PlaySfxPositional(SFX_BONE_THROW);
         }
+#endif
         break;
 
     case SLOGRA_GAIBON_COMBO_ATTACK: // Unused
@@ -418,7 +446,11 @@ void EntitySlogra(Entity* self) {
                 self->ext.GS_Props.nearDeath = 1;
             }
             self->ext.GS_Props.timer = 64;
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_UNK_BETA_782);
+#else
             PlaySfxPositional(SFX_STUTTER_EXPLODE_A);
+#endif
             self->step_s++;
 
         case SLOGRA_DYING_EXPLODING:
@@ -507,9 +539,11 @@ void EntitySlograSpear(Entity* self) {
             MoveEntity();
             self->velocityY += FIX(0.15625);
             self->rotate += ROT(11.25);
+#if VERSION >= VER_BETA_HD
             if (!(self->rotate & 0xFFF)) {
                 PlaySfxPositional(SFX_ARROW_SHOT_A);
             }
+#endif
         }
     }
 }

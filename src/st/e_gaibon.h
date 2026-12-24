@@ -134,14 +134,20 @@ void EntityGaibon(Entity* self) {
     if (self->step) {
         if (!self->ext.GS_Props.nearDeath) {
             if (self->hitPoints < g_api.enemyDefs[ENEMY_GAIBON].hitPoints / 2) {
+#if VERSION >= VER_BETA_HD
                 self->ext.GS_Props.grabedAscending = 0;
+#endif
                 self->ext.GS_Props.nearDeath = 1;
                 SetStep(GAIBON_NEAR_DEATH);
             }
         }
     }
     if ((self->flags & FLAG_DEAD) && (self->step < GAIBON_NEAR_DEATH)) {
+#if VERSION < VER_BETA_HD
+        PlaySfxPositional(SFX_UNK_BETA_780);
+#else
         self->ext.GS_Props.grabedAscending = 0;
+#endif
         self->hitboxState = 0;
         SetStep(GAIBON_NEAR_DEATH);
     } else {
@@ -166,10 +172,14 @@ void EntityGaibon(Entity* self) {
         if (!self->poseTimer && self->pose == 1) {
             PlaySfxPositional(SFX_WING_FLAP_B);
         }
+#if VERSION < VER_BETA_HD
+        if (GetDistanceToPlayerX() < 0x40) {
+#else
         if (self->hitFlags) {
             g_BossFlag |= BOSS_FLAG_FIGHT_BEGIN;
         }
         if (g_BossFlag & BOSS_FLAG_FIGHT_BEGIN) {
+#endif
             SetStep(GAIBON_FLY_TOWARDS_PLAYER);
         }
         break;
@@ -275,7 +285,9 @@ void EntityGaibon(Entity* self) {
                 if (other != NULL) {
                     CreateEntityFromEntity(
                         E_ID(GAIBON_SMALL_FIREBALL), self, other);
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_EXPLODE_FAST_A);
+#endif
                     other->posY.i.hi -= 2;
                     if (self->facingLeft) {
                         other->posX.i.hi += 12;
@@ -368,11 +380,15 @@ void EntityGaibon(Entity* self) {
                     if (!self->ext.GS_Props.nearDeath) {
                         CreateEntityFromEntity(
                             E_ID(GAIBON_SMALL_FIREBALL), self, other);
+#if VERSION >= VER_BETA_HD
                         PlaySfxPositional(SFX_EXPLODE_FAST_A);
+#endif
                     } else {
                         CreateEntityFromEntity(
                             E_ID(GAIBON_BIG_FIREBALL), self, other);
+#if VERSION >= VER_BETA_HD
                         PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                     }
                     other->posY.i.hi -= 6;
                     if (self->facingLeft) {
@@ -405,7 +421,9 @@ void EntityGaibon(Entity* self) {
                 if (other != NULL) {
                     CreateEntityFromEntity(
                         E_ID(GAIBON_BIG_FIREBALL), self, other);
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                     other->posY.i.hi -= 2;
                     if (self->facingLeft) {
                         other->posX.i.hi += 12;
@@ -468,7 +486,12 @@ void EntityGaibon(Entity* self) {
                 self->velocityX = 0;
                 self->velocityY = 0;
                 self->step_s++;
+#if VERSION < VER_BETA_HD
+            }
+            if (!other->ext.GS_Props.pickupFlag) {
+#else
             } else if (!other->ext.GS_Props.pickupFlag) {
+#endif
                 self->ext.GS_Props.grabedAscending = 0;
                 SetStep(GAIBON_FLY_SHOOT_FIREBALLS);
             }
@@ -487,7 +510,11 @@ void EntityGaibon(Entity* self) {
             other->posX.i.hi = self->posX.i.hi;
             other->posY.i.hi = self->posY.i.hi + 28;
             self->ext.GS_Props.grabedAscending = 1;
+#if VERSION < VER_BETA_HD
+            if (self->posY.i.hi < 0) {
+#else
             if (self->posY.i.hi < 16) {
+#endif
                 self->velocityX = 0;
                 self->velocityY = 0;
                 self->ext.GS_Props.timer = 96;
@@ -535,7 +562,9 @@ void EntityGaibon(Entity* self) {
             /* fallthrough */
         case GAIBON_NEAR_DEATH_FLOOR_HIT_WAIT:
             if (UnkCollisionFunc3(sensors) & 1) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_SLOGRA_PAIN_A);
+#endif
                 SetSubStep(GAIBON_NEAR_DEATH_FLOOR_LANDING);
             }
             break;
@@ -544,10 +573,14 @@ void EntityGaibon(Entity* self) {
                 self->ext.GS_Props.flag = 0;
                 SetSubStep(GAIBON_NEAR_DEATH_TRANSFORM);
                 if (self->flags & FLAG_DEAD) {
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_A);
+#endif
                     SetStep(GAIBON_DYING);
+#if VERSION >= VER_BETA_HD
                 } else {
                     PlaySfxPositional(SFX_SLOGRA_PAIN_A);
+#endif
                 }
             }
             break;
@@ -570,30 +603,49 @@ void EntityGaibon(Entity* self) {
                 self->ext.GS_Props.timer = 96;
                 self->animCurFrame = 0x1F;
                 self->flags &= ~0xF;
+#if VERSION < VER_BETA_HD
+                self->palette = g_EInitGaibon[3];
+                self->step_s++;
+#else
                 // do-while needed on PSX but not PSP
                 do {
                     self->palette = g_EInitGaibon[3];
+#if VERSION >= VER_BETA_HD
                     PlaySfxPositional(SFX_EXPLODE_SMALL);
+#endif
                     self->step_s++;
                 } while (0);
+#endif
             }
             break;
         case GAIBON_DYING_TURN_INTO_BONES:
             if (!(self->ext.GS_Props.timer & 7)) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_SMALL_FLAME_IGNITE);
+#endif
                 other = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (other != NULL) {
+#if VERSION < VER_BETA_HD
+                    CreateEntityFromEntity(E_EXPLOSION, self, other);
+#else
                     CreateEntityFromEntity(
                         E_ID(EXPLODE_PUFF_OPAQUE), self, other);
+#endif
                     other->posY.i.hi += 28;
                     // Scatter bones randomly between +- 32
                     other->posX.i.hi += ((Random() & 63) - 32);
                     other->zPriority = self->zPriority + 1;
+#if VERSION < VER_BETA_HD
+                    other->params = 2;
+#else
                     other->params = 0;
+#endif
                 }
             }
             if (!--self->ext.GS_Props.timer) {
+#if VERSION >= VER_BETA_HD
                 g_BossFlag |= BOSS_FLAG_GAIBON_DEAD;
+#endif
                 DestroyEntity(self);
                 return;
             }
@@ -603,6 +655,7 @@ void EntityGaibon(Entity* self) {
     case 0xFF:
 #include "../pad2_anim_debug.h"
     }
+#if VERSION >= VER_BETA_HD
     if (!(self->flags & FLAG_DEAD)) {
         xVar = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
         yVar = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
@@ -615,13 +668,16 @@ void EntityGaibon(Entity* self) {
         if (self->velocityY > 0 && yVar > 0x1A4) {
             self->posY.i.hi = 0x1A4 - g_Tilemap.scrollY.i.hi;
         }
+#endif
         hitboxPtr = (s8*)gaibonHitboxes;
         hitboxPtr += gaibonHitboxIdx[self->animCurFrame] * 4;
         self->hitboxOffX = *hitboxPtr++;
         self->hitboxOffY = *hitboxPtr++;
         self->hitboxWidth = *hitboxPtr++;
         self->hitboxHeight = *hitboxPtr++;
+#if VERSION >= VER_BETA_HD
     }
+#endif
 }
 
 // This is a weird one. Gaibon's far leg is a separate entity.

@@ -111,7 +111,9 @@ void EntitySkullLord(Entity* self) {
 
         if (!self->poseTimer) {
             if (!self->pose) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_SKULL_KNOCK_B);
+#endif
                 self->animCurFrame = 1;
                 self->poseTimer = (Random() & 0x7F) | 7;
                 self->pose = 1;

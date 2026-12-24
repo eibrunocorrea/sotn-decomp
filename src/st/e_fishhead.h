@@ -172,8 +172,10 @@ void EntityFishhead(Entity* self) {
             }
             break;
         case 1:
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_FIRE_SHOT);
 
+#endif
             entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (entity != NULL) {
                 if (self->ext.fishhead.playerIsClose) {
@@ -353,7 +355,7 @@ void EntityFishheadParticles(Entity* self) {
     }
 }
 
-extern s16* sprites_no4_4[];
+extern s16* SPRITES_FIRE_BREATH[];
 
 // Fire breath
 void EntityFishheadFireBreath(Entity* self) {
@@ -413,7 +415,7 @@ void EntityFishheadFireBreath(Entity* self) {
             return;
         }
         prim = self->ext.fishhead.prim;
-        ptr = sprites_no4_4[self->animCurFrame];
+        ptr = SPRITES_FIRE_BREATH[self->animCurFrame];
         ptr += 8;
         prim->u0 = prim->u2 = *ptr++ + 0x80;
         if (!prim->u0) {

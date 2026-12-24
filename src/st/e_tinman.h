@@ -75,7 +75,11 @@ void EntityTinMan(Entity* self) {
     Entity* other;
 
     if (self->step) {
+#if VERSION < VER_BETA_HD
+        if ((self->hitPoints < 50) &&
+#else
         if ((self->hitPoints < g_api.enemyDefs[ENEMY_TIN_MAN].hitPoints / 4) &&
+#endif
             (self->step < TM_TRANSFORM)) {
             SetStep(TM_TRANSFORM);
         }
@@ -144,10 +148,14 @@ void EntityTinMan(Entity* self) {
                 other->zPriority = ((self->zPriority) + 1);
             }
         }
+#if VERSION < VER_BETA_HD
+        UnkCollisionFunc2(sensors2);
+#else
         if (UnkCollisionFunc2(sensors2) & 0x60) {
             self->posX.val -= self->velocityX;
             self->velocityX = -self->velocityX;
         }
+#endif
         if (GetDistanceToPlayerX() < 0x50) {
             self->ext.tinman.armAngle -= 0x100;
             self->ext.tinman.armAngle &= 0xFFF;
@@ -161,10 +169,14 @@ void EntityTinMan(Entity* self) {
         break;
     case TM_TURNAROUND:
         self->velocityX -= self->velocityX / 32;
+#if VERSION < VER_BETA_HD
+        UnkCollisionFunc2(sensors2);
+#else
         if (UnkCollisionFunc2(sensors2) & 0x60) {
             self->posX.val -= self->velocityX;
             self->velocityX = -self->velocityX;
         }
+#endif
         switch (self->step_s) {
         case 0:
             self->ext.tinman.turningAround = false;
@@ -215,7 +227,9 @@ void EntityTinMan(Entity* self) {
                 self->hitboxHeight = 0x11;
                 self->hitboxOffX = 2;
                 self->hitboxOffY = 0xF;
+#if VERSION >= VER_BETA_HD
                 self->ext.tinman.timer = Random() & 0xF;
+#endif
                 SetStep(TM_TRANSFORMED);
             }
             break;
@@ -223,9 +237,11 @@ void EntityTinMan(Entity* self) {
         break;
     case TM_TRANSFORMED:
         AnimateEntity(&anim_tinman_transformed_idle, self);
+#if VERSION >= VER_BETA_HD
         if (!(self->ext.tinman.timer & 7)) {
             PlaySfxPositional(SFX_EXPLODE_E);
         }
+#endif
         self->ext.tinman.timer++;
         if (!(self->ext.tinman.timer & 3)) {
             other = AllocEntity(&g_Entities[160], &g_Entities[192]);
@@ -242,10 +258,12 @@ void EntityTinMan(Entity* self) {
         }
         break;
     case TM_DEAD:
+#if VERSION >= VER_BETA_HD
         // Useless empty block!
         if (UnkCollisionFunc3(&sensors1) & 1) {
         }
         ApproachTarget(&self->rotate, 0, 0x20);
+#endif
         switch (self->step_s) {
         case 0:
             self->hitboxState = 0;
@@ -269,7 +287,9 @@ void EntityTinMan(Entity* self) {
                     other->params = (var_s1 + 0x3B);
                 }
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_FLEA_ARMOR_EXPLODE);
+#endif
             DestroyEntity(self);
         }
         break;
@@ -308,9 +328,11 @@ void EntityTinManArm(Entity* self) {
             angle = self->rotate + 0x200;
             self->hitboxOffX = ((rcos(angle) * 0x1C) >> 0xC);
             self->hitboxOffY = ((rsin(angle) * 0x1C) >> 0xC);
+#if VERSION >= VER_BETA_HD
             if (self->rotate >= ROT(337.5)) {
                 PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
             }
+#endif
         }
         if (other->ext.tinman.transformed || (other->flags & FLAG_DEAD)) {
             self->hitboxState = 0;
@@ -334,7 +356,9 @@ void EntityTinManArm(Entity* self) {
                 other->zPriority = self->zPriority;
             }
         }
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_WALL_DEBRIS_C);
+#endif
         other = self - 1;
         self->hitboxState = other->hitboxState;
         self->attackElement = other->attackElement;
@@ -364,7 +388,9 @@ void EntityTinManSmoke(Entity* self) {
     case 0:
         InitializeEntity(g_EInitTinManDecoration);
         self->blendMode = BLEND_TRANSP;
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_NOISE_SWEEP_DOWN_B);
+#endif
         /* fall through */
     case 1:
         parent = self->ext.tinman.parent;
@@ -459,7 +485,9 @@ void EntityTinManDeathParts(Entity* self) {
                 self->velocityY += FIX(0.125);
             }
             if (!--self->ext.tinman.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_EXPLODE_B);
+#endif
                 other = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (other != NULL) {
                     CreateEntityFromEntity(E_EXPLOSION, self, other);

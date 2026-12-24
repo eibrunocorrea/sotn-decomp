@@ -48,7 +48,7 @@ void func_us_801BD184(Primitive* prim) {
         prim->r3 = 0x10;
         /* fallthrough */
     case 1:
-#if VERSION == VER_US
+#if VERSION == VER_US || VERSION < VER_BETA_HD
         x = (prim->x0 << 0x10) + (u16)prim->x1;
 #else
         x = (prim->x0 << 0x10) + prim->x1;
@@ -56,7 +56,7 @@ void func_us_801BD184(Primitive* prim) {
         x += LOW(prim->x2);
         prim->x0 = HIHU(x);
         prim->x1 = LOHU(x);
-#if VERSION == VER_US
+#if VERSION == VER_US || VERSION < VER_BETA_HD
         y = (prim->y0 << 0x10) + (u16)prim->y1;
 #else
         y = (prim->y0 << 0x10) + prim->y1;
@@ -129,8 +129,10 @@ void EntityCrusherHead(Entity* self) {
             self->hitboxWidth = 20;
             self->hitboxHeight = 4;
             self->hitboxOffY = 0x10;
+#if VERSION >= VER_BETA_HD
             self->attackElement = ELEMENT_CUT | ELEMENT_UNK_10;
             self->attack = 15;
+#endif
         } else {
             self->animCurFrame = 6;
             self->hitboxOffY = 26;
@@ -178,9 +180,11 @@ void EntityCrusherHead(Entity* self) {
             self->velocityY = FIX(0.5);
             self->step_s++;
         }
+#if VERSION >= VER_BETA_HD
         if (!(g_Timer & 7)) {
             PlaySfxPositional(SFX_METAL_RATTLE_C);
         }
+#endif
         MoveEntity();
         if (self->params) {
             self->velocityY += FIX(0.25);
@@ -194,7 +198,9 @@ void EntityCrusherHead(Entity* self) {
         }
         g_api.CheckCollision(xVar, yVar, &sp3C, 0);
         if (sp3C.effects & EFFECT_SOLID) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_START_SLAM_B);
+#endif
             self->posY.i.hi += sp3C.unk18;
             SetStep(CRUSHER_GRIND_FLOOR);
             if (self->params) {
@@ -212,9 +218,11 @@ void EntityCrusherHead(Entity* self) {
             self->step_s++;
         }
         self->ext.crusher.floorGrinding = true;
+#if VERSION >= VER_BETA_HD
         if (self->params && !(self->ext.crusher.timer & 3)) {
             PlaySfxPositional(SFX_EXPLODE_FAST_A);
         }
+#endif
         if (!--self->ext.crusher.timer) {
             self->ext.crusher.floorGrinding = false;
             SetStep(CRUSHER_RAISE);
@@ -227,9 +235,11 @@ void EntityCrusherHead(Entity* self) {
         }
         other = self - 1;
         anchorY = other->posY.i.hi + 0x20;
+#if VERSION >= VER_BETA_HD
         if ((g_Timer % 12) == 0) {
             PlaySfxPositional(SFX_METAL_RATTLE_B);
         }
+#endif
         MoveEntity();
         // If we have moved above the "anchor" at the top of the chain,
         if (self->posY.i.hi < anchorY) {
@@ -296,8 +306,13 @@ void EntityCrusherSpinningTeeth(Entity* self) {
         self->hitboxOffY = 7;
         self->hitboxWidth = 13;
         self->hitboxHeight = 5;
+#if VERSION < VER_BETA_HD
+        self->attack = 8;
+        self->attackElement = 0x41;
+#else
         self->attackElement = 0x50;
         self->attack = 15;
+#endif
         primIndex = g_api.AllocPrimitives(PRIM_TILE_ALT, 32);
         if (primIndex == -1) {
             DestroyEntity(self);
@@ -322,7 +337,11 @@ void EntityCrusherSpinningTeeth(Entity* self) {
         self->posX.i.hi += ((self->params * 36) - 36);
         if (other->ext.crusher.floorGrinding) {
             if (g_Timer & 1) {
+#if VERSION < VER_BETA_HD
+                other = AllocEntity(&g_Entities[224], &g_Entities[256]);
+#else
                 other = AllocEntity(&g_Entities[224], &g_Entities[240]);
+#endif
                 if (other != NULL) {
                     CreateEntityFromEntity(E_INTENSE_EXPLOSION, self, other);
                     other->params = 0x10;

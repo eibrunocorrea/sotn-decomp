@@ -41,10 +41,17 @@ void EntityLion(Entity* self) {
     s32 coll;
     s32 i;
 
+#if VERSION < VER_BETA_HD
+    FntPrint("lion_step %x\n", self->step);
+    FntPrint("lion_step_s %x\n", self->step_s);
+    FntPrint("lion_count %x\n", self->ext.lion.timer);
+#endif
     if (self->flags & FLAG_DEAD && self->step != LION_DEAD) {
         PlaySfxPositional(SFX_UNK_RLIB_732);
         self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_FM_STUTTER_EXPLODE);
+#endif
         SetStep(LION_DEAD);
     }
     switch (self->step) {
@@ -172,9 +179,11 @@ void EntityLion(Entity* self) {
         }
         break;
     case LION_ATTACK:
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && (self->pose == 6)) {
             PlaySfxPositional(SFX_BOSS_WING_FLAP);
         }
+#endif
         if (AnimateEntity(anim_overhead_attack, self) == 0) {
             SetStep(LION_RETREAT);
         }
@@ -190,15 +199,19 @@ void EntityLion(Entity* self) {
                     other->posY.i.hi += (0x20 - (Random() & 0x3F));
                 }
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_SMALL_FLAME_IGNITE);
             }
+#endif
             if (AnimateEntity(anim_dying, self) == 0) {
                 self->step_s++;
             }
             break;
         case 1:
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_FLEA_ARMOR_EXPLODE);
+#endif
             for (i = 0; i < 6; i++) {
                 other = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (other != NULL) {
