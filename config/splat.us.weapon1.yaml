@@ -60,11 +60,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x0B000, .data, w_init]
-      - [0x0B040, data, w_001_c]
-      - [0x0BA44, data, w_001]
-      - [0x0BFF4, data, right_hand_001]
-      - [0x0BFF8, data, w_001_ro]
-      - [0x0C014, asm, w_001_c]
+      - [0x0B040, .data, w_001]
+      - [0x0BA44, data, w_001_001]
+      - [0x0BFF4, .data, right_hand]
+      - [0x0BFF8, .rodata, w_001]
+      - [0x0C014, c, w_001]
   - name: f1_002
     type: grey4
     start: 0x0E000
@@ -96,8 +96,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x19000, .data, w_init]
-      - [0x19040, data, w1_003]
-      - [0x19C40, asm, w_003]
+      - [0x19040, .data, w_003]
+      - [0x19884, data, w_003]
+      - [0x19C3C, .data, right_hand]
+      - [0x19C40, c, w_003]
   - name: f1_004
     type: grey4
     start: 0x1C000
@@ -112,8 +114,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x20000, .data, w_init]
-      - [0x20040, data, w1_004]
-      - [0x2131C, asm, w_004]
+      - [0x20040, .data, w_004]
+      - [0x20EAC, data, w_004]
+      - [0x21318, .data, right_hand]
+      - [0x2131C, c, w_004]
   - name: f1_005
     type: grey4
     start: 0x23000
@@ -128,9 +132,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x27000, .data, w_init]
-      - [0x27040, data, w1_005]
-      - [0x28318, data, left_hand_005]
-      - [0x2831C, asm, w_005]
+      - [0x27040, .data, w_005]
+      - [0x27EAC, data, w_005]
+      - [0x28318, .data, right_hand]
+      - [0x2831C, c, w_005]
   - name: f1_006
     type: grey4
     start: 0x2A000
@@ -145,10 +150,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x2E000, .data, w_init]
-      - [0x2E040, data, w1_006]
-      - [0x2EC3C, data, left_hand_006]
-      - [0x2EC40, data, w_006_ro]
-      - [0x2EC54, asm, w_006]
+      - [0x2E040, .data, w_006]
+      - [0x2E884, data, w_006]
+      - [0x2EC3C, .data, right_hand]
+      - [0x2EC40, .rodata, w_006]
+      - [0x2EC54, c, w_006]
   - name: f1_007
     type: grey4
     start: 0x31000
@@ -198,8 +204,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x43000, .data, w_init]
-      - [0x43040, data, w1_009]
-      # - [0x43B4C, asm, w_009]
+      - [0x43040, .data, w_009]
+      - [0x43804, data, w_009]
+      - [0x43AC0, .data, right_hand]
+      - [0x43AC4, .rodata, w_009]
+      - [0x43B4C, c, w_009]
   - name: f1_010
     type: grey4
     start: 0x46000
@@ -214,8 +223,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x4A000, .data, w_init]
-      - [0x4A040, data, w1_010]
-      # - [0x4ACC0, asm, w_010]
+      - [0x4A040, .data, w_010]
+      - [0x4AC04, .data, right_hand]
+      - [0x4AC08, .rodata, w_010]
+      - [0x4ACC0, c, w_010]
+      - [0x4CC1C, .bss, w_010]
   - name: f1_011
     type: grey4
     start: 0x4D000
@@ -230,11 +242,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x51000, .data, w_init]
-      - [0x51040, data, w_011_c]
+      - [0x51040, .data, w_011]
       - [0x51958, data, w_011]
-      - [0x51C3C, data, right_hand_011]
-      - [0x51C40, data, w_011_ro]
-      #- [0x51CDC, asm, w_011]
+      - [0x51C3C, .data, right_hand]
+      - [0x51C40, .rodata, w_011]
+      - [0x51CDC, c, w_011]
   - name: f1_012
     type: grey4
     start: 0x54000
@@ -267,8 +279,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x5F000, .data, w_init]
-      - [0x5F040, data, w1_013]
-      # - [0x5F62C, asm, w_013]
+      - [0x5F040, .data, w_013]
+      - [0x5F2B0, data, w_013]
+      - [0x5F604, .data, right_hand]
+      - [0x5F608, .rodata, w_013]
+      - [0x5F62C, c, w_013]
   - name: f1_014
     type: grey4
     start: 0x62000
@@ -283,8 +298,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x66000, .data, w_init]
-      - [0x66040, data, w1_014]
-      - [0x665BC, asm, w_014]
+      - [0x66040, .data, w_014]
+      - [0x662B0, data, w_014]
+      - [0x665B8, .data, right_hand]
+      - [0x665BC, c, w_014]
   - name: f1_015
     type: grey4
     start: 0x69000
@@ -299,8 +316,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x6D000, .data, w_init]
-      - [0x6D040, data, w1_015]
-      - [0x6D7E4, asm, w_015]
+      - [0x6D040, .data, w_015]
+      - [0x6D478, data, w_015]
+      - [0x6D7E0, .data, right_hand]
+      - [0x6D7E4, c, w_015]
   - name: f1_016
     type: grey4
     start: 0x70000
@@ -315,8 +334,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x74000, .data, w_init]
-      - [0x74040, data, w1_016]
-      - [0x7460C, asm, w_016]
+      - [0x74040, .data, w_016]
+      - [0x742B0, data, w_016]
+      - [0x745F4, .data, right_hand]
+      - [0x745F8, .rodata, w_016]
+      - [0x7460C, c, w_016]
   - name: f1_017
     type: grey4
     start: 0x77000
@@ -348,8 +370,12 @@ segments:
     subalign: 4
     subsegments:
       - [0x82000, .data, w_init]
-      - [0x82040, data, w1_018]
-      - [0x82740, asm, w_018]
+      - [0x82040, .data, w_018]
+      - [0x82488, data, w_018]
+      - [0x82738, .data, right_hand]
+      - [0x8273C, .rodata, w_018]
+      - [0x82740, c, w_018]
+      - [0x831B4, .bss, w_018]
   - name: f1_019
     type: grey4
     start: 0x85000
@@ -364,8 +390,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x89000, .data, w_init]
-      - [0x89040, data, w1_019]
-      - [0x89554, asm, w_019]
+      - [0x89040, .data, w_019]
+      - [0x8930C, data, w_019]
+      - [0x89550, .data, right_hand]
+      - [0x89554, c, w_019]
   - name: f1_020
     type: grey4
     start: 0x8C000
@@ -380,8 +408,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x90000, .data, w_init]
-      - [0x90040, data, w1_020]
-      - [0x90BC8, asm, w_020]
+      - [0x90040, .data, w_020]
+      - [0x90630, data, w_020]
+      - [0x90B9C, .data, right_hand]
+      - [0x90BA0, .rodata, w_020]
+      - [0x90BC8, c, w_020]
   - name: f1_021
     type: grey4
     start: 0x93000
@@ -396,8 +427,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x97000, .data, w_init]
-      - [0x97040, data, w1_021]
-      - [0x977B4, asm, w_021]
+      - [0x97040, .data, w_021]
+      - [0x97564, data, w_021]
+      - [0x97794, .data, right_hand]
+      - [0x97798, .rodata, w_021]
+      - [0x977B4, c, w_021]
   - name: f1_022
     type: grey4
     start: 0x9A000
@@ -412,8 +446,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x9E000, .data, w_init]
-      - [0x9E040, data, w1_022]
-      - [0x9E814, asm, w_022]
+      - [0x9E040, .data, w_022]
+      - [0x9E540, data, w_022]
+      - [0x9E810, .data, right_hand]
+      - [0x9E814, c, w_022]
   - name: f1_023
     type: grey4
     start: 0xA1000
@@ -428,8 +464,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xA5000, .data, w_init]
-      - [0xA5040, data, w1_023]
-      - [0xA5D80, asm, w_023]
+      - [0xA5040, .data, w_023]
+      - [0xA58A4, data, w_023]
+      - [0xA5CF0, .data, right_hand]
+      - [0xA5CF4, .rodata, w_023]
+      - [0xA5D80, c, w_023]
   - name: f1_024
     type: grey4
     start: 0xA8000
@@ -444,8 +483,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xAC000, .data, w_init]
-      - [0xAC040, data, w1_024]
-      - [0xACDE0, asm, w_024]
+      - [0xAC040, .data, w_024]
+      - [0xAC804, data, w_024]
+      - [0xACD50, .data, right_hand]
+      - [0xACD54, .rodata, w_024]
+      - [0xACDE0, c, w_024]
   - name: f1_025
     type: grey4
     start: 0xAF000
@@ -460,8 +502,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xB3000, .data, w_init]
-      - [0xB3040, data, w1_025]
-      # - [0xB3B74, asm, w_025]
+      - [0xB3040, .data, w_025]
+      - [0xB3804, data, w_025]
+      - [0xB3AE0, .data, right_hand]
+      - [0xB3AE4, .rodata, w_025]
+      - [0xB3B74, c, w_025]
   - name: f1_026
     type: grey4
     start: 0xB6000
@@ -476,8 +521,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xBA000, .data, w_init]
-      - [0xBA040, data, w1_026]
-      # - [0xBAB9C, asm, w_026]
+      - [0xBA040, .data, w_026]
+      - [0xBA804, data, w_026]
+      - [0xBAAEC, .data, right_hand]
+      - [0xBAAF0, .rodata, w_026]
+      - [0xBAB9C, c, w_026]
   - name: f1_027
     type: grey4
     start: 0xBD000
@@ -492,8 +540,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xC1000, .data, w_init]
-      - [0xC1040, data, w1_027]
-      - [0xC1D54, asm, w_027]
+      - [0xC1040, .data, w_027]
+      - [0xC1A18, data, w_027]
+      - [0xC1CC8, .data, right_hand]
+      - [0xC1CCC, .rodata, w_027]
+      - [0xC1D54, c, w_027]
   - name: f1_028
     type: grey4
     start: 0xC4000
@@ -508,8 +559,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xC8000, .data, w_init]
-      - [0xC8040, data, w1_028]
-      # - [0xC8BF4, asm, w_028]
+      - [0xC8040, .data, w_028]
+      - [0xC8804, data, w_028]
+      - [0xC8B64, .data, right_hand]
+      - [0xC8B68, .rodata, w_028]
+      - [0xC8BF4, c, w_028]
   - name: f1_029
     type: grey4
     start: 0xCB000
@@ -524,8 +578,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xCF000, .data, w_init]
-      - [0xCF040, data, w1_029]
-      - [0xCFDD8, asm, w_029]
+      - [0xCF040, .data, w_029]
+      - [0xCF884, data, w_029]
+      - [0xCFD50, .data, right_hand]
+      - [0xCFD54, .rodata, w_029]
+      - [0xCFDD8, c, w_029]
   - name: f1_030
     type: grey4
     start: 0xD2000
@@ -540,8 +597,11 @@ segments:
     subalign: 4
     subsegments:
       - [0xD6000, .data, w_init]
-      - [0xD6040, data, w1_030]
-      - [0xD66DC, asm, w_030]
+      - [0xD6040, .data, w_030]
+      - [0xD6040, data, w_030]
+      - [0xD667C, .data, right_hand]
+      - [0xD6680, .rodata, w_030]
+      - [0xD66DC, c, w_030]
   - name: f1_031
     type: grey4
     start: 0xD9000
@@ -556,8 +616,10 @@ segments:
     subalign: 4
     subsegments:
       - [0xDD000, .data, w_init]
-      - [0xDD040, data, w1_031]
-      - [0xDD918, asm, w_031]
+      - [0xDD040, .data, w_031]
+      - [0xDD704, data, w_031]
+      - [0xDD914, .data, right_hand]
+      - [0xDD918, c, w_031]
   - name: f1_032
     type: grey4
     start: 0xE0000
@@ -572,8 +634,10 @@ segments:
     subalign: 4
     subsegments:
       - [0xE4000, .data, w_init]
-      - [0xE4040, data, w1_032]
-      - [0xE4924, asm, w_032]
+      - [0xE4040, .data, w_032]
+      - [0xE4704, data, w_032]
+      - [0xE4920, .data, right_hand]
+      - [0xE4924, c, w_032]
   - name: f1_033
     type: grey4
     start: 0xE7000
@@ -588,8 +652,10 @@ segments:
     subalign: 4
     subsegments:
       - [0xEB000, .data, w_init]
-      - [0xEB040, data, w1_033]
-      - [0xEBC58, asm, w_033]
+      - [0xEB040, .data, w_033]
+      - [0xEBA9C, data, w_033]
+      - [0xEBC54, .data, right_hand]
+      - [0xEBC58, c, w_033]
   - name: f1_034
     type: grey4
     start: 0xEE000
@@ -638,8 +704,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x100000, .data, w_init]
-      - [0x100040, data, w1_036]
-      - [0x10055C, asm, w_036]
+      - [0x100040, .data, w_036]
+      - [0x100404, data, w_036]
+      - [0x100558, .data, right_hand]
+      - [0x10055C, c, w_036]
   - name: f1_037
     type: grey4
     start: 0x103000
@@ -670,9 +738,11 @@ segments:
     align: 4
     subalign: 4
     subsegments:
-      - [0x10E000, data, w_init]
-      - [0x10E040, data, w1_038]
-      - [0x10EDEC, asm, w_038]
+      - [0x10E000, .data, w_init]
+      - [0x10E040, .data, w_038]
+      - [0x10EC08, data, w_038]
+      - [0x10EDE8, .data, right_hand]
+      - [0x10EDEC, c, w_038]
   - name: f1_039
     type: grey4
     start: 0x111000
@@ -687,8 +757,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x115000, .data, w_init]
-      - [0x115040, data, w1_039]
-      - [0x115DEC, asm, w_039]
+      - [0x115040, .data, w_039]
+      - [0x115C08, data, w_039]
+      - [0x115DE8, .data, right_hand]
+      - [0x115DEC, c, w_039]
   - name: f1_040
     type: grey4
     start: 0x118000
@@ -740,8 +812,12 @@ segments:
     subalign: 4
     subsegments:
       - [0x12A000, .data, w_init]
-      - [0x12A040, data, w1_042]
-      - [0x12A764, asm, w_042]
+      - [0x12A040, .data, w_042]
+      - [0x12A3E4, data, w_042]
+      - [0x12A75C, .data, right_hand]
+      - [0x12A760, .rodata, w_042]
+      - [0x12AB04, c, w_042]
+      - [0x12B5EC, .bss, w_042]
   - name: f1_043
     type: grey4
     start: 0x12D000
@@ -826,8 +902,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x14D000, .data, w_init]
-      - [0x14D040, data, w1_047]
-      - [0x14D568, asm, w_047]
+      - [0x14D040, .data, w_047]
+      - [0x14D228, data, w_047]
+      - [0x14D550, .data, right_hand]
+      - [0x14D554, .rodata, w_047]
+      - [0x14D568, c, w_047]
   - name: f1_048
     type: grey4
     start: 0x150000
@@ -842,8 +921,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x154000, .data, w_init]
-      - [0x154040, data, w1_048]
-      - [0x155050, asm, w_048]
+      - [0x154040, .data, w_048]
+      - [0x154A44, data, w_048]
+      - [0x15504C, .data, right_hand]
+      - [0x155050, c, w_048]
   - name: f1_049
     type: grey4
     start: 0x157000
@@ -858,8 +939,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x15B000, .data, w_init]
-      - [0x15B040, data, w1_049]
-      - [0x15C14C, asm, w_049]
+      - [0x15B040, .data, w_049]
+      - [0x15BC00, data, w_049]
+      - [0x15C148, .data, right_hand]
+      - [0x15C14C, c, w_049]
   - name: f1_050
     type: grey4
     start: 0x15E000
@@ -891,10 +974,11 @@ segments:
     align: 4
     subalign: 4
     subsegments:
-      # identical to weapon0 except for 1 byte
       - [0x169000, .data, w_init]
-      - [0x169040, data, w1_051]
-      - [0x169ED4, asm, w_051]
+      - [0x169040, .data, w_051]
+      - [0x169ED0, .data, right_hand]
+      - [0x169ED4, c, w_051]
+      - [0x16B0E0, .bss, w_051]
   - name: f1_052
     type: grey4
     start: 0x16C000
@@ -928,8 +1012,11 @@ segments:
     subalign: 4
     subsegments:
       - [0x177000, .data, w_init]
-      - [0x177040, data, w1_053]
-      - [0x178280, asm, w_053]
+      - [0x177040, .data, w_053]
+      - [0x177A44, data, w_053]
+      - [0x178268, .data, right_hand]
+      - [0x17826C, .rodata, w_053]
+      - [0x178280, c, w_053]
   - name: f1_054
     type: grey4
     start: 0x17A000
@@ -944,8 +1031,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x17E000, .data, w_init]
-      - [0x17E040, data, w1_054]
-      - [0x17EF0C, asm, w_054]
+      - [0x17E040, .data, w_054]
+      - [0x17EA44, data, w_054]
+      - [0x17EF08, .data, right_hand]
+      - [0x17EF0C, c, w_054]
   - name: f1_055
     type: grey4
     start: 0x181000
@@ -960,8 +1049,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x185000, .data, w_init]
-      - [0x185040, data, w1_055]
-      - [0x1861A0, asm, w_055]
+      - [0x185040, .data, w_055]
+      - [0x185A44, data, w_055]
+      - [0x18619C, .data, right_hand]
+      - [0x1861A0, c, w_055]
   - name: f1_056
     type: grey4
     start: 0x188000
@@ -976,8 +1067,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x18C000, .data, w_init]
-      - [0x18C040, data, w1_056]
-      - [0x18D060, asm, w_056]
+      - [0x18C040, .data, w_056]
+      - [0x18CA44, data, w_056]
+      - [0x18D05C, .data, right_hand]
+      - [0x18D060, c, w_056]
   - name: f1_057
     type: grey4
     start: 0x18F000
@@ -992,8 +1085,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x193000, .data, w_init]
-      - [0x193040, data, w1_057]
-      - [0x1940B4, asm, w_057]
+      - [0x193040, .data, w_057]
+      - [0x193A44, data, w_057]
+      - [0x1940B0, .data, right_hand]
+      - [0x1940B4, c, w_057]
   - name: f1_058
     type: grey4
     start: 0x196000
@@ -1008,7 +1103,10 @@ segments:
     subalign: 4
     subsegments:
       - [0x19A000, .data, w_init]
-      - [0x19A040, data, w1_058]
-      # - [0x19AC50, asm, w_058]
+      - [0x19A040, .data, w_058]
+      - [0x19A808, data, w_058]
+      - [0x19ABC8, .data, right_hand]
+      - [0x19ABCC, .rodata, w_058]
+      - [0x19AC50, c, w_058]
   - [0x19D000]
 
