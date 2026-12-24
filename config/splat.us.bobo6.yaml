@@ -132,5 +132,5 @@ segments:
       - [0x5087C, .bss, us_4277C]
       - [0x510D0, .bss, us_48618]
       - [0x51110, .bss, bss]
-      - [0x516A8, .bss, e_collect]
+      - [0x516A8, .bss, st_update]
   - [0x516E8]
