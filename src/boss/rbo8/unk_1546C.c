@@ -2,11 +2,33 @@
 #include "rbo8.h"
 
 extern EInit g_EInitBreakable;
-extern AnimationFrame* D_us_80180BBC[];
-extern u8 D_us_80180BDC[];
-extern u16 D_us_80180BEC[];
-extern u8 D_us_80180BE4[];
-extern u8 D_us_80180BFC[];
+
+static u8 anim_1[] = {4, 1, 4, 2, 0};
+static u8 anim_2[] = {4, 7, 4, 8, 4, 9, 0};
+static u8 anim_3[] = {4, 29, 4, 30, 4, 31, 0};
+static u8 anim_4[] = {4, 1, 4, 2, 0};
+static u8 anim_5[] = {4, 1, 4, 2, 0};
+static u8 anim_6[] = {4, 1, 4, 2, 0};
+static u8 anim_7[] = {4, 1, 4, 2, 0};
+static u8 anim_8[] = {4, 1, 4, 2, 0};
+static u8 anim_9[] = {4, 1, 4, 2, 0};
+static u8* g_eBreakableAnimations[] = {
+    anim_1, anim_2, anim_3, anim_4, anim_5, anim_6, anim_7, anim_8};
+static u8 g_eBreakableHitboxes[] = {8, 8, 8, 8, 8, 8, 8, 8};
+static u8 g_eBreakableExplosionTypes[] = {0, 0, 0, 0, 0, 0, 0, 0};
+static u16 g_eBreakableAnimSets[] = {
+    ANIMSET_DRA(3), ANIMSET_OVL(1), ANIMSET_OVL(1), ANIMSET_DRA(3),
+    ANIMSET_DRA(3), ANIMSET_DRA(3), ANIMSET_DRA(3), ANIMSET_DRA(3)};
+static u8 g_eBreakableBlendModes[] = {
+    BLEND_SUB | BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP,
+    BLEND_ADD | BLEND_TRANSP};
+static u8 unused[] = {0, 0, 0, 0, 0, 0, 0, 0};
 
 void EntityBreakable(Entity* self) {
     Entity* entity;
@@ -14,22 +36,22 @@ void EntityBreakable(Entity* self) {
 
     breakableType = self->params >> 12;
     if (self->step) {
-        AnimateEntity(D_us_80180BBC[breakableType], self);
+        AnimateEntity(g_eBreakableAnimations[breakableType], self);
         if (self->hitParams) {
             g_api.PlaySfx(SFX_CANDLE_HIT);
             entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
             if (entity != NULL) {
                 CreateEntityFromCurrentEntity(E_EXPLOSION, entity);
-                entity->params = D_us_80180BE4[breakableType];
+                entity->params = g_eBreakableExplosionTypes[breakableType];
             }
             ReplaceBreakableWithItemDrop(self);
         }
     } else {
         InitializeEntity(g_EInitBreakable);
         self->zPriority = g_unkGraphicsStruct.g_zEntityCenter - 20;
-        self->blendMode = D_us_80180BFC[breakableType];
-        self->hitboxHeight = D_us_80180BDC[breakableType];
-        self->animSet = D_us_80180BEC[breakableType];
+        self->blendMode = g_eBreakableBlendModes[breakableType];
+        self->hitboxHeight = g_eBreakableHitboxes[breakableType];
+        self->animSet = g_eBreakableAnimSets[breakableType];
     }
 }
 
