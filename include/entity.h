@@ -4988,6 +4988,16 @@ typedef struct {
 
 typedef struct {
     /* 0x7C */ Primitive* prim;
+    /* 0x80 */ u32 : 32;
+    /* 0x84 */ u32 : 32;
+    /* 0x88 */ u32 : 32;
+    /* 0x8C */ u32 : 32;
+    /* 0x90 */ u32 : 32;
+    /* 0x94 */ s16 timer;
+} ET_801B76E4;
+
+typedef struct {
+    /* 0x7C */ Primitive* prim;
     /* 0x80 */ Primitive* unk80;
     /* 0x84 */ s16 unk84;
     /* 0x86 */ u16 : 16;
@@ -5518,6 +5528,7 @@ typedef union { // offset=0x7C
     ET_801B619C et_801B619C;
     ET_801B5470 et_801B5470;
     ET_801B6CA4 et_801B6CA4;
+    ET_801B76E4 et_801B76E4;
     ET_801B7CC8 et_801B7CC8;
     ET_SpectralSwordRdai spectralSwordRdai;
     ET_BlackPanther blackPanther;

@@ -1434,7 +1434,157 @@ void func_us_801B6CA4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", EntityTrueFormHands);
+void EntityTrueFormHands(Entity* self) {
+    Primitive* prim;
+    Entity* entity;
+    s32 primIndex;
+
+    if (self->params) {
+        entity = self - 8;
+    } else {
+        entity = self - 9;
+    }
+    self->facingLeft = entity->facingLeft;
+    if (entity->palette & PAL_FLAG(0)) {
+        self->palette = entity->palette;
+    } else {
+        entity = self;
+        if (!(entity->flags & 0xF)) {
+            self->palette = 0x20B;
+        }
+    }
+    if (self->flags & FLAG_DEAD) {
+        self->hitboxState = 0;
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_80180708);
+        self->hitPoints = 0x80;
+        self->hitboxWidth = 12;
+        self->hitboxHeight = 6;
+        self->parent = NULL;
+        self->drawFlags |= ENTITY_ROTATE;
+        if (self->params) {
+            self->zPriority = D_us_801CE56C - 4;
+            self->animCurFrame = 0x20;
+        } else {
+            self->zPriority = D_us_801CE56C + 2;
+            self->animCurFrame = 0x1F;
+        }
+        break;
+    case 1:
+        if (self->flags & FLAG_DEAD) {
+            self->hitboxState = 0;
+            self->step = 2;
+            self->step_s = 0;
+        }
+        break;
+    case 2:
+        switch (self->step_s) {
+        case 0:
+            MakeExplosions();
+            self->animCurFrame = 0;
+            self->drawFlags |= ENTITY_SCALEX | ENTITY_SCALEY;
+            self->flags &= ~0xFF;
+            self->scaleX = self->scaleY = 0;
+            self->step_s++;
+            self->ext.et_801B76E4.timer = 0x100;
+            break;
+        case 1:
+            if (!--self->ext.et_801B76E4.timer) {
+                self->step_s++;
+            }
+            break;
+        case 2:
+            self->scaleY = self->scaleX += 2;
+            if (self->scaleX > 0x100) {
+                self->flags &= ~FLAG_DEAD;
+                self->hitPoints = 0x80;
+                self->drawFlags = ENTITY_ROTATE;
+                self->hitboxState = 3;
+                self->palette = 0x20B;
+                self->hitEffect = 0;
+                self->step_s = 0;
+                self->step = 1;
+            }
+            break;
+        }
+        break;
+    case 3:
+        self->drawFlags = ENTITY_ROTATE;
+        switch (self->step_s) {
+        case 0:
+            self->hitboxState = 0;
+            primIndex = g_api.AllocPrimitives(PRIM_GT4, 1);
+            if (primIndex == -1) {
+                self->step_s = 2;
+                break;
+            }
+            self->flags |= FLAG_HAS_PRIMS;
+            self->primIndex = primIndex;
+            prim = &g_PrimBuf[primIndex];
+            self->ext.et_801B76E4.prim = prim;
+            func_us_801B13A8(prim);
+            g_api.func_800EB758(
+                self->posX.i.hi, self->posY.i.hi, self, self->drawFlags,
+                (POLY_GT4*)prim, self->facingLeft);
+            prim->tpage = 0x14;
+            prim->clut += 0x20B;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_UNK02;
+            self->step_s++;
+            break;
+        case 1:
+            self->palette = PAL_BREAKABLE;
+            self->unk5A = 0x54;
+            if (self->params) {
+                entity = self - 8;
+            } else {
+                entity = self - 9;
+            }
+            if (entity->ext.et_801B365C.unk9B) {
+                prim = self->ext.et_801B76E4.prim;
+                prim->drawMode = DRAW_HIDE;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            self->palette = PAL_FLAG(PAL_BREAKABLE);
+            self->unk5A = 0x54;
+            if (self->params) {
+                entity = self - 8;
+            } else {
+                entity = self - 9;
+            }
+            if (entity->ext.et_801B365C.unk9B == 3) {
+                prim = self->ext.et_801B76E4.prim;
+                func_us_801B13A8(prim);
+                g_api.func_800EB758(
+                    self->posX.i.hi, self->posY.i.hi, self, self->drawFlags,
+                    (POLY_GT4*)prim, self->facingLeft);
+                prim->tpage = 0x15;
+                prim->clut = PAL_BREAKABLE;
+                prim->priority = self->zPriority;
+                prim->drawMode = DRAW_UNK02;
+                self->step_s++;
+            }
+            break;
+        }
+        break;
+    }
+    if (self->params) {
+        self->zPriority = D_us_801CE56C - 4;
+        entity = self - 8;
+    } else {
+        self->zPriority = D_us_801CE56C + 2;
+        entity = self - 9;
+    }
+    if (entity->flags & FLAG_DEAD) {
+        self->hitboxState = 0;
+    }
+    self->hitboxOffX = -(rcos(self->rotate - ROT(22.5)) * 10 >> 12);
+    self->hitboxOffY = -(rsin(self->rotate - ROT(22.5)) * 10 >> 12);
+}
 
 void func_us_801B7BAC(Entity* self) {
     OlroxPrim* part;
