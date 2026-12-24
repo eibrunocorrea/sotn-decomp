@@ -303,10 +303,14 @@ static u16 LookupTblNoToVram(u16 arg0) {
     }
 }
 
+static void SetUnk(Primitive* prim, u16* arg1) {
+    prim->unk8 = arg1[0];
+    prim->unkA = arg1[1];
+}
+
 void UpdatePrimitives(Entity* self, s32 frameIndex) {
     Primitive* prim;
     s32 x, y;
-    u16* ptr;
     SaturnSpriteImage* image;
     s32 index;
 
@@ -326,25 +330,26 @@ void UpdatePrimitives(Entity* self, s32 frameIndex) {
     switch (frameIndex) {
     case 1:
         image = &g_BatTextureResource.images[22];
-        prim->unk8 = DAT_0605aec0[g_BatTextureResource.allocationIndex][0] +
+        prim->unk8 = DAT_0605AEC0[g_BatTextureResource.allocationIndex][0] +
                      image->characterOffsetUnits;
         prim->unkA =
             (image->storedWidth >> 2) << 8 | (image->storedHeight) << 1;
         prim->unk6 = LookupTblNoToVram(g_BatTextureResource.flags + 3);
         break;
+
     case 2:
         image = &g_BatTextureResource.images[23];
-        prim->unk8 = DAT_0605aec0[g_BatTextureResource.allocationIndex][0] +
+        prim->unk8 = DAT_0605AEC0[g_BatTextureResource.allocationIndex][0] +
                      image->characterOffsetUnits;
         prim->unkA =
             (image->storedWidth >> 2) << 8 | (image->storedHeight) << 1;
         prim->unk6 = LookupTblNoToVram(g_BatTextureResource.flags + 3);
         break;
+
     default:
-        ptr =
-            DAT_0605aec0[g_SaturnSharedSpriteBank0Resource.allocationIndex + 7];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim,
+               DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex +
+                            7]);
         prim->unk6 =
             LookupTblNoToVram(g_SaturnSharedSpriteBank0Resource.flags + 1);
         break;
@@ -934,12 +939,13 @@ typedef struct {
 
 extern SprGourTbl* SpGourTbl;
 
+static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
+
 // SAT: func_060D0A64
 void UpdateBatBlueTrailEntities(Entity* self) {
-    s32 sVar6;
     s32 isEntityAlive;
     s32 i;
-    SprGourTbl* temp;
+    SprGourTbl* gourTbl;
     SaturnSpriteImage* image;
 
     switch (self->step) {
@@ -953,7 +959,7 @@ void UpdateBatBlueTrailEntities(Entity* self) {
         prim = &g_PrimBuf[self->primIndex];
         for (i = 0; i < 0x10; i++) {
             image = &g_BatTextureResource.images[10];
-            prim->unk8 = DAT_0605aec0[g_BatTextureResource.allocationIndex][0] +
+            prim->unk8 = DAT_0605AEC0[g_BatTextureResource.allocationIndex][0] +
                          image->characterOffsetUnits;
             prim->unkA =
                 (image->storedWidth >> 2) << 8 | (image->storedHeight) << 1;
@@ -993,10 +999,9 @@ void UpdateBatBlueTrailEntities(Entity* self) {
                 }
                 prim->y0 = positions[i].y - (offsets[i] * 22) / 0x100;
                 prim->y2 = positions[i].y + (offsets[i] * 8) / 0x100;
-                sVar6 = prim->unk1C;
-                temp = &SpGourTbl[sVar6];
-                temp->entry[0] = temp->entry[1] = temp->entry[2] =
-                    temp->entry[3] = RGB16_COLOR(fade[i], fade[i], 20);
+                gourTbl = GetGourTbl(prim->unk1C);
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(fade[i], fade[i], 20);
                 offsets[i] -= 8;
                 fade[i] -= 1;
                 if (fade[i] < 3) {
@@ -1029,10 +1034,9 @@ void UpdateBatBlueTrailEntities(Entity* self) {
                 prim->y0 = prim->y1 =
                     positions[i].y - (offsets[i] * 22) / 0x100;
                 prim->y3 = prim->y2 = positions[i].y + (offsets[i] * 8) / 0x100;
-                sVar6 = prim->unk1C;
-                temp = &SpGourTbl[sVar6];
-                temp->entry[0] = temp->entry[1] = temp->entry[2] =
-                    temp->entry[3] = RGB16_COLOR(fade[i], fade[i], 31);
+                gourTbl = GetGourTbl(prim->unk1C);
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(fade[i], fade[i], 31);
                 offsets[i] -= 8;
                 fade[i] -= 1;
                 if (fade[i] < 11) {

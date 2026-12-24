@@ -2,7 +2,7 @@
 #include "../rbo2/rbo2.h"
 
 extern EInit g_EInitInteractable;
-extern s32 D_pspeu_09265CC8;
+extern s32 g_BossMgrState;
 extern u32 g_CutsceneFlags;
 extern s32 E_ID(LIFE_UP_SPAWN);
 
@@ -21,7 +21,7 @@ void EntityBossFightManager(Entity* self) {
         entity = &PLAYER;
         posX = entity->posX.i.hi + g_Tilemap.scrollX.i.hi;
         if ((posX > 0x40) && (posX < 0x1C0)) {
-            D_pspeu_09265CC8 |= 1;
+            g_BossMgrState |= 1;
             self->step++;
         }
         break;
@@ -40,7 +40,7 @@ void EntityBossFightManager(Entity* self) {
         }
         g_api.TimeAttackController(
             TIMEATTACK_EVENT_DEATH_DEFEAT, TIMEATTACK_SET_VISITED);
-        D_pspeu_09265CC8 |= 2;
+        g_BossMgrState |= 2;
         stopMusicFlag = true;
         currentMusicId = MU_DEATH_BALLAD;
         self->step++;
@@ -55,7 +55,7 @@ void EntityBossFightManager(Entity* self) {
         // fallthrough
 
     case 4:
-        if (D_pspeu_09265CC8 & 0x10) {
+        if (g_BossMgrState & 0x10) {
             g_api.TimeAttackController(
                 TIMEATTACK_EVENT_DEATH_DEFEAT, TIMEATTACK_SET_RECORD);
             g_api.PlaySfx(SET_UNK_90);
@@ -65,7 +65,7 @@ void EntityBossFightManager(Entity* self) {
         break;
 
     case 5:
-        if (D_pspeu_09265CC8 & 0x40) {
+        if (g_BossMgrState & 0x40) {
             self->step++;
         }
         break;
@@ -79,7 +79,7 @@ void EntityBossFightManager(Entity* self) {
             entity->posX.i.hi = posX;
             entity->posY.i.hi = posY;
             entity->params = 0x15;
-            D_pspeu_09265CC8 |= 0x80;
+            g_BossMgrState |= 0x80;
             stopMusicFlag = true;
             currentMusicId = MU_ABANDONED_PIT;
             self->step++;
@@ -96,5 +96,5 @@ void EntityBossFightManager(Entity* self) {
     }
 
     FntPrint("set_step %x\n", self->step);
-    FntPrint("boss_flag %x\n", D_pspeu_09265CC8);
+    FntPrint("boss_flag %x\n", g_BossMgrState);
 }

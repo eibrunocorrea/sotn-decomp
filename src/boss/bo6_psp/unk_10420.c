@@ -139,9 +139,9 @@ void func_pspeu_09247D10(Entity* self) {
                 g_unkGraphicsStruct.pauseEnemies = false;
             }
             if (g_CastleFlags[MET_MARIA_IN_CEN]) {
-                D_800978B4 = 2;
+                g_EndingVariant = 2;
             } else {
-                D_800978B4 = 1;
+                g_EndingVariant = 1;
             }
             g_GameState = Game_Ending;
             g_GameStep = Play_Reset;
@@ -214,7 +214,7 @@ void func_pspeu_09248220(Entity* self) {
             if (g_unkGraphicsStruct.pauseEnemies) {
                 g_unkGraphicsStruct.pauseEnemies = false;
             }
-            D_800978B4 = 0;
+            g_EndingVariant = 0;
             g_GameState = Game_Ending;
             g_GameStep = Play_Reset;
             self->step++;

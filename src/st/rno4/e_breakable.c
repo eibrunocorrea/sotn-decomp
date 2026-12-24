@@ -113,3 +113,20 @@ void EntityBreakable(Entity* self) {
         ReplaceBreakableWithItemDrop(self);
     }
 }
+
+extern EInit g_EInitInteractable;
+
+void func_us_801C123C_from_no4(Entity* self) {
+    u32 pad[10];
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = ANIMSET_OVL(9);
+        self->unk5A = 0x5B;
+        self->palette = 0x25D;
+        self->animCurFrame = 0x15;
+        self->zPriority = 0x6A;
+        self->step = 0x100;
+        break;
+    }
+}

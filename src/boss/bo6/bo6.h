@@ -48,7 +48,7 @@ typedef enum EntityID {
     /* 0x90 */ E_ID_90 = 0x90,
 } EntityID;
 
-#ifdef VERSION_PSP
+#if TARGET == TARGET_PSP
 extern s32 E_ID(ID_17);
 #endif
 

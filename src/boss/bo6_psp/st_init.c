@@ -46,12 +46,12 @@ extern u8 D_pspeu_0926F408[];
 extern u8 D_pspeu_0926F8C0[];
 extern u8 D_pspeu_0926FD90[];
 extern u8 D_pspeu_0926EF30[];
-extern u8* D_pspeu_0927BAD0;
-extern u8* D_pspeu_0927BAC8;
-extern u8* D_pspeu_0927BAC0;
-extern u8* D_pspeu_0927BAB8;
-extern u8* D_pspeu_0927BAB0;
-extern u8* D_pspeu_0927BAA8;
+extern u8* cutscene_script_0;
+extern u8* cutscene_data_0;
+extern u8* cutscene_script_1;
+extern u8* cutscene_data_1;
+extern u8* cutscene_script_2;
+extern u8* cutscene_data_2;
 extern u8* D_pspeu_0927BAA0;
 extern u8* D_pspeu_0927BA98;
 extern u8* D_pspeu_0927BA90;
@@ -64,22 +64,22 @@ void func_892A018(void);
 void func_8929FA8(void* arg0, s32 arg1);
 
 void BO6_Load(void) {
-    D_pspeu_0927BAD0 =
+    cutscene_script_0 =
         GetLangAt(8, D_pspeu_0926FF78, D_pspeu_0926F130, D_pspeu_0926F5F8,
                   D_pspeu_0926FAB8, D_pspeu_0926EC68);
-    D_pspeu_0927BAC8 =
+    cutscene_data_0 =
         GetLangAt(0, D_pspeu_0926FF78, D_pspeu_0926F130, D_pspeu_0926F5F8,
                   D_pspeu_0926FAB8, D_pspeu_0926EC68);
-    D_pspeu_0927BAC0 =
+    cutscene_script_1 =
         GetLangAt(0, D_pspeu_092701C0, D_pspeu_0926F3C0, D_pspeu_0926F878,
                   D_pspeu_0926FD48, D_pspeu_0926EEE8);
-    D_pspeu_0927BAB8 =
+    cutscene_data_1 =
         GetLangAt(0, D_pspeu_092701C0, D_pspeu_0926F3C0, D_pspeu_0926F878,
                   D_pspeu_0926FD48, D_pspeu_0926EEE8);
-    D_pspeu_0927BAB0 =
+    cutscene_script_2 =
         GetLangAt(4, D_pspeu_09270208, D_pspeu_0926F408, D_pspeu_0926F8C0,
                   D_pspeu_0926FD90, D_pspeu_0926EF30);
-    D_pspeu_0927BAA8 =
+    cutscene_data_2 =
         GetLangAt(0, D_pspeu_09270208, D_pspeu_0926F408, D_pspeu_0926F8C0,
                   D_pspeu_0926FD90, D_pspeu_0926EF30);
     D_pspeu_0927BAA0 =

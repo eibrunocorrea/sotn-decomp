@@ -520,7 +520,7 @@ void InitializeUnkEntity(Entity* self) {
     }
 }
 
-#if defined(VERSION_BETA)
+#if VERSION == VER_BETA_MAD
 void func_801966B0(u16* sensors) {
     switch (g_CurrentEntity->step_s) {
     case 0:
@@ -797,12 +797,12 @@ static s16 g_QuadIndices2[] = {
 #if (!defined(STAGE_IS_NZ0) && !defined(STAGE_IS_NO1) &&                        \
     !defined(STAGE_IS_CHI) && STAGE != STAGE_ST0 && !defined(STAGE_IS_LIB) && !defined(STAGE_IS_CAT) && \
     !defined(BOSS_IS_BO0) && !defined(STAGE_IS_RNO0) && !defined(STAGE_IS_RLIB) && \
-    !((defined(STAGE_IS_BO1) || defined(STAGE_IS_BO7)) && !defined(VERSION_PSP))) || \
-    (defined(BOSS_IS_BO0) && !defined(VERSION_PSP)) || \
-    (defined(STAGE_IS_RLIB) && !defined(VERSION_PSP))
+    !((defined(STAGE_IS_BO1) || defined(STAGE_IS_BO7)) && TARGET != TARGET_PSP)) || \
+    (defined(BOSS_IS_BO0) && TARGET != TARGET_PSP) || \
+    (defined(STAGE_IS_RLIB) && TARGET != TARGET_PSP)
     0, 0,
 #endif
-#if defined(VERSION_BETA)
+#if VERSION == VER_BETA_MAD
     0, 0
 #endif
 };

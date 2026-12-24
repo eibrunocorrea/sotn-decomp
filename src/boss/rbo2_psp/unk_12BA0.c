@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../rbo2/rbo2.h"
 
-extern s32 D_pspeu_09265CC8;
+extern s32 g_BossMgrState;
 extern EInit D_us_801804DC;
 
 INCLUDE_ASM("boss/rbo2_psp/nonmatchings/rbo2_psp/unk_12BA0", func_us_801A17C8);
@@ -44,7 +44,7 @@ void func_us_8019E558(Entity* self) {
         // fallthrough
     case 1:
         self->rotate = self->ext.GH_Props.rotate;
-        if (D_pspeu_09265CC8 & 0x10) {
+        if (g_BossMgrState & 0x10) {
             self->step = 2;
         }
         break;
@@ -59,7 +59,7 @@ void func_us_8019E558(Entity* self) {
                 entity->zPriority = self->zPriority + 1;
             }
         }
-        if (D_pspeu_09265CC8 & 0x40) {
+        if (g_BossMgrState & 0x40) {
             self->animCurFrame = 0;
             self->step = 3;
         }
@@ -95,7 +95,7 @@ void func_us_8019E558(Entity* self) {
             }
             break;
         }
-        if ((D_pspeu_09265CC8 & 0x20) && self->animCurFrame == 10) {
+        if ((g_BossMgrState & 0x20) && self->animCurFrame == 10) {
             entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (entity != NULL) {
                 CreateEntityFromEntity(E_ID(UNK_1D), self, entity);
@@ -116,7 +116,7 @@ void func_us_8019E558(Entity* self) {
         } else {
             self->hitboxState = 0;
         }
-        if ((D_pspeu_09265CC8 & 0x20) && self->animCurFrame == 14) {
+        if ((g_BossMgrState & 0x20) && self->animCurFrame == 14) {
             entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (entity != NULL) {
                 CreateEntityFromEntity(E_ID(UNK_1D), self, entity);
@@ -143,7 +143,7 @@ void func_us_8019E920(Entity* self) {
     s32 posY;
     s32 distance;
 
-    if ((D_pspeu_09265CC8 & 0x10) && self->step != 3) {
+    if ((g_BossMgrState & 0x10) && self->step != 3) {
         self->hitboxState = 0;
         if (self->step) {
             SetStep(3);
@@ -242,7 +242,7 @@ void func_us_8019E920(Entity* self) {
 }
 
 void func_us_8019ECCC(Entity* self) {
-    if (D_pspeu_09265CC8 & 0x10) {
+    if (g_BossMgrState & 0x10) {
         DestroyEntity(self);
         return;
     }

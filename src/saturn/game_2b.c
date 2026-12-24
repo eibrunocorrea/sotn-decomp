@@ -10,9 +10,9 @@ void DestroyEntity(Entity* entity);
 
 void PlaySfx(s32 sfxId);
 
-extern s32 DAT_00292000;
+extern s32 DAT_00292000[];
 
-s32* func_060784A8(void) { return &DAT_00292000; }
+s32* func_060784A8(void) { return DAT_00292000; }
 
 u16 LocalLookupTblNoToVram(u16 tableNo);
 
@@ -25,7 +25,6 @@ static u16 LookupTblNoToVram(u16 arg0) {
 }
 
 extern SaturnSpriteImage g_StatusPortraitImages[17];
-extern s16 DAT_0605AEE8;
 
 void func_060784B8(SprSpCmd* cmd, s32 portraitIndex, s32 colorTableIndex) {
     SaturnSpriteImage* image;
@@ -34,20 +33,16 @@ void func_060784B8(SprSpCmd* cmd, s32 portraitIndex, s32 colorTableIndex) {
     cmd->control = 0x1000;
     cmd->drawMode = 0x488;
     cmd->color = LookupTblNoToVram(colorTableIndex + 0x30);
-    cmd->charAddr = DAT_0605AEE8;
+    cmd->charAddr = DAT_0605AEC0[10][0];
     cmd->charAddr += image->characterOffsetUnits;
     cmd->charSize =
         ((image->storedWidth / 4) << 8) | (image->storedHeight << 1);
 }
 
-extern SaturnSpriteResource** DAT_060645EC;
 extern SprSpCmd DAT_06086108;
-extern SprSpCmd* d_0605AEAC;
 
 // original name: disp_char
-void func_06078550(s32 arg0, u8 ch, Point16* pos);
-
-void func_06078550_noInline(s32 arg0, u8 ch, Point16* pos) {
+void func_06078550(s32 arg0, u8 ch, XyInt* pos) {
     SprSpCmd* cmd = &DAT_06086108;
     SaturnSpriteResource* iVar5 = DAT_060645EC[13];
 
@@ -55,17 +50,17 @@ void func_06078550_noInline(s32 arg0, u8 ch, Point16* pos) {
     cmd->drawMode = 0x488;
     cmd->charSize = 0x108;
     cmd->color = LookupTblNoToVram(0x30);
-    cmd->charAddr = DAT_0605aec0[iVar5->allocationIndex][0] + ch * 4;
-    LOW(cmd->ax) = (pos->x << 0x10) | (pos->y & 0xFFFF);
+    cmd->charAddr = DAT_0605AEC0[iVar5->allocationIndex][0] + ch * 4;
+    SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
 // original name: disp_string
-void func_06078604(s32 arg0, u8* str, Point16* pos) {
-    Point16 point;
+void func_06078604(s32 arg0, u8* str, XyInt* pos) {
+    XyInt point;
     s32 x, y;
     s32 drawX, drawY;
     s32 count;
@@ -95,7 +90,7 @@ void func_06078604(s32 arg0, u8* str, Point16* pos) {
         if (ch != 0) {
             point.x = drawX;
             point.y = drawY;
-            func_06078550(arg0, ch, &point);
+            ((void (*)(s32, u8, void*))func_06078550)(arg0, ch, &point);
             count++;
         }
 
@@ -104,14 +99,14 @@ void func_06078604(s32 arg0, u8* str, Point16* pos) {
 }
 
 // original name: disp_num_string
-void func_06078684(s32 arg0, s32 num, Point16* pos) {
+void func_06078684(s32 arg0, s32 num, XyInt* pos) {
     s32 count = 0;
-    Point16 point = *pos;
+    XyInt point = *pos;
 
     while (count < 10) {
         u8 ch = num % 10;
         point.x -= 7;
-        func_06078550(arg0, ch + 0x10, &point);
+        ((void (*)(s32, u8, void*))func_06078550)(arg0, ch + 0x10, &point);
         num /= 10;
         if (num == 0) {
             break;
@@ -120,14 +115,11 @@ void func_06078684(s32 arg0, s32 num, Point16* pos) {
     }
 }
 
-void func_06078700(u8* arg0, s8* arg1, s32 arg2) {
-    s16 sp[4];
+void func_06078700(u8* dst, s8* src, s32 arg2) {
+    XyInt sp0 = {arg2 * 0xC, 0x10};
+    XyInt sp2 = {0, 0};
 
-    sp[0] = arg2 * 0xC;
-    sp[1] = 0x10;
-    sp[2] = 0;
-    sp[3] = 0;
-    func_0601960C(arg1, arg0, sp, sp + 2, 0);
+    func_0601960C(src, dst, &sp0, &sp2, 0);
 }
 
 // func_06078748
@@ -160,7 +152,7 @@ char* GetMenuItemName(s32 id) {
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60787C8, func_060787C8);
 
 // original name: SubDispSpecial
-void func_06078920(s32 arg0, Point16* pos) {
+void func_06078920(s32 arg0, XyInt* pos) {
     SprSpCmd* cmd;
     u16* ptr;
 
@@ -168,19 +160,19 @@ void func_06078920(s32 arg0, Point16* pos) {
 
     cmd->control = 0x1000;
     cmd->drawMode = 0x488;
-    cmd->charAddr = DAT_0605aec0[1][0];
-    ptr = DAT_0605aec0[1];
+    cmd->charAddr = DAT_0605AEC0[1][0];
+    ptr = DAT_0605AEC0[1];
     cmd->charSize = 0x910;
     cmd->color = LookupTblNoToVram(0x31);
     cmd->charAddr = ptr[2] + 0x480;
-    LOW(cmd->ax) = (pos->x << 0x10) | (pos->y & 0xFFFF);
+    SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
-void func_060789C4(s32 arg0, s32 arg1, Point16* pos) {
+void func_060789C4(s32 arg0, s32 arg1, XyInt* pos) {
     SprSpCmd* cmd;
     s32 charBase;
     u16* ptr;
@@ -190,16 +182,16 @@ void func_060789C4(s32 arg0, s32 arg1, Point16* pos) {
 
         cmd->control = 0x1000;
         cmd->drawMode = 0x488;
-        cmd->charAddr = DAT_0605aec0[1][0];
+        cmd->charAddr = DAT_0605AEC0[1][0];
         cmd->charSize = 0x1210;
         cmd->color = LookupTblNoToVram(0x31);
-        ptr = DAT_0605aec0[1];
+        ptr = DAT_0605AEC0[1];
         charBase = ptr[2];
         cmd->charAddr = arg1 * 0x90 + ptr[2];
-        LOW(cmd->ax) = (pos->x << 0x10) | (pos->y & 0xFFFF);
+        SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
         if (SpMstCmdPos < 0x278) {
             SPR_2Cmd(arg0, cmd);
-            d_0605AEAC++;
+            DAT_0605AEAC++;
         }
     } else {
         func_06078604(arg0, GetMenuItemName(arg1), pos);
@@ -209,7 +201,7 @@ void func_060789C4(s32 arg0, s32 arg1, Point16* pos) {
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f6078B48, func_06078B48);
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f6078E28, func_06078E28);
 
-void func_06078F58(s32 arg0, s32 arg1, Point16* pos) {
+void func_06078F58(s32 arg0, s32 arg1, XyInt* pos) {
     SprSpCmd* cmd;
     s32 charBase;
     u16* ptr;
@@ -218,22 +210,22 @@ void func_06078F58(s32 arg0, s32 arg1, Point16* pos) {
 
     cmd->control = 0x1000;
     cmd->drawMode = 0x488;
-    cmd->charAddr = DAT_0605aec0[1][0];
+    cmd->charAddr = DAT_0605AEC0[1][0];
     cmd->charSize = 0x610;
     cmd->color = LookupTblNoToVram(0x31);
-    ptr = DAT_0605aec0[1];
+    ptr = DAT_0605AEC0[1];
     charBase = ptr[2];
     cmd->charAddr = (arg1 + 0xB) * 0x30 + ptr[2];
-    LOW(cmd->ax) = (pos->x << 0x10) | (u16)pos->y;
+    SET_LOW(cmd->ax, (pos->x << 0x10) | (u16)pos->y);
 
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
 // original name: SubDispSortKind
-void func_06079008(s32 arg0, s32 arg1, Point16* pos) {
+void func_06079008(s32 arg0, s32 arg1, XyInt* pos) {
     SprSpCmd* cmd;
     u16* ptr;
     s32 charBase;
@@ -241,23 +233,23 @@ void func_06079008(s32 arg0, s32 arg1, Point16* pos) {
     cmd = &DAT_06086108;
     cmd->control = 0x1000;
     cmd->drawMode = 0x488;
-    cmd->charAddr = DAT_0605aec0[1][0];
+    cmd->charAddr = DAT_0605AEC0[1][0];
     cmd->charSize = 0x610;
     cmd->color = LookupTblNoToVram(0x31);
-    ptr = DAT_0605aec0[1];
+    ptr = DAT_0605AEC0[1];
     charBase = ptr[2];
     cmd->charAddr = arg1 * 0x30 + ptr[2];
-    LOW(cmd->ax) = (pos->x << 0x10) | (pos->y & 0xFFFF);
+    SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60790B4, func_060790B4);
 
 // original name: SubDispFace
-void func_06079208(s32 arg0, Point16* pos) {
+void func_06079208(s32 arg0, XyInt* pos) {
     SprSpCmd* cmd;
     SaturnSpriteImage* image;
 
@@ -267,14 +259,14 @@ void func_06079208(s32 arg0, Point16* pos) {
     cmd->control = 0x1000;
     cmd->drawMode = 0x4A0;
     cmd->color = LookupTblNoToVram(0x4000);
-    cmd->charAddr = DAT_0605AEE8;
+    cmd->charAddr = DAT_0605AEC0[10][0];
     cmd->charAddr += image->characterOffsetUnits;
     cmd->charSize =
         ((image->storedWidth / 4) << 8) | (image->storedHeight << 1);
-    LOW(cmd->ax) = (pos->x << 0x10) | ((u16)pos->y);
+    SET_LOW(cmd->ax, (pos->x << 0x10) | ((u16)pos->y));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
@@ -283,7 +275,7 @@ INCLUDE_ASM("asm/saturn/game/f_nonmat", f60792B8, func_060792B8);
 extern s32 DAT_06085E54;
 extern u16 DAT_06085E58[][2];
 
-void func_06079424(s32 arg0, s32 arg1, s32 arg2, Point16* pos) {
+void func_06079424(s32 arg0, s32 arg1, s32 arg2, XyInt* pos) {
     SprSpCmd* cmd;
     s32 iVar7;
     s32 iVar8;
@@ -310,28 +302,28 @@ void func_06079424(s32 arg0, s32 arg1, s32 arg2, Point16* pos) {
         cmd->drawMode |= 4;
         cmd->grshAddr = SPR_2GourTblNoToVram(0x301);
     }
-    LOW(cmd->ax) = (pos->x << 0x10) | (pos->y & 0xFFFF);
+    SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
-void func_06079580(s32 arg0, s32 arg1, Point16* pos) {
+void func_06079580(s32 arg0, s32 arg1, XyInt* pos) {
     SprSpCmd* cmd = &DAT_06086108;
 
     func_060784B8(cmd, DAT_06085E58[arg1][0], DAT_06085E58[arg1][1]);
 
-    LOW(cmd->ax) = (pos->x << 0x10) | (pos->y & 0xFFFF);
+    SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f6079670, func_06079670);
 
-void func_0607973C(s32 arg0, Point16* pos) {
+void func_0607973C(s32 arg0, XyInt* pos) {
     SprSpCmd* cmd;
     s16 top;
     s16 left;
@@ -357,21 +349,21 @@ void func_0607973C(s32 arg0, Point16* pos) {
     cmd->drawMode = 0x4C0;
     cmd->color = RGB16_COLOR(shade, shade, 0);
 
-    LOW(cmd->ax) = (left << 0x10) | ((u16)top);
-    LOW(cmd->bx) = (right << 0x10) | ((u16)top);
-    LOW(cmd->cx) = (right << 0x10) | ((u16)bottom);
-    LOW(cmd->dx) = (left << 0x10) | ((u16)bottom);
+    SET_LOW(cmd->ax, (left << 0x10) | ((u16)top));
+    SET_LOW(cmd->bx, (right << 0x10) | ((u16)top));
+    SET_LOW(cmd->cx, (right << 0x10) | ((u16)bottom));
+    SET_LOW(cmd->dx, (left << 0x10) | ((u16)bottom));
 
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60797FC, func_060797FC);
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f6079958, func_06079958);
 
-void func_06079A2C(s32 arg0, s32 arg1, Point16* pos) {
+void func_06079A2C(s32 arg0, s32 arg1, XyInt* pos) {
     SprSpCmd* cmd;
     s32 shade;
 
@@ -401,13 +393,13 @@ void func_06079A2C(s32 arg0, s32 arg1, Point16* pos) {
     cmd->control = 0x1004;
     cmd->drawMode = 0x4C0;
     cmd->color = RGB16_COLOR(shade, 0, 0);
-    LOW(cmd->ax) = (left << 0x10) | ((u16)top);
-    LOW(cmd->bx) = (right << 0x10) | ((u16)top);
-    LOW(cmd->cx) = (right << 0x10) | ((u16)bottom);
-    LOW(cmd->dx) = (left << 0x10) | ((u16)bottom);
+    SET_LOW(cmd->ax, (left << 0x10) | ((u16)top));
+    SET_LOW(cmd->bx, (right << 0x10) | ((u16)top));
+    SET_LOW(cmd->cx, (right << 0x10) | ((u16)bottom));
+    SET_LOW(cmd->dx, (left << 0x10) | ((u16)bottom));
     if (SpMstCmdPos < 0x278) {
         SPR_2Cmd(arg0, cmd);
-        d_0605AEAC++;
+        DAT_0605AEAC++;
     }
 }
 
@@ -416,7 +408,7 @@ s32 func_06079AF0(void) {
         !(g_pads[0].tapped & PAD_START)) {
         return 0;
     }
-    if (DAT_0605C668 != 0 && DAT_0605ceb0 != 0) {
+    if (DAT_0605C668 != 0 && DAT_0605CEB0 != 0) {
         if (g_PlayableCharacter == 0) {
             return 1;
         }
@@ -1124,8 +1116,8 @@ s32 GetSideToPlayer(Entity* self) {
 
 // func_0607AB1C
 // saturn unique?
-s32 GetSideToPlayer2(Entity* self) {
-    s16 side = 0;
+u16 GetSideToPlayer2() {
+    u16 side = 0;
 
     if (g_CurrentEntity->posX.val > PLAYER.posX.val) {
         side = 1;
@@ -1210,13 +1202,13 @@ static void unkFunc(Entity* entity, s16* offset) {
     SyncSpriteObjectPosUnchecked(entity, offset);
 }
 
+static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
+
 // func_0607AC40
 void EntityOlroxDrool(Entity* self) {
     s32 primIndex;
-    s32 idx;
-    SprGourTbl* temp;
+    SprGourTbl* gourTbl;
     Primitive* prim;
-    s16 x, y;
 
     switch (self->step) {
     case 0:
@@ -1234,11 +1226,10 @@ void EntityOlroxDrool(Entity* self) {
         self->unkB4 = prim;
         prim->x0 = prim->x1 = self->posX.i.hi;
         prim->y0 = prim->y1 = self->posY.i.hi;
-        idx = prim->unk1C;
-        temp = &SpGourTbl[idx];
-        temp->entry[0] = RGB16_COLOR(8, 8, 31);
-        temp->entry[1] = RGB16_COLOR(0, 0, 2);
-        prim->unk6 = 0xC210;
+        gourTbl = GetGourTbl(prim->unk1C);
+        gourTbl->entry[0] = RGB16_COLOR(8, 8, 31);
+        gourTbl->entry[1] = RGB16_COLOR(0, 0, 2);
+        prim->unk6 = RGB16_COLOR(16, 16, 16);
         prim->priority = 0x80;
         prim->drawMode = 0x37;
         self->step = 1;
@@ -1462,7 +1453,7 @@ s32 Random(void) {
 void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity) {
     DestroyEntity(entity);
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     entity->posX.i.hi = g_CurrentEntity->posX.i.hi;
     entity->posY.i.hi = g_CurrentEntity->posY.i.hi;
 }
@@ -1470,7 +1461,7 @@ void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity) {
 void CreateEntityFromEntity(u16 entityId, Entity* source, Entity* entity) {
     DestroyEntity(entity);
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     entity->posX.i.hi = source->posX.i.hi;
     entity->posY.i.hi = source->posY.i.hi;
 }
@@ -1491,13 +1482,13 @@ void ChangeCurrentEntityType(u16 entityId) {
         entity->flags &= ~FLAG_HAS_PRIMS;
     }
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
 }
 
 // func_0607B448
 void ChangeEntityType(u16 entityId, Entity* entity) {
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     if (entity->flags & FLAG_HAS_PRIMS) {
         FreePrimitives(entity->primIndex);
         entity->flags &= ~FLAG_HAS_PRIMS;
@@ -1541,10 +1532,8 @@ void SyncSpriteObjectPosUnchecked(Entity* entity, s16* offset) {
     temp->posY = entity->posY.val;
 }
 
-void func_0600B004(SpriteObject*, s16*);
-
 u32 AnimateEntityWithSpriteData(
-    Entity* entity, u8* frames, s16** spriteFrames) {
+    Entity* entity, u8* frames, SaturnSpriteFrameHeader** spriteFrames) {
     SpritePart* parts;
     u32 animResult;
 
@@ -1644,16 +1633,16 @@ void CheckCollision(s32 x, s32 y, Collider* res, u16 unk) {
     } else {
         u32 A;
         u16 B;
-        u16 C;
-        u16 D;
-        u16 E;
+        u16 scrollX;
+        u16 scrollY;
+        u16 tileIdx;
         posX = posX * 4 / 5;
-        A = DAT_0605CDB8 * 4 / 5;
+        A = DAT_0605CD90[0].width * 4 / 5;
         B = A / 2;
-        C = posX >> 20;
-        D = posY >> 20;
-        E = C + D * B;
-        colType = DAT_0608FFF8[E];
+        scrollX = posX >> 20;
+        scrollY = posY >> 20;
+        tileIdx = scrollX + scrollY * B;
+        colType = DAT_0608FFF8[tileIdx];
         res->effects = EFFECT_NONE;
     }
     res->unk4 = res->unk14 = -(posX & 0xF0000);
@@ -1969,7 +1958,7 @@ void CheckCollision(s32 x, s32 y, Collider* res, u16 unk) {
 void InitScreenWaveEffect(void) {
     func_0600C818();
     DAT_06086128 = 0x50000;
-    DAT_0608612c = 0xF0000;
+    DAT_0608612C = 0xF0000;
     DAT_06086130 = 0x0;
     ResetLayerColorCalc();
     SCL_SET_CCMD(0);
@@ -1989,22 +1978,22 @@ void DrawScreenWaveEffect(void) {
     spCmd->control = JUMP_ASSIGN;
     spCmd->drawMode = UCLPIN_ENABLE | ECD_DISABLE;
     spCmd->color = 0x6400;
-    spCmd->charAddr = DAT_0605aec0[1][0];
+    spCmd->charAddr = DAT_0605AEC0[1][0];
     spCmd->charSize = 0x2801;
     angle = DAT_06086130;
     for (i = 0; i < 0x20; i++, angle += 0x80) {
-        spCmd->ax = CalcWaveOffset(DAT_0608612c, DAT_06086128, angle);
+        spCmd->ax = CalcWaveOffset(DAT_0608612C, DAT_06086128, angle);
         spCmd->ay = i + 0x68;
         if (SpMstCmdPos < 0x278) {
             SPR_2Cmd(0x1C0, spCmd);
-            d_0605AEAC++;
+            DAT_0605AEAC++;
         }
         spCmd->charAddr += 20;
     }
     DAT_06086130 += 0x80;
-    DAT_0608612c -= 0x2000;
-    if (DAT_0608612c < 0) {
-        DAT_0608612c = 0;
+    DAT_0608612C -= 0x2000;
+    if (DAT_0608612C < 0) {
+        DAT_0608612C = 0;
     }
     DAT_06086128 -= 0x800;
     if (DAT_06086128 < 0) {
@@ -2034,4 +2023,4 @@ s16 CalcWaveOffset(s32 arg0, s32 arg1, s32 angle) {
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f607C0A0, func_0607C0A0);
 
 // MTH_GetRand
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f607C0BC, func_0607C0BC);
+INCLUDE_ASM("asm/saturn/game/f_nonmat", f607C0BC, MTH_GetRand);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "mar.h"
 
-#ifdef VERSION_PSP
+#if TARGET == TARGET_PSP
 // MAR on PSP links two EInitCommon copies: the shared framework one owns the
 // g_EInitCommon name (symexport, 0x092666B8), while the red door uses the
 // overlay-local copy (labeled RBO3EInitCommon in symbols.pspeu.bomar.txt,

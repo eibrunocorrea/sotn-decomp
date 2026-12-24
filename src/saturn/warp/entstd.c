@@ -5,22 +5,22 @@
 
 EntityEntry g_WarpPrizeDropEntry = {
     &g_SaturnSharedSpriteBank0Resource,
-    func_060DD038,
+    EntityPrizeDrop,
 };
 
 EntityEntry g_WarpEquipItemDropEntry = {
     &g_SaturnSharedSpriteBank0Resource,
-    func_060DD894,
+    EntityEquipItemDrop,
 };
 
 EntityEntry g_WarpRelicOrbEntry = {
     &g_SaturnSharedSpriteBank0Resource,
-    EntityWarpRelicOrb,
+    EntityRelicOrb,
 };
 
 EntityEntry g_WarpHeartDropEntry = {
     &g_SaturnSharedSpriteBank0Resource,
-    EntityWarpHeartDrop,
+    EntityPersistentItemDrop,
 };
 
 EntityEntry g_WarpMessageBoxEntry = {

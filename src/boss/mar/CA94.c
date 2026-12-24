@@ -2,49 +2,46 @@
 #include "mar.h"
 
 extern EInit g_EInitSpawner;
+
+AnimateEntityFrame D_us_80180688[] = {
+    POSE(1, 1, 0), POSE_END, POSE(1, 2, 0), POSE_END};
+static AnimateEntityFrame D_us_80180690[] = {
+    POSE(1, 2, 0), POSE(7, 3, 0), POSE(7, 4, 0), POSE(7, 5, 0),   POSE(7, 6, 0),
+    POSE(7, 7, 0), POSE(7, 8, 0), POSE(7, 9, 0), POSE(16, 10, 0), POSE_END};
+static AnimateEntityFrame D_us_801806A4[] = {
+    POSE(1, 10, 0),  POSE(6, 11, 0),  POSE(6, 12, 0),  POSE(6, 13, 0),
+    POSE(16, 14, 0), POSE(10, 15, 0), POSE(10, 14, 0), POSE(10, 15, 0),
+    POSE(32, 14, 0), POSE_END};
+static AnimateEntityFrame D_us_801806B8[] = {
+    POSE(1, 14, 0), POSE(4, 16, 0), POSE(4, 17, 0), POSE(11, 18, 0), POSE_END,
+    POSE_LOOP(0),   POSE(1, 19, 0), POSE_END,       POSE(1, 18, 0),  POSE_END};
+static AnimateEntityFrame D_us_801806CC[] = {
+    POSE(32, 18, 0), POSE(3, 17, 0),  POSE(3, 16, 0),  POSE(3, 20, 0),
+    POSE(3, 21, 0),  POSE(64, 22, 0), POSE(6, 21, 0),  POSE(5, 13, 0),
+    POSE(5, 12, 0),  POSE(5, 11, 0),  POSE(32, 10, 0), POSE_END};
+static AnimateEntityFrame D_us_801806E4[] = {
+    POSE(16, 10, 0), POSE(16, 23, 0), POSE(8, 10, 0), POSE_END};
+static AnimateEntityFrame D_us_801806EC[] = {
+    POSE(1, 10, 0), POSE(2, 11, 0),  POSE(2, 12, 0), POSE(6, 24, 0),
+    POSE(6, 25, 0), POSE(80, 24, 0), POSE(3, 12, 0), POSE(3, 11, 0),
+    POSE(8, 10, 0), POSE_END};
+static AnimateEntityFrame D_us_80180700[] = {
+    POSE(1, 10, 0), POSE(3, 11, 0), POSE(3, 12, 0),  POSE(3, 13, 0),
+    POSE(3, 14, 0), POSE(6, 27, 0), POSE(16, 26, 0), POSE(32, 27, 0),
+    POSE(3, 14, 0), POSE(3, 13, 0), POSE(3, 12, 0),  POSE_END};
+static AnimateEntityFrame D_us_80180718[] = {
+    POSE(4, 28, 0), POSE(4, 29, 0), POSE(4, 30, 0),
+    POSE(4, 31, 0), POSE_END,       POSE_LOOP(0)};
+static AnimateEntityFrame D_us_80180724[] = {
+    POSE(2, 32, 0), POSE(4, 33, 0), POSE(4, 34, 0), POSE(4, 35, 0),
+    POSE(4, 36, 0), POSE(4, 37, 0), POSE(4, 38, 0), POSE(4, 39, 0),
+    POSE(2, 32, 0), POSE_LOOP(0)};
+static AnimateEntityFrame D_us_80180738[] = {
+    POSE(8, 40, 0), POSE(8, 41, 0), POSE(96, 42, 0),
+    POSE_END,       POSE(1, 12, 0), POSE_END};
+
 extern u32 g_CutsceneFlags;
 extern s32 g_SkipCutscene;
-
-static u8 D_us_80180688[] = {
-    0x01, 0x01, 0xFF, 0x00, 0x01, 0x02, 0xFF, 0x00,
-};
-static u8 D_us_80180690[] = {
-    0x01, 0x02, 0x07, 0x03, 0x07, 0x04, 0x07, 0x05, 0x07, 0x06,
-    0x07, 0x07, 0x07, 0x08, 0x07, 0x09, 0x10, 0x0A, 0xFF, 0x00,
-};
-static u8 D_us_801806A4[] = {
-    0x01, 0x0A, 0x06, 0x0B, 0x06, 0x0C, 0x06, 0x0D, 0x10, 0x0E,
-    0x0A, 0x0F, 0x0A, 0x0E, 0x0A, 0x0F, 0x20, 0x0E, 0xFF, 0x00,
-};
-static u8 D_us_801806B8[] = {
-    0x01, 0x0E, 0x04, 0x10, 0x04, 0x11, 0x0B, 0x12, 0xFF, 0x00,
-    0x00, 0x00, 0x01, 0x13, 0xFF, 0x00, 0x01, 0x12, 0xFF, 0x00,
-};
-static u8 D_us_801806CC[] = {
-    0x20, 0x12, 0x03, 0x11, 0x03, 0x10, 0x03, 0x14, 0x03, 0x15, 0x40, 0x16,
-    0x06, 0x15, 0x05, 0x0D, 0x05, 0x0C, 0x05, 0x0B, 0x20, 0x0A, 0xFF, 0x00,
-};
-static u8 D_us_801806E4[] = {
-    0x10, 0x0A, 0x10, 0x17, 0x08, 0x0A, 0xFF, 0x00,
-};
-static u8 D_us_801806EC[] = {
-    0x01, 0x0A, 0x02, 0x0B, 0x02, 0x0C, 0x06, 0x18, 0x06, 0x19,
-    0x50, 0x18, 0x03, 0x0C, 0x03, 0x0B, 0x08, 0x0A, 0xFF, 0x00,
-};
-static u8 D_us_80180700[] = {
-    0x01, 0x0A, 0x03, 0x0B, 0x03, 0x0C, 0x03, 0x0D, 0x03, 0x0E, 0x06, 0x1B,
-    0x10, 0x1A, 0x20, 0x1B, 0x03, 0x0E, 0x03, 0x0D, 0x03, 0x0C, 0xFF, 0x00,
-};
-static u8 D_us_80180718[] = {
-    0x04, 0x1C, 0x04, 0x1D, 0x04, 0x1E, 0x04, 0x1F, 0xFF, 0x00, 0x00, 0x00,
-};
-static u8 D_us_80180724[] = {
-    0x02, 0x20, 0x04, 0x21, 0x04, 0x22, 0x04, 0x23, 0x04, 0x24,
-    0x04, 0x25, 0x04, 0x26, 0x04, 0x27, 0x02, 0x20, 0x00, 0x00,
-};
-static u8 D_us_80180738[] = {
-    0x08, 0x28, 0x08, 0x29, 0x60, 0x2A, 0xFF, 0x00, 0x01, 0x0C, 0xFF, 0x00,
-};
 
 void func_us_8018CA94(Entity* self) {
     Entity* player;
@@ -65,7 +62,7 @@ void func_us_8018CA94(Entity* self) {
         self->animSet = ANIMSET_OVL(2);
         self->animCurFrame = 1;
         self->unk5A = 0x48;
-        self->palette = 0x210;
+        self->palette = PAL_MARIA;
         break;
 
     case 1:

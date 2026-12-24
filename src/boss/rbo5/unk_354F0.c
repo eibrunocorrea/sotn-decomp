@@ -18,7 +18,7 @@ static u16 D_us_801806FC[][2] = {
     {0x05AE, 0x05AF}, {0x05B0, 0x05B1}, {0x05B2, 0x05B3}, {0x05B4, 0x05B5},
 };
 
-#ifdef VERSION_PSP
+#if TARGET == TARGET_PSP
 extern s32 E_ID(ID_1B);
 #endif
 
@@ -76,7 +76,7 @@ void EntityUnkId1B(Entity* self) {
 
     case 1:
         if ((!self->params) && (g_Player.demo_timer < 9)) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 4;
             self->ext.dopBGLight.unk84 = 1;
         }
@@ -88,7 +88,7 @@ void EntityUnkId1B(Entity* self) {
 
     case 2:
         if (!self->params) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 4;
         }
         // undeclared AnimateEntity
@@ -100,7 +100,7 @@ void EntityUnkId1B(Entity* self) {
 
     case 3:
         if (!self->params) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 0x18;
         }
         MoveEntity();

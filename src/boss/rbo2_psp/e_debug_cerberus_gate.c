@@ -2,7 +2,7 @@
 #include "../rbo2/rbo2.h"
 
 extern EInit D_us_801804F4;
-extern s32 D_pspeu_09265CC8;
+extern s32 g_BossMgrState;
 Primitive* FindFirstUnkPrim(Primitive* prim);
 
 void EntityCerberusGateDebug(Entity* self) {
@@ -92,7 +92,7 @@ void EntityCerberusGateDebug(Entity* self) {
         }
         // fallthrough
     case WAIT_FOR_INPUT:
-        if (!(D_pspeu_09265CC8 & 1)) {
+        if (!(g_BossMgrState & 1)) {
             return;
         }
         self->step++;
@@ -142,7 +142,7 @@ void EntityCerberusGateDebug(Entity* self) {
         return;
 
     case WAIT:
-        if (!(D_pspeu_09265CC8 & 0x80)) {
+        if (!(g_BossMgrState & 0x80)) {
             return;
         }
         self->step++;
