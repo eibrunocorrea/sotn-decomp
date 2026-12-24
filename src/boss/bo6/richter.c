@@ -1406,4 +1406,57 @@ void func_us_801B8E80(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepHighJump);
+void RicStepHighJump(void) {
+    bool loadAnim;
+
+    loadAnim = false;
+    g_Ric.high_jump_timer++;
+    switch (RIC.step_s) {
+    case 0:
+        if (g_Ric.padPressed & (PAD_LEFT | PAD_RIGHT)) {
+            if (RIC.facingLeft) {
+                if (!(g_Ric.padPressed & PAD_LEFT)) {
+                    DecelerateX(FIX(0.0625));
+                }
+            } else {
+                if (!(g_Ric.padPressed & PAD_RIGHT)) {
+                    DecelerateX(FIX(0.0625));
+                }
+            }
+        } else {
+            DecelerateX(FIX(0.0625));
+        }
+
+        if (g_Ric.vram_flag & TOUCHING_CEILING) {
+            func_us_801B8E80(3);
+            g_Ric.high_jump_timer = 0;
+            RIC.step_s = 2;
+        } else if (g_Ric.high_jump_timer > 0x1C) {
+            RIC.step_s = 1;
+            RIC.velocityY = FIX(-6);
+        }
+        break;
+    case 1:
+        if (g_Ric.vram_flag & TOUCHING_CEILING) {
+            RIC.step_s = 2;
+            func_us_801B8E80(3);
+            g_Ric.high_jump_timer = 0;
+        } else {
+            RIC.velocityY += FIX(0.375);
+            if (RIC.velocityY > FIX(0.5)) {
+                loadAnim = true;
+            }
+        }
+        break;
+    case 2:
+        if (g_Ric.high_jump_timer > 4) {
+            loadAnim = true;
+        }
+        break;
+    }
+
+    if (loadAnim) {
+        RicSetAnimation(D_us_801820BC);
+        RicSetStep(PL_S_JUMP);
+    }
+}
