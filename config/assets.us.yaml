@@ -2002,7 +2002,7 @@ files:
           - [0x3DE4, cmpgfx, gfx_slogra_3, 128, 128, 4, 0x1C468]
           - [0x46A8, cmpgfx, gfx_gaibon_1, 128, 128, 4, 0x1C4C8]
           - [0x5418, cmpgfx, gfx_gaibon_2, 128, 128, 4, 0x1C4C8]
-          - [0x5BD8, cmpgfx, gfx_stone_rose, 128, 128, 4, 0x1C5C8]
+          - [0x5BD8, cmpgfx, gfx_ectoplasm, 128, 128, 4, 0x1C5C8]
           - [0x6AD4, cmpgfx, gfx_cloche, 128, 128, 4, 0x1C728]
           - [0x7628, cmpgfx, gfx_skull_lord_1, 128, 128, 4, 0x1C868]
           - [0x8AA8, cmpgfx, gfx_skull_lord_2, 128, 128, 4, 0x1C868]

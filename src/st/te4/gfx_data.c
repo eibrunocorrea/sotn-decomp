@@ -21,8 +21,8 @@ u8 gfx_gaibon_2[] = {
 #include <gen/gfx_gaibon_2.h>
 };
 
-u8 gfx_stone_rose[] = {
-#include <gen/gfx_stone_rose.h>
+u8 gfx_ectoplasm[] = {
+#include <gen/gfx_ectoplasm.h>
 };
 
 u8 gfx_cloche[] = {
