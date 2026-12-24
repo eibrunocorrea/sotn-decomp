@@ -1114,8 +1114,315 @@ extern unkStr_092650E0 D_us_8018078C[];
 extern s32 D_us_80180784;
 extern s32 D_us_80180788;
 extern EInit D_us_801804E8;
+extern s16 D_us_8018081C[];
+extern s16 D_us_80180834[];
+extern s16 D_us_80180844[];
+extern s16 D_us_80180A9C[];
+extern unkStr_801CDD80 D_us_801808A4[];
+extern unkStr_801CDD80 D_us_801808E4[];
+extern unkStr_801CDD80 D_us_8018095C[];
+extern unkStr_801CDD80 D_us_801809E4[];
+extern unkStr_801CDD80 D_us_80180A34[];
+extern unkStr_801CDD80 D_us_80180A84[];
+extern unkStr_801CDD80 D_us_80180AB8[];
+void func_801CE1E8(s32 step);
+void func_801CDF1C(s16* entIndices, unkStr_801CDD80* arg1, s32 arg2);
+void polarPlacePartsWithAngvel(s16* entOffsets);
+void polarPlacePartsList(s16* offsets);
 
-INCLUDE_ASM("boss/rbo2/nonmatchings/unk_1B284", func_us_8019DA04);
+void func_us_8019DA04(Entity* self) {
+    Entity* entity;
+    s16* offsets;
+    unkStr_092650E0* parts;
+    Entity* part;
+    s32 i;
+    s32 posX;
+    s32 angle;
+    s32 posY;
+    s32 facingLeft;
+    s32 index;
+    s16 newAngle;
+    s32 pad[10];
+
+    if ((self->flags & FLAG_DEAD) && self->step != 6) {
+        func_801CE1E8(6);
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(g_EInitDeath2);
+        self->animCurFrame = 2;
+        self->hitboxHeight = 12;
+        self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
+        for (parts = D_us_8018078C, part = self, i = 0; parts->eArrayOffset;
+             parts++, i++) {
+            entity = self + parts->eArrayOffset;
+            CreateEntityFromCurrentEntity(E_ID(UNK_1C), entity);
+            entity->ext.GH_Props.length = parts->length;
+            entity->ext.GH_Props.parent = self + parts->eArrayParentOffset;
+            entity->ext.GH_Props.unkAC = parts->rotate;
+            entity->params = i;
+            entity->zPriority = self->zPriority + parts->zOffset;
+            entity->parent = self;
+            entity->nextPart = part;
+            part = entity;
+        }
+        self->parent = NULL;
+        self->nextPart = part;
+        polarPlacePartsList(D_us_8018081C);
+        self->ext.skullLord.unk84 = ROT(45);
+        func_801CE1E8(1);
+        // fallthrough
+    case 1:
+        offsets = D_us_80180844;
+        func_801CDF1C(offsets, D_us_801808A4, 0);
+        polarPlacePartsWithAngvel(offsets);
+        if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+            func_801CE1E8(2);
+        }
+        break;
+    case 2:
+        if (!self->step_s) {
+            self->ext.GH_Props.timer = ((Random() & 3) << 5) + 0x40;
+            self->step_s++;
+        }
+        MoveEntity();
+        facingLeft = (GetSideToPlayer() & 1) ^ 1;
+        if (self->facingLeft != facingLeft) {
+            if (self->facingLeft) {
+                self->posX.i.hi += 12;
+            } else {
+                self->posX.i.hi -= 12;
+            }
+            self->facingLeft = facingLeft;
+        }
+        entity = &PLAYER;
+        angle = self->ext.skullLord.unk84;
+        posX = entity->posX.i.hi + ((rcos(angle) * 96) >> 12);
+        posY = entity->posY.i.hi - ((rsin(angle) * 96) >> 12);
+        posX -= self->posX.i.hi;
+        posY -= self->posY.i.hi;
+        angle = ratan2(posY, posX);
+        newAngle =
+            _LimitAngleChange(ROT(4.21875), self->ext.skullLord.unk82, angle);
+        self->velocityX = (rcos(newAngle) << 16) >> 12;
+        self->velocityY = (rsin(newAngle) << 16) >> 12;
+        self->ext.skullLord.unk82 = newAngle;
+        posX = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
+        if (posX > 0x180) {
+            self->ext.skullLord.unk84 = ROT(135);
+        }
+        if (posX < 0x80) {
+            self->ext.skullLord.unk84 = ROT(45);
+        }
+        offsets = D_us_80180834;
+        func_801CDF1C(offsets, D_us_801808E4, 0);
+        polarPlacePartsWithAngvel(offsets);
+        offsets = D_us_80180A9C;
+        func_801CDF1C(offsets, D_us_80180AB8, 1);
+        polarPlacePartsWithAngvel(offsets);
+        polarPlacePartsList(D_us_8018081C);
+        if (!self->ext.GH_Props.timer) {
+            facingLeft = (GetSideToPlayer() & 1) ^ 1;
+            if (facingLeft == self->facingLeft && GetDistanceToPlayerX() > 80) {
+                func_801CE1E8(4);
+            } else {
+                func_801CE1E8(3);
+            }
+        } else {
+            self->ext.GH_Props.timer--;
+            if (self->hitFlags & 3) {
+                func_801CE1E8(5);
+            }
+        }
+        break;
+    case 3:
+        if (!self->step_s) {
+            self->velocityX = 0;
+            self->velocityY = 0;
+            self->step_s++;
+        }
+        MoveEntity();
+        self->velocityY -= self->velocityY / 16;
+        offsets = D_us_80180834;
+        func_801CDF1C(offsets, D_us_8018095C, 0);
+        polarPlacePartsWithAngvel(offsets);
+        offsets = D_us_80180A9C;
+        func_801CDF1C(offsets, D_us_80180AB8, 1);
+        polarPlacePartsWithAngvel(offsets);
+        polarPlacePartsList(D_us_8018081C);
+        index = self->ext.GH_Props.unkB0[0];
+        if (index >= 2 && index < 5) {
+            D_us_80180788 = 1;
+        } else {
+            D_us_80180788 = 0;
+        }
+        if (!self->ext.GH_Props.unkB4[0] && self->ext.GH_Props.unkB0[0] == 2) {
+            self->velocityY = FIX(4);
+            PlaySfxPositional(SFX_BONE_SWORD_SWISH_A);
+        }
+        if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+            func_801CE1E8(2);
+        }
+        break;
+    case 4:
+        switch (self->step_s) {
+        case 0:
+            offsets = D_us_80180834;
+            func_801CDF1C(offsets, D_us_801809E4, 0);
+            polarPlacePartsWithAngvel(offsets);
+            if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+                self->step_s++;
+            }
+            if (!self->ext.GH_Props.unkB4[0] &&
+                self->ext.GH_Props.unkB0[0] == 3) {
+                D_us_80180784 = 1;
+            }
+            break;
+        case 1:
+            if (!D_us_80180784) {
+                func_801CE1E8(2);
+            }
+            break;
+        }
+        offsets = D_us_80180A9C;
+        func_801CDF1C(offsets, D_us_80180AB8, 1);
+        polarPlacePartsWithAngvel(offsets);
+        polarPlacePartsList(D_us_8018081C);
+        break;
+    case 5:
+        if (!self->step_s) {
+            if (GetSideToPlayer() & 1) {
+                self->velocityX = FIX(2);
+            } else {
+                self->velocityX = FIX(-2);
+            }
+            self->velocityY = 0;
+            self->step_s++;
+        }
+        MoveEntity();
+        self->velocityX -= self->velocityX >> 4;
+        offsets = D_us_80180834;
+        func_801CDF1C(offsets, D_us_80180A34, 0);
+        polarPlacePartsWithAngvel(offsets);
+        polarPlacePartsList(D_us_8018081C);
+        if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+            func_801CE1E8(2);
+            facingLeft = (GetSideToPlayer() & 1) ^ 1;
+            if (facingLeft == self->facingLeft && GetDistanceToPlayerX() > 80) {
+                func_801CE1E8(4);
+            } else {
+                func_801CE1E8(3);
+            }
+        }
+        break;
+    case 6:
+        switch (self->step_s) {
+        case 0:
+            g_BossMgrState |= 0x10;
+            self->hitboxState = 0;
+            if (GetSideToPlayer() & 1) {
+                self->velocityX = FIX(2);
+            } else {
+                self->velocityX = FIX(-2);
+            }
+            self->velocityY = 0;
+            self->step_s++;
+            // fallthrough
+        case 1:
+            MoveEntity();
+            self->velocityX -= self->velocityX >> 4;
+            offsets = D_us_80180834;
+            func_801CDF1C(offsets, D_us_80180A34, 0);
+            polarPlacePartsWithAngvel(offsets);
+            polarPlacePartsList(D_us_8018081C);
+            if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+                self->step_s++;
+            }
+            break;
+        case 2:
+            offsets = D_us_80180844;
+            func_801CDF1C(offsets, D_us_80180A84, 0);
+            polarPlacePartsWithAngvel(offsets);
+            if (!self->ext.GH_Props.unkB4[0] && !self->ext.GH_Props.unkB0[0]) {
+                self->ext.GH_Props.timer = 0x40;
+                g_BossMgrState |= 0x20;
+                self->velocityX = 0;
+                self->step_s++;
+            }
+            break;
+        case 3:
+            if (!--self->ext.GH_Props.timer) {
+                self->step_s++;
+                self->ext.GH_Props.timer = 0x80;
+                g_api.PlaySfx(SFX_BOSS_LARGE_FLAMES);
+            }
+            break;
+        case 4:
+            entity = AllocEntity(&g_Entities[64], &g_Entities[256]);
+            if (entity != NULL) {
+                CreateEntityFromEntity(E_ID(UNK_1F), self, entity);
+                entity->params = 1;
+                entity->posY.i.hi = 0xF0;
+                entity->posX.i.hi += (rand() & 0x1F) - 0x10;
+                entity->zPriority =
+                    self->zPriority + 8 - (self->ext.GH_Props.timer >> 4);
+            }
+            if (!--self->ext.GH_Props.timer) {
+                self->animCurFrame = 0;
+                self->hitboxState = 0;
+                g_BossMgrState |= 0x40;
+                self->step_s++;
+            }
+            break;
+        case 5:
+            break;
+        }
+        break;
+    case 0xFF:
+        FntPrint("charal %x\n", self->animCurFrame);
+        if (g_pads[1].pressed & PAD_SQUARE) {
+            if (self->params) {
+                break;
+            }
+            self->animCurFrame++;
+            self->params |= 1;
+        } else {
+            self->params = 0;
+        }
+        if (g_pads[1].pressed & PAD_CIRCLE) {
+            if (!self->step_s) {
+                self->animCurFrame--;
+                self->step_s |= 1;
+            }
+        } else {
+            self->step_s = 0;
+        }
+        break;
+    }
+    offsets = D_us_8018081C;
+    while (*offsets) {
+        entity = self + *offsets;
+        entity->facingLeft = self->facingLeft;
+        entity->ext.GH_Props.unkA8 = 0;
+        offsets++;
+    }
+    posX = self->posX.i.hi + g_Tilemap.scrollX.i.hi;
+    posY = self->posY.i.hi + g_Tilemap.scrollY.i.hi;
+    if (self->velocityX < 0) {
+        if (posX < 0x20) {
+            self->posX.i.hi = 0x20 - g_Tilemap.scrollX.i.hi;
+        }
+    } else if (posX > 0x1E0) {
+        self->posX.i.hi = 0x1E0 - g_Tilemap.scrollX.i.hi;
+    }
+    if (self->velocityY < 0) {
+        if (posY < 0x30) {
+            self->posY.i.hi = 0x30 - g_Tilemap.scrollY.i.hi;
+        }
+    } else if (posY > 0xB0) {
+        self->posY.i.hi = 0xB0 - g_Tilemap.scrollY.i.hi;
+    }
+}
 
 void func_us_8019E558(Entity* self) {
     u32 pad[10];
