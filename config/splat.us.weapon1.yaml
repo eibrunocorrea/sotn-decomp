@@ -489,7 +489,6 @@ segments:
     subsegments:
       - [0xB3000, .data, w_init]
       - [0xB3040, .data, w_025]
-      - [0xB3804, data, w_025]
       - [0xB3AE0, .data, right_hand]
       - [0xB3AE4, .rodata, w_025]
       - [0xB3B74, c, w_025]

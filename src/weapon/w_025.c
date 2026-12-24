@@ -2,17 +2,142 @@
 // Weapon ID #25. Used by weapons:
 // Goddess shield, Unknown#209
 #include "weapon_private.h"
-extern u16* g_WeaponCluts[];
 #include "gen/w_025_1.h"
 #include "gen/w_025_2.h"
 #define g_Animset w_025_1
 #define g_Animset2 w_025_2
-#include "shared.h"
 #include "sfx.h"
 
-extern s8 D_B3000_8017AA18;
-extern AnimationFrame* D_B3000_8017AA60;
-extern s32 D_B3000_8017AA98[];
+static u16 D_B3000_8017A804[N_ARRAY_PAL][COLORS_PER_PAL] = {
+    {0x0000, 0x1509, 0x0842, 0x18C7, 0x2508, 0x316B, 0x3DCD, 0x5292, 0x6316,
+     0x7379, 0x08C2, 0x18E4, 0x2164, 0x04CA, 0x1191, 0x2A34},
+    {0x0000, 0x8513, 0x8842, 0x98C7, 0xA508, 0xB16B, 0xBDCD, 0xD292, 0xE316,
+     0xF379, 0xA5DF, 0xA104, 0xA164, 0xA9E6, 0xB266, 0xD6EF},
+    {0x0000, 0x83E0, 0x8400, 0x8420, 0x8820, 0x8840, 0x8C40, 0x8C60, 0x9060,
+     0x9080, 0x9480, 0x94A0, 0x98A0, 0x98C0, 0x9CC0, 0x9CE0},
+};
+
+static AnimationFrame D_B3000_8017A864[] = {
+    POSE(2, 1, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A86C[] = {
+    POSE(2, 2, 2),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A874[] = {
+    POSE(2, 3, 3),  POSE(2, 4, 3),  POSE(2, 5, 3), POSE(2, 6, 3),
+    POSE(2, 7, 3),  POSE(2, 8, 3),  POSE(2, 9, 4), POSE(2, 10, 1),
+    POSE(2, 11, 1), POSE(2, 12, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A8A0[] = {
+    POSE(3, 13, 1),  POSE(3, 14, 7),  POSE(3, 15, 8),  POSE(3, 16, 9),
+    POSE(3, 17, 10), POSE(3, 18, 11), POSE(3, 19, 12), POSE(3, 20, 13),
+    POSE(3, 21, 14), POSE(3, 22, 13), POSE(3, 23, 12), POSE(3, 24, 11),
+    POSE(3, 25, 10), POSE(3, 26, 9),  POSE(3, 27, 8),  POSE(3, 28, 7),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A8E4[] = {
+    POSE(1, 36, 1), POSE(1, 37, 1), POSE(1, 38, 1), POSE(1, 39, 1),
+    POSE(1, 40, 1), POSE(1, 41, 1), POSE(1, 42, 1), POSE(1, 43, 1),
+    POSE(1, 44, 1), POSE(1, 45, 1), POSE(1, 46, 1), POSE(1, 47, 1),
+    POSE(1, 48, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A91C[] = {
+    POSE(1, 42, 1), POSE(1, 43, 1), POSE(1, 44, 1), POSE(1, 45, 1),
+    POSE(1, 46, 1), POSE(1, 47, 1), POSE(1, 48, 1), POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A93C[] = {
+    POSE(2, 33, 1), POSE(2, 34, 1), POSE(2, 35, 1), POSE(2, 36, 1),
+    POSE(2, 37, 1), POSE(2, 38, 1), POSE(2, 39, 1), POSE(2, 40, 1),
+    POSE(2, 41, 1), POSE(2, 42, 1), POSE(2, 43, 1), POSE(2, 44, 1),
+    POSE(2, 45, 1), POSE(2, 46, 1), POSE(2, 47, 1), POSE(2, 48, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A980[] = {
+    POSE(2, 49, 1),
+    POSE(2, 50, 1),
+    POSE(2, 51, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_B3000_8017A990[] = {
+    POSE(2, 52, 2),
+    POSE(2, 53, 2),
+    POSE(2, 54, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_B3000_8017A9A0[] = {
+    POSE(2, 51, 1),
+    POSE(2, 50, 1),
+    POSE(2, 49, 1),
+    POSE_END,
+};
+
+static AnimationFrame D_B3000_8017A9B0[] = {
+    POSE(2, 54, 2),
+    POSE(2, 53, 2),
+    POSE(2, 52, 2),
+    POSE_END,
+};
+
+static AnimationFrame D_B3000_8017A9C0[] = {
+    POSE(4, 29, 1),
+    POSE(4, 30, 1),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A9CC[] = {
+    POSE(2, 31, 6),
+    POSE(2, 32, 6),
+    POSE_LOOP(0),
+};
+
+static AnimationFrame D_B3000_8017A9D8[] = {
+    POSE(3, 55, 17), POSE(3, 56, 17), POSE(3, 56, 17), POSE(3, 56, 16),
+    POSE(3, 56, 15), POSE(3, 57, 1),  POSE(3, 58, 1),  POSE(3, 59, 1),
+    POSE(3, 60, 1),  POSE(3, 61, 1),  POSE(3, 1, 1),   POSE(3, 1, 1),
+    POSE(3, 1, 1),   POSE(3, 1, 1),   POSE(3, 1, 1),   POSE_LOOP(0),
+};
+
+static s8 D_B3000_8017AA18[][4] = {
+    {0x00, 0x00, 0x00, 0x00}, {0x0E, 0xF9, 0x04, 0x0C},
+    {0x0E, 0x0D, 0x04, 0x0C}, {0xF5, 0xF9, 0x04, 0x0C},
+    {0x01, 0xFB, 0x04, 0x0C}, {0xE0, 0xE1, 0x00, 0x00},
+    {0x16, 0xFA, 0x04, 0x0C}, {0x0F, 0xFA, 0x04, 0x0C},
+    {0x10, 0xFB, 0x04, 0x0C}, {0x11, 0xFC, 0x04, 0x0C},
+    {0x12, 0xFD, 0x04, 0x0C}, {0x13, 0xFE, 0x04, 0x0C},
+    {0x14, 0xFF, 0x04, 0x0C}, {0x15, 0x00, 0x04, 0x0C},
+    {0x16, 0x01, 0x04, 0x0C}, {0x0C, 0xFB, 0x04, 0x0C},
+    {0x0A, 0xFD, 0x04, 0x0C}, {0x08, 0xFF, 0x04, 0x0C},
+};
+
+static AnimationFrame* D_B3000_8017AA60[] = {
+    D_B3000_8017A864, D_B3000_8017A86C, D_B3000_8017A9CC, D_B3000_8017A9D8,
+    D_B3000_8017A9C0, D_B3000_8017A93C, D_B3000_8017A91C, D_B3000_8017A8E4,
+    D_B3000_8017A8A0, D_B3000_8017A874, D_B3000_8017A980, D_B3000_8017A990,
+    D_B3000_8017A9A0, D_B3000_8017A9B0,
+};
+
+static s32 D_B3000_8017AA98[] = {
+    0x0,    0x200,  0x400,  0x600,  0x800,  0xA00,  0xC00,  0xE00,
+    0x1000, 0x1200, 0x1400, 0x1600, 0x1800, 0x1A00, 0x1C00, 0x1E00,
+};
+
+static u16* g_WeaponCluts[] = {
+    D_B3000_8017A804,
+    D_B3000_8017A804,
+};
+
+#include "shared.h"
 
 void func_B3000_8017AF14(const char* fmt, u_long end) {
     while (PadRead(0) != end) {
@@ -150,7 +275,7 @@ void EntityWeaponAttack(Entity* self) {
         break;
     }
     if (self->step != 4) {
-        g_api.PlayAnimation(&D_B3000_8017AA18, &D_B3000_8017AA60);
+        g_api.PlayAnimation(D_B3000_8017AA18[0], D_B3000_8017AA60);
     }
     self->drawFlags = PLAYER.drawFlags;
     self->scaleY = PLAYER.scaleY;
