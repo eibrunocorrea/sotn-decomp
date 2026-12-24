@@ -212,8 +212,7 @@ void PlayMovie(void) {
         g_StreamIsRGB24[STREAM_IS_RGB24] = (s16)stream->isRGB24;
         D_801BD03C = g_StreamIsRGB24[STREAM_IS_RGB24] | 2;
         func_801B9B7C(&g_StreamEnv.dec, 0, 0, 0, 256);
-        CdIntToPos(
-            stream->cdOffset, &((StreamParams*)&g_StreamEndFrame)->loc);
+        CdIntToPos(stream->cdOffset, &((StreamParams*)&g_StreamEndFrame)->loc);
         volume = 0x7F;
         SsSetSerialVol(SS_SERIAL_A, 0x7F, 0x7F);
         SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON);
@@ -223,8 +222,7 @@ void PlayMovie(void) {
             (s32) & ((StreamParams*)&g_StreamEndFrame)->loc, func_801B99E4);
         D_801BC340 = 0;
         D_801BC348 = 0;
-        CdControlF(
-            CdlSeekL, (u_char*)&((StreamParams*)&g_StreamEndFrame)->loc);
+        CdControlF(CdlSeekL, (u_char*)&((StreamParams*)&g_StreamEndFrame)->loc);
         VSync(0);
         if (!StreamDiskIsReady()) {
         retry:
@@ -243,10 +241,11 @@ void PlayMovie(void) {
             StreamNextVlc(&g_StreamEnv.dec);
             while (1) {
                 GsClearVcount();
-                DecDCTin(g_StreamEnv.dec.vlcbuf[g_StreamEnv.dec.vlcid],
-                         D_801BD03C);
-                DecDCTout(g_StreamEnv.dec.imgbuf[g_StreamEnv.dec.imgid],
-                          g_StreamEnv.dec.slice.w * g_StreamEnv.dec.slice.h / 2);
+                DecDCTin(
+                    g_StreamEnv.dec.vlcbuf[g_StreamEnv.dec.vlcid], D_801BD03C);
+                DecDCTout(
+                    g_StreamEnv.dec.imgbuf[g_StreamEnv.dec.imgid],
+                    g_StreamEnv.dec.slice.w * g_StreamEnv.dec.slice.h / 2);
                 StreamNextVlc(&g_StreamEnv.dec);
                 func_801B994C(&g_StreamEnv.dec, 0);
                 VSync(0);
@@ -329,7 +328,8 @@ void PlayMovie(void) {
         g_StreamEnv.rect.y = 0;
         g_StreamEnv.rect.w = 480;
         g_StreamEnv.rect.h = 240;
-        MoveImage(&g_StreamEnv.dec.rect[g_StreamIsRGB24[STREAM_RECT_ID]], 480, 0);
+        MoveImage(
+            &g_StreamEnv.dec.rect[g_StreamIsRGB24[STREAM_RECT_ID]], 480, 0);
         DrawSync(0);
         if (g_IsMoviePlaying == 3) {
             D_801BC34C = 3;
@@ -380,10 +380,14 @@ void PlayMovie(void) {
                 g_StreamEnv.dec.rect[g_StreamIsRGB24[STREAM_RECT_ID]].h);
             SetDefDrawEnv(
                 &g_StreamEnv.draw,
-                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1].x,
-                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1].y,
-                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1].w,
-                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1].h);
+                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1]
+                    .x,
+                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1]
+                    .y,
+                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1]
+                    .w,
+                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1]
+                    .h);
             if (g_StreamIsRGB24[STREAM_IS_RGB24] == 1) {
                 do {
                 } while (0);
@@ -395,8 +399,10 @@ void PlayMovie(void) {
             SetDispMask(1);
             MoveImage(
                 &g_StreamEnv.rect,
-                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1].x,
-                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1].y);
+                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1]
+                    .x,
+                g_StreamEnv.dec.rect[(g_StreamIsRGB24[STREAM_RECT_ID] + 1) & 1]
+                    .y);
         }
     }
 }

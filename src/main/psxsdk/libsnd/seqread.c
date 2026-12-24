@@ -423,14 +423,12 @@ void _SsContDataEntry(s16 arg0, s16 arg1, u8 arg2) {
     } else if (score->unk2a == 2) {
         if (score->unk16 == 0x10) {
             for (toneNum = 0; toneNum < progAtr.tones; toneNum++) {
-                _SsSndSetVabAttr(
-                    score->unk4c, score->programs[channel], toneNum, vagAtr,
-                    adsr, score->unk15, arg2);
+                _SsSndSetVabAttr(score->unk4c, score->programs[channel],
+                                 toneNum, vagAtr, adsr, score->unk15, arg2);
             }
         } else {
-            _SsSndSetVabAttr(
-                score->unk4c, score->programs[channel], score->unk16, vagAtr,
-                adsr, score->unk15, arg2);
+            _SsSndSetVabAttr(score->unk4c, score->programs[channel],
+                             score->unk16, vagAtr, adsr, score->unk15, arg2);
         }
         score->delta_value = _SsReadDeltaValue(arg0, arg1);
         score->unk2a = 0;
