@@ -4,6 +4,7 @@ g_EInitInteractable = 0x80180B0C;
 g_EInitCommon = 0x80180B30;
 D_us_80181428 = 0x80181428; // size:0x38
 g_FloatingIcePlatformHitbox = 0x801814DC;
+D_us_801815E0 = 0x801815E0;
 rooms = 0x80182C00;
 EntityBreakable = 0x801C4B0C;
 func_us_801C123C_from_no4 = 0x801C4D5C;
