@@ -1219,7 +1219,27 @@ void RicStepGenericSubwpnCrash(void) {
     }
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/richter", RicStepThrowDaggers);
+extern s32 D_us_801D07F8; // throw daggers timer
+
+void RicStepThrowDaggers(void) {
+    if (RIC.step_s == 0) {
+        D_us_801D07F8 = 0x200;
+        RIC.step_s++;
+    } else {
+        RicCheckFacing();
+        if (!--D_us_801D07F8) {
+            g_Ric.unk46 = 0;
+            RicSetStand(0);
+            g_Ric.unk4E = 1;
+        }
+    }
+    if (g_Ric.padTapped & PAD_CROSS) {
+        func_us_801B9E70();
+        g_Ric.unk46 = 0;
+        g_Ric.unk4E = 1;
+        D_us_801D07F8 = 0;
+    }
+}
 
 void RicStepSlide(void) {
     Collider collider;
