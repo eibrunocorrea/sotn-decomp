@@ -4,10 +4,16 @@
 
 extern s16* sprites_bo0_5[];
 extern EInit D_us_80180708;
+extern EInit D_us_80180714;
 extern s32 D_us_80181190;
 extern s32 D_us_801CE5B0;
 extern s32 D_us_801CE56C;
 extern s16 D_us_80181194[][7];
+extern s16 D_us_801811D0[][4];
+extern s16 D_us_801811EC[][4];
+extern u8 D_us_8018120C[];
+extern u8 D_us_80181220[];
+extern u8 D_us_80181234[];
 extern s16 D_us_80181288[];
 extern s16 D_us_80181298[];
 extern s16 D_us_801812A8[];
@@ -719,7 +725,256 @@ void func_us_801B5470(Entity* self) {
     }
 }
 
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B551C);
+void func_us_801B551C(Entity* self) {
+    Entity* entity;
+    Primitive* prim;
+    s16* data;
+    s16 angle;
+    s16 x;
+    s16 y;
+    s32 result;
+    s16 primIndex;
+
+    self->facingLeft = (self - 3)->facingLeft;
+    self->palette = (self - 3)->palette;
+    if (self->flags & FLAG_DEAD) {
+        self->hitboxState = 0;
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_80180714);
+        self->hitboxWidth = 10;
+        self->hitboxHeight = 10;
+        self->animCurFrame = 1;
+        self->drawFlags |= ENTITY_ROTATE;
+        self->zPriority = D_us_801CE56C - 2;
+        self->rotate = ROT(-22.5);
+        break;
+    case 1:
+        AnimateEntity(D_us_8018120C, self);
+        func_801CDC80(&self->rotate, ROT(-11.25), 8);
+        self->step_s = 0;
+        break;
+    case 7:
+        AnimateEntity(D_us_80181220, self);
+        func_801CDC80(&self->rotate, ROT(16.875), 8);
+        if (!self->poseTimer && !(self->pose % 4)) {
+            g_api.PlaySfx(SFX_OLROX_MONSTER_PAIN);
+        }
+        self->step_s = 0;
+        break;
+    case 6:
+        self->animCurFrame = 1;
+        func_801CDC80(&self->rotate, ROT(-22.5), 0x20);
+        break;
+    case 5:
+        if (func_801CDC80(&self->rotate, ROT(33.75), 0x10)) {
+            if (!AnimateEntity(D_us_80181234, self)) {
+                (self - 3)->ext.et_801B365C.unk99 = 0;
+                self->step = 1;
+            }
+            if (self->pose == 2 && !self->poseTimer) {
+                g_api.PlaySfx(SFX_OLROX_MONSTER_PAIN);
+            }
+            if (self->pose >= 3) {
+                if (self->poseTimer & 2) {
+                    self->posX.i.hi++;
+                } else {
+                    self->posX.i.hi--;
+                }
+            }
+        } else {
+            self->pose = 0;
+            self->poseTimer = 0;
+        }
+        break;
+    case 2:
+        self->animCurFrame = 2;
+        if (func_801CDC80(
+                &self->rotate,
+                D_us_801811D0[self->ext.et_801B551C.unkA8][0], 0x10)) {
+            self->ext.et_801B551C.unkA9 = 1;
+            self->step = 3;
+            self->step_s = 0;
+        }
+        break;
+    case 3:
+        switch (self->step_s) {
+        case 0:
+            entity = AllocEntity(&g_Entities[64], &g_Entities[256]);
+            if (!entity) {
+                entity = self - 3;
+                (self - 3)->ext.et_801B365C.unkA9 = 1;
+                self->ext.et_801B551C.unkA9 = 0;
+                self->step_s++;
+            }
+            CreateEntityFromEntity(E_ID(LASER_ATTACK), self, entity);
+            entity->ext.olroxLaser.next = self;
+            entity->params = self->ext.et_801B551C.unkA8 % 2;
+            entity->facingLeft = self->facingLeft;
+            (self - 3)->ext.et_801B365C.unkA9 = 1;
+            self->animCurFrame = 3;
+            self->step_s++;
+            break;
+        case 1:
+            if (!self->ext.et_801B551C.unkA9) {
+                (self - 3)->ext.et_801B365C.unkA9 = 0;
+            }
+            break;
+        }
+        break;
+    case 4:
+        switch (self->step_s) {
+        case 0:
+            self->animCurFrame = 4;
+            x = self->posX.i.hi - PLAYER.posX.i.hi;
+            y = self->posY.i.hi - PLAYER.posY.i.hi;
+            if (self->facingLeft) {
+                x = -x;
+            }
+            angle = -ratan2(-y, x);
+            angle += ROT(22.5);
+            if (angle > ROT(78.75)) {
+                angle = ROT(78.75);
+            }
+            if (angle < ROT(-33.75)) {
+                angle = ROT(33.75);
+            }
+            self->ext.et_801B551C.unk80 = angle;
+            self->step_s++;
+        case 1:
+            result = 0;
+            angle = self->ext.et_801B551C.unk80;
+            result += func_801CDC80(&self->rotate, angle, 0x20);
+            angle = -(angle + ROT(33.75)) / 2;
+            result += func_us_801B163C(
+                &(self - 3)->ext.et_801B365C.unk90, angle, 0x20);
+            if (result == 2) {
+                (self - 3)->ext.et_801B365C.unkAC = 1;
+                self->step_s = 0;
+                self->step = 9;
+            }
+            break;
+        }
+        break;
+    case 9:
+        switch (self->step_s) {
+        case 0:
+            self->animCurFrame = 4;
+            data = D_us_801811EC[self->ext.et_801B551C.unkAD];
+            self->ext.et_801B551C.unk94 = data[0];
+            self->ext.et_801B551C.unk88 = data[3];
+            self->ext.et_801B551C.unk84 = 0;
+            self->step_s++;
+        case 1:
+            data = D_us_801811EC[self->ext.et_801B551C.unkAD];
+            if (!--self->ext.et_801B551C.unk88) {
+                self->ext.et_801B551C.unk88 = data[3];
+                entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+                if (entity) {
+                    CreateEntityFromEntity(E_ID(FIREBALL_ATTACK), self, entity);
+                    entity->ext.olroxLaser.next = self;
+                    entity->ext.olroxLaser.scaleIndex =
+                        self->ext.et_801B551C.unkAD;
+                    entity->facingLeft = self->facingLeft;
+                }
+            }
+            if (self->ext.et_801B551C.unk84) {
+                self->rotate += data[2];
+            } else {
+                self->rotate -= data[2];
+            }
+            if (self->rotate < self->ext.et_801B551C.unk80 - data[1]) {
+                self->ext.et_801B551C.unk84 = 1;
+            }
+            if (self->rotate > self->ext.et_801B551C.unk80 + data[1]) {
+                self->ext.et_801B551C.unk84 = 0;
+            }
+            if (self->rotate < ROT(-33.75)) {
+                self->ext.et_801B551C.unk84 = 1;
+            }
+            if (self->rotate > ROT(78.75)) {
+                self->ext.et_801B551C.unk84 = 0;
+            }
+            angle = -(self->rotate + ROT(33.75)) / 2;
+            (self - 3)->ext.et_801B365C.unk90 = angle;
+            if (!--self->ext.et_801B551C.unk94) {
+                self->step_s = 0;
+                self->step = 1;
+                (self - 3)->ext.et_801B365C.unkAC = 0;
+            }
+            break;
+        }
+        break;
+    case 10:
+        self->animCurFrame = 1;
+        break;
+    case 8:
+        switch (self->step_s) {
+        case 0:
+            primIndex = g_api.AllocPrimitives(PRIM_GT4, 1);
+            if (primIndex == -1) {
+                self->step_s++;
+                break;
+            }
+            self->flags |= FLAG_HAS_PRIMS;
+            self->primIndex = primIndex;
+            prim = &g_PrimBuf[primIndex];
+            self->ext.et_801B551C.prim = prim;
+            func_us_801B13A8(prim);
+            x = self->posX.i.hi;
+            y = self->posY.i.hi;
+            g_api.func_800EB758(
+                x, y, self, self->drawFlags,
+                (POLY_GT4*)prim, self->facingLeft);
+            prim->tpage = 0x14;
+            prim->clut += 0x20B;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_UNK02;
+            self->step_s++;
+            break;
+        case 1:
+            self->palette = PAL_BREAKABLE;
+            self->unk5A = 0x54;
+            if ((self - 3)->ext.et_801B365C.unk9B) {
+                prim = self->ext.et_801B551C.prim;
+                prim->drawMode = DRAW_HIDE;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            self->palette = PAL_FLAG(PAL_BREAKABLE);
+            self->unk5A = 0x54;
+            if ((self - 3)->ext.et_801B365C.unk9B == 3) {
+                prim = self->ext.et_801B551C.prim;
+                self->animCurFrame = 3;
+                func_us_801B13A8(prim);
+                x = self->posX.i.hi;
+                y = self->posY.i.hi;
+                g_api.func_800EB758(
+                    x, y, self, self->drawFlags,
+                    (POLY_GT4*)prim, self->facingLeft);
+                prim->tpage = 0x15;
+                prim->clut = PAL_BREAKABLE;
+                prim->priority = self->zPriority;
+                prim->drawMode = DRAW_UNK02;
+                self->step_s++;
+            }
+            break;
+        }
+        break;
+    }
+    self->hitboxOffX = -(rcos(self->rotate) * 12 >> 12);
+    self->hitboxOffY = -(rsin(self->rotate) * 12 >> 12);
+    if (!D_us_801CE5B0 && self->step < 8 && !(Random() & 0x3F)) {
+        entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+        if (entity) {
+            CreateEntityFromEntity(E_ID(OLROX_DROOL), self, entity);
+            entity->ext.olroxDrool.entity = self;
+            entity->params = (Random() & 7) + 0x10;
+        }
+    }
+}
 
 u8 func_us_801B5D6C(s16* values, s16* targets, s16 speed) {
     s32 i;
