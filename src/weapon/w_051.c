@@ -174,8 +174,8 @@ static WeaponAnimation D_169000_8017AD18[] = {
 #endif
 };
 
-static s16 D_169000_8017AD58[] = {
-    0xAC68, 0x8017, 0xABE0, 0x8017, 0x0000, 0x06A2, 0x00D6, 0x0000,
+static WeaponAnimation D_169000_8017AD58[] = {
+    {D_169000_8017AC68, hitboxes, 0, SFX_DEATH_SWISH, 0xD6, 0},
 };
 
 static s16 _r = 0;
