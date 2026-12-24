@@ -7,11 +7,19 @@ extern u32 g_CutsceneFlags;
 extern s32 g_SkipCutscene;
 extern s32 D_us_80180AAC;
 extern s32 D_us_80180B74;
-extern AnimateEntityFrame D_us_80180C28[];
-extern AnimateEntityFrame D_us_80180C30[];
-extern AnimateEntityFrame D_us_80180C50[];
-extern AnimateEntityFrame D_us_80180C8C[];
-extern AnimateEntityFrame D_us_80180C98[];
+static AnimateEntityFrame D_us_80180C28[] = {{7, 1}, {7, 2}, POSE_LOOP(0)};
+static AnimateEntityFrame D_us_80180C30[] = {
+    {16, 1}, {4, 3}, {4, 4}, {4, 5}, {4, 6}, {4, 12}, {64, 13}, {144, 14},
+    {4, 12}, {4, 6}, {4, 5}, {4, 4}, {4, 3}, {32, 1}, POSE_END};
+static AnimateEntityFrame D_us_80180C50[] = {
+    {16, 1}, {4, 3},  {4, 4},  {4, 5},  {4, 7},  {4, 8},   {48, 9}, {80, 10},
+    {7, 11}, {7, 10}, {7, 11}, {7, 10}, {7, 11}, {7, 10},  {7, 11}, {7, 10},
+    {7, 11}, {7, 10}, {7, 11}, {7, 10}, {7, 11}, {16, 10}, {12, 9}, {4, 8},
+    {4, 7},  {4, 5},  {4, 4},  {4, 3},  {32, 1}, POSE_END};
+static AnimateEntityFrame D_us_80180C8C[] = {
+    {4, 187}, {4, 188}, {4, 189}, {4, 191}, POSE_END};
+static AnimateEntityFrame D_us_80180C98[] = {
+    {4, 192}, {4, 193}, {4, 194}, {4, 195}, POSE_END};
 
 // Walks the player in, runs the intro cutscene and hands the control back
 void func_us_801A6EF8(Entity* self) {

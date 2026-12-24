@@ -2,7 +2,7 @@
 #include "bo2.h"
 
 extern EInit D_us_80180524;
-extern s32 D_us_80180B74;
+s32 D_us_80180B74 = 0; // set while the boss doors are shut
 
 void EntityBossDoors(Entity* self) {
     Entity* nextEntity;
