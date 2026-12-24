@@ -309,7 +309,6 @@ segments:
     subsegments:
       - [0x6D000, .data, w_init]
       - [0x6D040, .data, w_015]
-      - [0x6D478, data, w_015]
       - [0x6D7E0, .data, left_hand]
       - [0x6D7E4, c, w_015]
       - [0x6EFC8, .bss, w_015]
