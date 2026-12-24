@@ -9,6 +9,7 @@
 enum Palettes {
     PAL_NONE,
     PAL_BEEZELBUB = 0x200,
+    PAL_PUFF_OPAQUE_OFFSET = 0x2E0,
 };
 
 typedef enum EntityID {

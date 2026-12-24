@@ -821,6 +821,7 @@ typedef struct {
     /* 0x89 */ u8 speed;
     /* 0x8A */ u16 : 16;
     /* 0x8C */ s32 unk8C;
+    /* 0x90 */ s32 accelY;
 } ET_ExplosionPuffOpaque;
 
 typedef struct ET_CastleDoor {
