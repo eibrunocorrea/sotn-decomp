@@ -294,8 +294,7 @@ void RicEntityWhip(Entity* self) {
                            (RIC.poseTimer == 13 || RIC.poseTimer == 14)) {
                     self->palette = PAL_FLAG(0x23C);
                 } else {
-                    self->palette =
-                        D_us_801827B0[RIC.poseTimer % 3];
+                    self->palette = D_us_801827B0[RIC.poseTimer % 3];
                 }
             }
         } else {

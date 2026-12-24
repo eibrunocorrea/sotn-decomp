@@ -1293,8 +1293,7 @@ void EntityStopWatch(Entity* self) {
             if (RIC.hitboxOffY == 0 && RIC.hitboxHeight == 0) {
                 y = RIC.posY.val - FIX(16);
             } else {
-                y = RIC.posY.val -
-                    ((RIC.hitboxHeight - RIC.hitboxOffY) << 16);
+                y = RIC.posY.val - ((RIC.hitboxHeight - RIC.hitboxOffY) << 16);
             }
             self->posX.val += (x - self->posX.val) / 12;
             self->posY.val += (y - self->posY.val) / 4;

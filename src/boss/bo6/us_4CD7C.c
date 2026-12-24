@@ -2,7 +2,7 @@
 #include "bo6.h"
 
 extern EInit D_us_801804A8;
-extern u8 D_us_80182E88[][5];
+extern u8 D_us_80182E88[46][5];
 extern SVECTOR* D_us_80182BA8[][4];
 void RicEntityCrashCrossBeam(Entity* self) {
     MATRIX m;
@@ -25,7 +25,7 @@ void RicEntityCrashCrossBeam(Entity* self) {
     if (self->step == 0) {
         self->ext.giantcross.subweaponId = PL_W_CRASH_CROSS_BEAM;
         InitializeEntity(D_us_801804A8);
-        self->primIndex = g_api.func_800EDB58(PRIM_GT4, 0x2E);
+        self->primIndex = g_api.func_800EDB58(PRIM_GT4, LEN(D_us_80182E88));
         if (self->primIndex == -1) {
             DestroyEntity(self);
             return;
@@ -47,7 +47,7 @@ void RicEntityCrashCrossBeam(Entity* self) {
         g_api.PlaySfx(SFX_FIREBALL_SHOT_B);
         prim = &g_PrimBuf[self->primIndex];
         primUVCoords = D_us_80182E88[0];
-        for (i = 0; i < 0x2E; i++, prim = prim->next,
+        for (i = 0; i < LEN(D_us_80182E88); i++, prim = prim->next,
             primUVCoords += 5) {
             prim->clut = (primUVCoords[4] & 0xF) + 0x1A0;
             switch (primUVCoords[4] & 0xF0) {
@@ -135,64 +135,65 @@ void RicEntityCrashCrossBeam(Entity* self) {
         }
         self->step = 1;
     } else {
-    if (self->posY.i.hi < -0x40) {
-        DestroyEntity(self);
-        return;
-    }
-    if (self->posY.i.hi < 0) {
-        self->velocityY -= FIX(0.5);
-    }
-    self->posY.val += self->velocityY;
-    self->ext.giantcross.unk7C += 0x60;
-    self->ext.giantcross.unk7E += 0x60;
-    trans1.vx = -(rcos(self->ext.giantcross.unk7C) * 0x60) >> 0xC;
-    trans1.vy = self->posY.i.hi - 0x80;
-    trans1.vz = ((rsin(self->ext.giantcross.unk7C) * 0x60) >> 0xC) + 0x180;
-    rot.vy = self->ext.giantcross.unk7E;
-    rot.vz = 0x40;
-    rot.vx = 0;
+        if (self->posY.i.hi < -0x40) {
+            DestroyEntity(self);
+            return;
+        }
+        if (self->posY.i.hi < 0) {
+            self->velocityY -= FIX(0.5);
+        }
+        self->posY.val += self->velocityY;
+        self->ext.giantcross.unk7C += 0x60;
+        self->ext.giantcross.unk7E += 0x60;
+        trans1.vx = -(rcos(self->ext.giantcross.unk7C) * 0x60) >> 0xC;
+        trans1.vy = self->posY.i.hi - 0x80;
+        trans1.vz = ((rsin(self->ext.giantcross.unk7C) * 0x60) >> 0xC) + 0x180;
+        rot.vy = self->ext.giantcross.unk7E;
+        rot.vz = 0x40;
+        rot.vx = 0;
 
-    SetGeomOffset(self->posX.i.hi, 120);
-    gte_SetGeomScreen(320);
-    RotMatrix(&rot, &m);
-    TransMatrix(&m, &trans1);
-    gte_SetRotMatrix(&m);
-    gte_SetTransMatrix(&m);
-    gte_ldv0(&pos);
-    gte_rtps();
-    prim = &g_PrimBuf[self->primIndex];
-    vectors_ptr = D_us_80182BA8[0];
-    gte_stsxy((long*)&prim->x0);
-    gte_stszotz((long*)&z);
-    self->hitboxOffX = prim->x0 - self->posX.i.hi;
-    self->hitboxOffY = prim->y0 - self->posY.i.hi;
-    for (i = 0; i < 0x2E; i++, prim = prim->next, vectors_ptr += 4) {
-        psp_s7 = vectors_ptr[0];
-        psp_s6 = vectors_ptr[1];
-        psp_s4 = vectors_ptr[3];
-        gte_ldv3(psp_s7, psp_s6, psp_s4);
-        gte_rtpt();
-        temp_a3 = vectors_ptr[2];
-        prim->type = PRIM_GT4;
-        gte_nclip();
-        prim->drawMode = DRAW_HIDE;
-        gte_stopz(&nclip);
-        if (nclip < 0) {
-            continue;
-        }
-        gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
-        gte_ldv0(temp_a3);
+        SetGeomOffset(self->posX.i.hi, 120);
+        gte_SetGeomScreen(320);
+        RotMatrix(&rot, &m);
+        TransMatrix(&m, &trans1);
+        gte_SetRotMatrix(&m);
+        gte_SetTransMatrix(&m);
+        gte_ldv0(&pos);
         gte_rtps();
-        prim->drawMode = DRAW_DEFAULT;
-        if (z < 16) {
-            prim->priority = 0x1F6;
-        } else if (z > 998) {
-            prim->priority = 0x10;
-        } else {
-            prim->priority = 0xD0 - (z - 0x50);
+        prim = &g_PrimBuf[self->primIndex];
+        vectors_ptr = D_us_80182BA8[0];
+        gte_stsxy((long*)&prim->x0);
+        gte_stszotz((long*)&z);
+        self->hitboxOffX = prim->x0 - self->posX.i.hi;
+        self->hitboxOffY = prim->y0 - self->posY.i.hi;
+        for (i = 0; i < LEN(D_us_80182E88); i++, prim = prim->next,
+            vectors_ptr += 4) {
+            psp_s7 = vectors_ptr[0];
+            psp_s6 = vectors_ptr[1];
+            psp_s4 = vectors_ptr[3];
+            gte_ldv3(psp_s7, psp_s6, psp_s4);
+            gte_rtpt();
+            temp_a3 = vectors_ptr[2];
+            prim->type = PRIM_GT4;
+            gte_nclip();
+            prim->drawMode = DRAW_HIDE;
+            gte_stopz(&nclip);
+            if (nclip < 0) {
+                continue;
+            }
+            gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+            gte_ldv0(temp_a3);
+            gte_rtps();
+            prim->drawMode = DRAW_DEFAULT;
+            if (z < 16) {
+                prim->priority = 0x1F6;
+            } else if (z > 998) {
+                prim->priority = 0x10;
+            } else {
+                prim->priority = 0xD0 - (z - 0x50);
+            }
+            gte_stsxy((long*)&prim->x3);
         }
-        gte_stsxy((long*)&prim->x3);
-    }
     }
     FntPrint("judge:%02x\n", self->hitboxState);
 }
