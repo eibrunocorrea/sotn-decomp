@@ -96,7 +96,6 @@ segments:
     subsegments:
       - [0x19000, .data, w_init]
       - [0x19040, .data, w_003]
-      - [0x19884, data, w_003]
       - [0x19C3C, .data, right_hand]
       - [0x19C40, c, w_003]
   - name: f1_004
