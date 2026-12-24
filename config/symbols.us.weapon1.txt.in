@@ -1003,7 +1003,6 @@ DestroyEntity = 0x8017DC50; // rom:0x19a000 allow_duplicated:True
 g_WeaponCluts = 0x8017DBD4; // type:func rom:0x12000 allow_duplicated:True
 g_WeaponCluts = 0x8017DC94; // type:func rom:0x35000 allow_duplicated:True
 g_WeaponCluts = 0x8017DAB8; // type:func rom:0x3C000 allow_duplicated:True
-g_WeaponCluts = 0x8017DAB8; // type:func rom:0x43000 allow_duplicated:True
 g_WeaponCluts = 0x8017DBFC; // type:func rom:0x4A000 allow_duplicated:True
 g_WeaponCluts = 0x8017DC34; // type:func rom:0x51000 allow_duplicated:True
 g_WeaponCluts = 0x8017DAB0; // type:func rom:0x58000 allow_duplicated:True

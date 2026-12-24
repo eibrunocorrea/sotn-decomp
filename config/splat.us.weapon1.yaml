@@ -200,7 +200,6 @@ segments:
     subsegments:
       - [0x43000, .data, w_init]
       - [0x43040, .data, w_009]
-      - [0x43804, data, w_009]
       - [0x43AC0, .data, right_hand]
       - [0x43AC4, .rodata, w_009]
       - [0x43B4C, c, w_009]
