@@ -2212,6 +2212,60 @@ files:
           - [0x2F7C8, tiledef, save]
           - [0x337D8, skip] # sprites
   - target: disks/us/ST/TE5/TE5.BIN
+    asset_path: assets/st/te5
+    src_path: src/st/te5
+    splat_config_path: config/splat.us.stte5.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, sprite_banks]
+          - [0x8C, paldef, palette_def]
+          - [0x11C, skip]
+          - [0x12C, layers, layers]
+          - [0x35C, gfx_banks, graphics_banks]
+          - [0x4B4, layout, entity_layouts]
+          - [0x65C, skip]
+          - [0x2DA8, rooms, rooms]
+          - [0x2E1C, skip]
+          - [0x3024, cmpgfx, gfx_3024, 128, 128, 4]
+          - [0x3C90, cmpgfx, gfx_3C90, 128, 128, 4]
+          - [0x46C0, cmpgfx, gfx_46C0, 128, 128, 4]
+          - [0x4DE4, cmpgfx, gfx_4DE4, 128, 128, 4]
+          - [0x5514, cmpgfx, gfx_5514, 128, 128, 4]
+          - [0x6368, cmpgfx, gfx_6368, 128, 128, 4]
+          - [0x7150, cmpgfx, gfx_7150, 128, 128, 4]
+          - [0x8180, cmpgfx, gfx_8180, 128, 128, 4]
+          - [0x9024, cmpgfx, gfx_9024, 128, 128, 4]
+          - [0x9E90, cmpgfx, gfx_9E90, 128, 128, 4]
+          - [0xAA78, cmpgfx, gfx_AA78, 128, 128, 4]
+          - [0xB70C, cmpgfx, gfx_B70C, 128, 128, 4]
+          - [0xC898, cmpgfx, gfx_C898, 128, 128, 4]
+          - [0xD978, cmpgfx, gfx_D978, 128, 128, 4]
+          - [0xEB1C, cmpgfx, gfx_EB1C, 128, 128, 4]
+          - [0xFC04, cmpgfx, gfx_FC04, 128, 128, 4]
+          - [0x10764, cmpgfx, gfx_10764, 128, 128, 4]
+          - [0x11428, cmpgfx, gfx_11428, 128, 128, 4]
+          - [0x12084, cmpgfx, gfx_12084, 128, 128, 4]
+          - [0x13018, cmpgfx, gfx_13018, 128, 128, 4]
+          - [0x140E0, cmpgfx, gfx_140E0, 128, 128, 4]
+          - [0x1531C, cmpgfx, gfx_1531C, 128, 128, 4]
+          - [0x161A0, palette, pal_161A0, 16] # 0x2E0
+          - [0x163A0, palette, pal_163A0, 16] # guessed: unused, no palette def refers to it
+          - [0x16460, palette, pal_16460, 16] # 0x200
+          - [0x165C0, palette, pal_165C0, 16] # 0x20B
+          - [0x16620, palette, pal_16620, 16] # 0x20E
+          - [0x16660, palette, pal_16660, 16] # 0x210
+          - [0x166A0, palette, pal_166A0, 16] # 0x212
+          - [0x168A0, palette, pal_168A0, 16] # 0x222
+          - [0x168E0, palette, pal_168E0, 16] # 0x224
+          - [0x16A00, palette, pal_16A00, 16] # 0x22D
+          - [0x16B00, palette, pal_16B00, 16] # 0x235
+          - [0x16B80, palette, pal_16B80, 16] # 0x239
+          - [0x16BC0, skip] # tile data
+          - [0x28BD0, tiledef, load]
+          - [0x28FE0, tiledef, save]
+          - [0x2CFF0, skip] # sprites
   - target: disks/us/BOSS/MAR/MAR.BIN
     asset_path: assets/boss/mar
     src_path: src/boss/mar

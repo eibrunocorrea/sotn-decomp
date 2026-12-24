@@ -395,12 +395,17 @@ void EntityBloodyZombie(Entity* self) {
                 DestroyEntity(self);
                 return;
             }
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_BLOODY_ZOMBIE_SPLATTER);
+#endif
             self->step_s++;
         }
 
         if (self->pose < 13) {
             if ((g_Timer % 8) == 0) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_BLOODY_ZOMBIE_SPLATTER);
+#endif
                 tempEntity = AllocEntity(&g_Entities[224], &g_Entities[256]);
                 if (tempEntity != NULL) {
                     CreateEntityFromEntity(E_BLOOD_SPLATTER, self, tempEntity);
@@ -414,13 +419,17 @@ void EntityBloodyZombie(Entity* self) {
                 }
                 self->ext.bloodyZombie.unk84 ^= 1;
             }
+#if VERSION >= VER_BETA_HD
             self->ext.bloodyZombie.unk80 = 0;
+#endif
         } else {
+#if VERSION >= VER_BETA_HD
             if (!self->ext.bloodyZombie.unk80) {
                 PlaySfxPositional(SFX_BLOODY_ZOMBIE_SPLATTER);
             }
 
             self->ext.bloodyZombie.unk80++;
+#endif
             if ((g_Timer % 4) == 0) {
                 prim = self->ext.bloodyZombie.prim;
                 prim = FindFirstUnkPrim2(prim, 2);

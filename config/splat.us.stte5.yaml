@@ -1,0 +1,123 @@
+options:
+  platform:     psx
+  basename:     stte5
+  base_path:    ..
+  build_path:   build/us
+  target_path:  disks/us/ST/TE5/TE5.BIN
+  asm_path:     asm/us/st/te5
+  asset_path:   assets/st/te5
+  src_path:     src/st/te5
+  ld_script_path: build/us/stte5.ld
+  compiler:     GCC
+  symbol_addrs_path:
+    # NOTE: linked against the same early build of MAD
+    - config/symbols.beta.txt
+    - config/symbols.us.stte5.txt
+  undefined_funcs_auto_path: build/us/config/undefined_funcs_auto.us.stte5.txt
+  undefined_syms_auto_path:  build/us/config/undefined_syms_auto.us.stte5.txt
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  asm_jtbl_label_macro: jlabel
+  extensions_path: tools/splat_ext
+  symbol_name_format: us_$VRAM
+  disassemble_all: true
+  disasm_unknown: true
+  global_vram_start: 0x80010000
+  section_order:
+    - ".data"
+    - ".rodata"
+    - ".text"
+    - ".bss"
+  ld_bss_is_noload: False
+  ld_generate_symbol_per_data_segment: true
+sha1: 40d253481f721d447a81f76dcd09de884f933f8f
+segments:
+  - name: stte5
+    type: code
+    start: 0x00000000
+    vram:  0x80180000
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x0, .data, header]
+      - [0x2C, .data, sprite_banks]
+      - [0x8C, .data, palette_def]
+      - [0x11C, .data, layers]
+      - [0x35C, .data, graphics_banks]
+      - [0x4B4, .data, gen/e_laydef]
+      - [0x65C, .data, e_init]
+      - [0x944, .data, e_red_door_tiles]
+      - [0x974, .data, e_room_bg]
+      - [0xA3C, .data, e_lock_camera]
+      - [0xAAC, .data, e_breakable]
+      - [0xB44, .data, st_update]
+      - [0xB8C, .data, st_collision]
+      - [0xE84, .data, e_red_door]
+      - [0xE9C, .data, e_room_fg]
+      - [0xEE4, .data, e_particles]
+      - [0xF64, .data, st_common]
+      - [0x1164, .data, e_collect]
+      - [0x14D4, .data, d_prize_drops]
+      - [0x1524, .data, e_misc]
+      - [0x15E0, .data, e_gorgon]
+      - [0x167C, .data, e_phantom_skull]
+      - [0x16A8, .data, e_flail_guard]
+      - [0x1744, .data, e_wereskeleton]
+      - [0x18C0, .data, e_fire_demon]
+      - [0x19E8, .data, e_bloody_zombie]
+      - [0x1AE0, .data, e_flying_zombie]
+      - [0x1BA4, .data, e_lesser_demon]
+      - [0x1D18, .data, e_fire_warg]
+      - [0x25F8, .data, e_frozen_shade]
+      - [0x2918, .data, e_hippogryph]
+      - [0x2DA8, .data, gen/rooms]
+      - [0x2E1C, .data, gen/e_layout]
+      - [0x3024, .data, gfx_data]
+      - [0x16BC0, .data, tilemaps]
+      - [0x2CFF0, .data, gen/sprites]
+      - [0x3C580, .rodata, e_red_door]
+      - [0x3C598, .rodata, e_collect]
+      - [0x3C660, .rodata, e_stage_name]
+      - [0x3C674, .rodata, e_gorgon]
+      - [0x3C820, .rodata, e_phantom_skull]
+      - [0x3C864, .rodata, e_flail_guard]
+      - [0x3C89C, .rodata, e_wereskeleton]
+      - [0x3C920, .rodata, e_fire_demon]
+      - [0x3CA48, .rodata, e_bloody_zombie]
+      - [0x3CA70, .rodata, e_flying_zombie]
+      - [0x3CB2C, .rodata, e_lesser_demon]
+      - [0x3CC04, .rodata, e_fire_warg]
+      - [0x3CC68, .rodata, e_frozen_shade]
+      - [0x3CC9C, .rodata, e_hippogryph]
+      - [0x3CEF0, c, e_room_bg]
+      - [0x3D004, c, e_lock_camera]
+      - [0x3D4E4, c, e_breakable]
+      - [0x3D634, c, st_update]
+      - [0x3DA88, c, st_collision]
+      - [0x3F214, c, create_entity]
+      - [0x3FD78, c, e_red_door]
+      - [0x40A0C, c, e_room_fg]
+      - [0x40AD4, c, popup]
+      - [0x40EAC, c, e_particles]
+      - [0x416F0, c, st_common]
+      - [0x42E00, c, e_collect]
+      - [0x44FF0, c, e_misc]
+      - [0x47548, c, e_stage_name]
+      - [0x47C70, c, e_gorgon]
+      - [0x4B5EC, c, e_phantom_skull]
+      - [0x4B9A4, c, e_flail_guard]
+      - [0x4C2C8, c, e_wereskeleton]
+      - [0x4CFC4, c, e_fire_demon]
+      - [0x4FAD4, c, e_bloody_zombie]
+      - [0x50B28, c, e_flying_zombie]
+      - [0x518D4, c, e_lesser_demon]
+      - [0x548D8, c, e_fire_warg]
+      - [0x5760C, c, e_frozen_shade]
+      - [0x59E20, c, e_hippogryph]
+      - [0x5CEB0, c, prim_helpers]
+      - [0x5D6E8, .bss, create_entity]
+      - [0x5D6F8, .bss, bss]
+      - [0x5DCFC, .bss, e_fire_demon]
+      - [0x5DD6C, .bss, st_update]
+  - [0x5DDAC]

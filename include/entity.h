@@ -3332,18 +3332,22 @@ typedef struct {
     /* 0x86 */ u16 unk86;
     /* 0x88 */ u16 unk88;
     /* 0x8A */ u16 unk8A;
-    /* 0x8C */ u32 unk8C;
+    /* 0x8C */ f32 unk8C;
     /* 0x90 */ struct Primitive* unk90;
     /* 0x94 */ struct Primitive* unk94;
     /* 0x98 */ s16 unk98;
     /* 0x9A */ s16 : 16;
     /* 0x9C */ u16 unk9C;
     /* 0x9E */ u16 unk9E;
+#if VERSION < VER_BETA_HD
+    /* 0xA0 */ u8 unkA8[8];
+#else
     /* 0xA0 */ s16 unkA0;
     /* 0xA2 */ s16 unkA2;
     /* 0xA4 */ s16 unkA4;
     /* 0xA6 */ s16 : 16;
     /* 0xA8 */ u8 unkA8[8];
+#endif
 } ET_FrozenShade;
 
 typedef struct {
@@ -4284,6 +4288,17 @@ typedef struct {
 } ET_FireDemon;
 
 typedef struct {
+    /* 0x7C */ u8 angle;
+    /* 0x80 */ f32 x;
+    /* 0x84 */ f32 y;
+    /* 0x88 */ f32 prevX;
+    /* 0x8C */ f32 prevY;
+    /* 0x90 */ s32 : 32;
+    /* 0x94 */ u8 timer;
+    /* 0x95 */ u8 spawnTimer;
+} ET_FireDemonBat;
+
+typedef struct {
     s32 : 32;
     s16 deathTimer;
     s16 angle;
@@ -4563,7 +4578,7 @@ typedef struct {
     /* 0x84 */ s32 : 32;
     /* 0x88 */ Primitive* prim2;
     /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 : 32;
+    /* 0x90 */ Primitive* firePrim;
     /* 0x94 */ struct Entity* unk94;
 } ET_Hippogryph;
 
@@ -5556,6 +5571,7 @@ typedef union { // offset=0x7C
     ET_Salome salome;
     ET_FloorTrap floorTrap;
     ET_FireDemon fireDemon;
+    ET_FireDemonBat fireDemonBat;
     ET_Bitterfly bitterfly;
     ET_Imp imp;
     ET_801806B0 et_801806B0;

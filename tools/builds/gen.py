@@ -751,7 +751,7 @@ def add_splat_config(nw: ninja_syntax.Writer, ver: str, file_name: str):
         objs.append(add_copy_psx(nw, ver, mwo, mwo, ld_path, obj_subdir))
     output_elf = build_path(ver, f"{ovl_name}.elf")
     sym_version = ver
-    if ovl_name in ("stmad", "stte1", "stte3", "stte4", "stte2"):
+    if ovl_name in ("stmad", "stte1", "stte3", "stte4", "stte2", "stte5"):
         sym_version = "beta"
     if ovl_name == "sd":
         sym_version = "sd"

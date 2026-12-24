@@ -47,7 +47,9 @@ void EntityWereskeleton(Entity* self) {
     s32 i;
 
     if ((self->flags & FLAG_DEAD) && (self->step < 0xB)) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SKELETON_DEATH_B);
+#endif
         if (self->step == 7) {
             self->step = 12;
         } else {
@@ -179,9 +181,11 @@ void EntityWereskeleton(Entity* self) {
                 self->velocityX += FIX(5.0 / 32);
             }
         }
+#if VERSION >= VER_BETA_HD
         if ((g_Timer & 7) == 0) {
             PlaySfxPositional(SFX_STOMP_HARD_C);
         }
+#endif
         if (self->ext.wereskeleton.unk7C++ > 0x60) {
             self->velocityX = 0;
             func_us_801CDDD8(6);
@@ -192,18 +196,28 @@ void EntityWereskeleton(Entity* self) {
         if (!AnimateEntity(D_us_80182894, self)) {
             func_us_801CDDD8(10);
         }
+#if VERSION >= VER_BETA_HD
         if (!self->poseTimer && self->pose == 7) {
             PlaySfxPositional(SFX_BONE_CREAK);
         }
+#endif
+#if VERSION < VER_BETA_HD
+        if (!self->poseTimer && self->pose == 9) {
+            PlaySfxPositional(SFX_FROG_TOAD_TONGUE);
+        }
+#else
         if (!self->poseTimer && self->pose == 11) {
             PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
         }
+#endif
         break;
 
     case 9:
         AnimateEntity(D_us_801828C0, self);
         if (self->ext.wereskeleton.unk7C % 7 == 0) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_BONE_THROW);
+#endif
             tempEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
             if (tempEntity != NULL) {
                 DestroyEntity(tempEntity);
@@ -243,7 +257,11 @@ void EntityWereskeleton(Entity* self) {
                 tempEntity->facingLeft = self->facingLeft;
                 tempEntity->flags = FLAG_DESTROY_IF_OUT_OF_CAMERA |
                                     FLAG_DESTROY_IF_BARELY_OUT_OF_CAMERA |
+#if VERSION < VER_BETA_HD
+                                    FLAG_POS_CAMERA_LOCKED;
+#else
                                     FLAG_POS_CAMERA_LOCKED | FLAG_UNK_2000;
+#endif
                 tempEntity->animCurFrame = i + 0x28;
                 if (self->facingLeft) {
                     tempEntity->velocityX = -D_us_80182950[i].x;
