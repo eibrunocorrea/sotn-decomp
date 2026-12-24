@@ -4926,18 +4926,21 @@ typedef struct {
     /* 0x8C */ u32 : 32;
     /* 0x90 */ s16 unk90;
     /* 0x92 */ s16 unk92;
-    /* 0x94 */ u32 : 32;
-    /* 0x98 */ u8 : 8;
+    /* 0x94 */ s16 unk94;
+    /* 0x96 */ u16 : 16;
+    /* 0x98 */ u8 unk98;
     /* 0x99 */ u8 unk99;
     /* 0x9A */ u8 : 8;
     /* 0x9B */ u8 unk9B;
-    /* 0x9C */ u32 : 32;
+    /* 0x9C */ Primitive* unk9C;
     /* 0xA0 */ u32 : 32;
     /* 0xA4 */ u32 : 32;
-    /* 0xA8 */ u8 : 8;
+    /* 0xA8 */ u8 unkA8;
     /* 0xA9 */ u8 unkA9;
-    /* 0xAA */ u16 : 16;
+    /* 0xAA */ u8 unkAA;
+    /* 0xAB */ u8 : 8;
     /* 0xAC */ u8 unkAC;
+    /* 0xAD */ u8 unkAD;
 } ET_801B365C;
 
 typedef struct {

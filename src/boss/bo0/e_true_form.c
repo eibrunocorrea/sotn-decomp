@@ -9,6 +9,7 @@ extern s32 D_us_80181190;
 extern s32 D_us_801CE5B0;
 extern s32 D_us_801CE56C;
 extern s16 D_us_80181194[][7];
+extern s16 D_us_801811CC[][4];
 extern s16 D_us_801811D0[][4];
 extern s16 D_us_801811EC[][4];
 extern u8 D_us_8018120C[];
@@ -23,6 +24,8 @@ extern s16 D_us_801812D8[];
 
 Primitive* FindFirstUnkPrim2(Primitive* prim, u8 index);
 s32 func_us_801B163C(s16* value, s16 target, s16 speed);
+Primitive* func_us_801B2690(OlroxPrim* part, Primitive* prim, u8 side);
+Primitive* func_us_801B30AC(Primitive* prim);
 
 void func_us_801B13A8(Primitive* prim) {
     s16* data;
@@ -258,7 +261,7 @@ void func_us_801B19FC(OlroxPrim* prim) {
     }
 }
 
-u8 func_us_801B1B30(OlroxPrim* prim) {
+s32 func_us_801B1B30(OlroxPrim* prim) {
     s32 result;
     OlroxPrim* other;
 
@@ -303,7 +306,7 @@ s32 func_us_801B1C60(OlroxPrim* part) {
     return false;
 }
 
-u8 func_us_801B1CE0(OlroxPrim* prim) {
+s32 func_us_801B1CE0(OlroxPrim* prim) {
     s32 result;
     OlroxPrim* other;
 
@@ -370,7 +373,7 @@ s32 func_us_801B1EDC(OlroxPrim* part) {
     return false;
 }
 
-u8 func_us_801B1F5C(OlroxPrim* prim) {
+s32 func_us_801B1F5C(OlroxPrim* prim) {
     s32 result;
     OlroxPrim* other;
 
@@ -700,7 +703,927 @@ Primitive* func_us_801B30AC(Primitive* prim) {
     return prim;
 }
 
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B365C);
+void func_us_801B365C(Entity* self) {
+    s32 pad[2];
+    Primitive* prim;
+    OlroxPrim* part;
+    OlroxPrim* other;
+    Entity* entity;
+    s32 i;
+    s16 count;
+    s32 primIndex;
+    s16 x;
+    s16 y;
+    s16 distX;
+    s16 distY;
+    s16 posX;
+    s32 side;
+    u16 side2;
+    u8 flag;
+
+    FntPrint("step %x\n", self->step);
+    FntPrint("step_s %x\n", self->step_s);
+    x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+    if (self->facingLeft) {
+        x = 0x200 - x;
+    }
+    FntPrint("abs_x %x\n", x);
+    if (!self->ext.et_801B365C.unk9B && (self->flags & FLAG_DEAD)) {
+        self->hitboxState = 0;
+        if (self->step < 16) {
+            func_us_801B1590(16);
+        }
+    }
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_80180708);
+        self->hitboxWidth = 8;
+        self->hitboxHeight = 0x10;
+        self->hitboxOffY = -8;
+        D_us_801CE56C = 0xA0;
+        self->zPriority = D_us_801CE56C;
+        self->animCurFrame = 0xB;
+        CreateEntityFromEntity(E_ID(UNK_34), self, self + 1);
+        CreateEntityFromEntity(E_ID(UNK_34), self, self + 2);
+        CreateEntityFromEntity(E_ID(UNK_35), self, self + 3);
+        CreateEntityFromEntity(E_ID(UNK_36), self, self + 4);
+        CreateEntityFromEntity(E_ID(UNK_37), self, self + 7);
+        CreateEntityFromEntity(E_ID(UNK_38), self, self + 9);
+        (self + 9)->params = 0;
+        CreateEntityFromEntity(E_ID(UNK_38), self, self + 8);
+        (self + 8)->params = 1;
+        primIndex = (s16)g_api.func_800EDB58(PRIM_GT4, 0x11);
+        if (primIndex != -1) {
+            prim = &g_PrimBuf[primIndex];
+            self->primIndex = primIndex;
+            self->flags |= FLAG_HAS_PRIMS;
+            prim->type = 1;
+            prim->drawMode = DRAW_HIDE;
+            self->ext.et_801B365C.unk80 = (OlroxPrim*)prim;
+            (self + 1)->ext.et_801B5470.unk8C = (OlroxPrim*)prim;
+            prim = prim->next;
+            prim->type = 1;
+            prim->drawMode = DRAW_HIDE;
+            self->ext.et_801B365C.unk84 = (OlroxPrim*)prim;
+            (self + 2)->ext.et_801B5470.unk8C = (OlroxPrim*)prim;
+            prim = prim->next;
+            self->ext.et_801B365C.prim = prim;
+            for (i = 0; i < 14; i++) {
+                prim->drawMode = DRAW_HIDE;
+                prim = prim->next;
+            }
+            self->ext.et_801B365C.unk9C = prim;
+            prim->drawMode = DRAW_HIDE;
+        } else {
+            self->step = 0;
+            return;
+        }
+        CreateEntityFromEntity(E_ID(UNK_3B), self, self + 5);
+        (self + 5)->ext.et_801B5470.unk8C = self->ext.et_801B365C.unk80;
+        CreateEntityFromEntity(E_ID(UNK_3B), self, self + 6);
+        (self + 6)->ext.et_801B5470.unk8C = self->ext.et_801B365C.unk84;
+        entity = self;
+        for (i = 0; i < 7;) {
+            i++;
+            entity->nextPart = entity + 1;
+            entity->parent = self + 3;
+            entity++;
+        }
+        entity->nextPart = self;
+        entity->parent = self + 3;
+        part = self->ext.et_801B365C.unk80;
+        (self + 3)->parent = NULL;
+        part->unk18 = self->ext.et_801B365C.unk84;
+        part->unk0C = -0x200;
+        part->unk10 = 0x300;
+        part = self->ext.et_801B365C.unk84;
+        part->unk18 = self->ext.et_801B365C.unk80;
+        part->unk0C = -0x380;
+        part->unk10 = 0x100;
+        self->ext.et_801B365C.unk88 = 1;
+        self->step = 1;
+        // fallthrough
+    case 1:
+        switch (self->step_s) {
+        case 0:
+            D_us_801CE56C = 0xD0;
+            self->zPriority = D_us_801CE56C;
+            func_us_801B21F0();
+            self->step_s++;
+            break;
+        case 1:
+            D_us_801CE56C = 0xA0;
+            (self + 2)->posX.i.hi = -g_Tilemap.scrollX.i.hi;
+            (self + 2)->posY.i.hi = -0x20 - g_Tilemap.scrollY.i.hi;
+            self->zPriority = D_us_801CE56C;
+            func_us_801B21F0();
+            self->step_s++;
+            break;
+        case 2:
+            if (!D_us_801CE5B0) {
+                entity = self;
+                for (i = 0; i < 8; i++, entity++) {
+                    entity->flags |= FLAG_POS_CAMERA_LOCKED;
+                }
+                self->facingLeft = self->params;
+                (self + 2)->posX.i.hi = self->posX.i.hi;
+                (self + 2)->posY.i.hi = self->posY.i.hi;
+                func_us_801B21F0();
+                self->ext.et_801B365C.unk94 = 0x20;
+                func_us_801B1590(0xC);
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (!--self->ext.et_801B365C.unk94) {
+            func_us_801B1590(0xA);
+        }
+        func_us_801B21F0();
+        break;
+    case 10:
+        func_us_801B21F0();
+        x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+        distX = self->posX.i.hi - PLAYER.posX.i.hi;
+        distY = self->posY.i.hi - PLAYER.posY.i.hi;
+        side = distX <= 0;
+        side2 = side;
+        if (self->facingLeft) {
+            x = 0x200 - x;
+        }
+        if (self->ext.et_801B365C.unk98) {
+            self->ext.et_801B365C.unk98 = 0;
+            if (abs(distX) < 0x80) {
+                if (x < 0x180) {
+                    func_us_801B1590(4);
+                } else {
+                    func_us_801B1590(3);
+                }
+            } else if (self->facingLeft == side) {
+                if (x > 0xD0) {
+                    func_us_801B1590(3);
+                } else {
+                    func_us_801B1590(4);
+                }
+            } else if (x < 0x100) {
+                func_us_801B1590(0x11);
+            } else {
+                func_us_801B1590(0xD);
+            }
+        } else {
+            self->ext.et_801B365C.unk98 = 1;
+            if (self->facingLeft != side2) {
+                func_us_801B1590(0xD);
+            } else if (abs(distX) < 0x60) {
+                if (distY > 0) {
+                    func_us_801B1590(0x12);
+                } else if (Random() & 1) {
+                    func_us_801B1590(6);
+                } else {
+                    func_us_801B1590(8);
+                }
+            } else if (distY > 0x40 || (Random() & 1)) {
+                func_us_801B1590(9);
+            } else {
+                func_us_801B1590(8);
+            }
+        }
+        break;
+    case 3:
+        if (!self->step_s) {
+            x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+            if (self->facingLeft) {
+                x = 0x200 - x;
+            }
+            if (x < 0xC0) {
+                func_us_801B1590(0xA);
+                break;
+            }
+            (self + 7)->step = 2;
+            (self + 4)->step = 3;
+            (self + 3)->step = 1;
+            self->ext.et_801B365C.unk8A = 0;
+            self->step_s++;
+        }
+        x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+        if (self->facingLeft) {
+            x = 0x200 - x;
+        }
+        if (x < 0x180 && ((self + 3)->hitFlags & 3) > 1) {
+            func_us_801B1590(0xE);
+        }
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        func_us_801B1864(part);
+        part = part->unk18;
+        func_us_801B17BC(part);
+        func_us_801B21F0();
+        y = func_us_801B2178(part);
+        other = part->unk18;
+        if (part->priority && part->unk14 > other->unk14) {
+            g_api.PlaySfx(SFX_STOMP_HARD_B);
+            self->ext.et_801B365C.unk8A++;
+            part->step = 0;
+            part->unk20.i.hi += y;
+            other->step = 0;
+            x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+            if (self->facingLeft) {
+                x = 0x200 - x;
+            }
+            if (x < 0xC0 || self->ext.et_801B365C.unk8A >= 2) {
+                func_us_801B1590(0xA);
+            } else {
+                self->ext.et_801B365C.unk88 ^= 1;
+            }
+        }
+        break;
+    case 4:
+        if (!self->step_s) {
+            x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+            if (self->facingLeft) {
+                x = 0x200 - x;
+            }
+            if (x > 0x180) {
+                func_us_801B1590(0xA);
+                break;
+            }
+            (self + 7)->step = 2;
+            (self + 4)->step = 3;
+            (self + 3)->step = 1;
+            self->ext.et_801B365C.unk8A = 0;
+            self->step_s++;
+        }
+        x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+        if (self->facingLeft) {
+            x = 0x200 - x;
+        }
+        if (x < 0x180 && ((self + 3)->hitFlags & 3) > 1) {
+            func_us_801B1590(0xE);
+        }
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        func_us_801B19FC(part);
+        part = part->unk18;
+        func_us_801B1950(part);
+        func_us_801B21F0();
+        y = func_us_801B2178(part);
+        other = part->unk18;
+        if (part->priority && part->unk14 < other->unk14) {
+            g_api.PlaySfx(SFX_STOMP_HARD_B);
+            self->ext.et_801B365C.unk8A++;
+            part->step = 0;
+            part->unk20.i.hi += y;
+            other->step = 0;
+            x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+            if (self->facingLeft) {
+                x = 0x200 - x;
+            }
+            if (x > 0x180 || self->ext.et_801B365C.unk8A >= 2) {
+                func_us_801B1590(0xA);
+            } else {
+                self->ext.et_801B365C.unk88 ^= 1;
+            }
+        }
+        break;
+    case 17:
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        other = part->unk18;
+        switch (self->step_s) {
+        case 0:
+            part = self->ext.et_801B365C.unk80;
+            other = part->unk18;
+            flag = part->unk14 <= other->unk14;
+            self->ext.et_801B365C.unk88 = flag;
+            func_us_801B21F0();
+            self->step_s++;
+            // fallthrough
+        case 1:
+            func_us_801B21F0();
+            if (func_us_801B1B30(part)) {
+                part->step = 0;
+                other->step = 0;
+                self->velocityX = FIX(4);
+                if (self->facingLeft) {
+                    self->velocityX = FIX(-4);
+                }
+                self->velocityY = FIX(-3);
+                (self + 4)->step = 8;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            self->posX.val += self->velocityX;
+            self->posY.val += self->velocityY;
+            self->velocityY += 0x2800;
+            func_us_801B171C(other, -0x300, -0x180, 0x28);
+            func_us_801B171C(part, -0x280, 0x180, 0x28);
+            func_us_801B24CC();
+            y = func_us_801B2178(part);
+            if (part->priority) {
+                g_api.PlaySfx(SFX_START_SLAM_B);
+                part->unk20.i.hi += y;
+                func_us_801B21F0();
+                (self + 4)->step = 3;
+                self->step_s++;
+                func_us_801B1590(3);
+            }
+            break;
+        }
+        break;
+    case 6:
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        other = part->unk18;
+        func_us_801B21F0();
+        if ((self + 7)->ext.et_801B6CA4.unk9A) {
+            func_us_801B1590(0xA);
+            break;
+        }
+        switch (self->step_s) {
+        case 0:
+            part = self->ext.et_801B365C.unk80;
+            other = part->unk18;
+            self->ext.et_801B365C.unk88 = other->unk14 < part->unk14;
+            (self + 7)->step = 3;
+            self->ext.et_801B365C.unk89 = 2;
+            (self + 3)->step = 6;
+            self->step_s++;
+            break;
+        case 1:
+            if (func_us_801B1C60(part) && (self + 7)->step == 1) {
+                (self + 7)->step = 4;
+                part->step = 0;
+                other->step = 0;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            if (func_us_801B1CE0(part) && (self + 7)->step == 1) {
+                (self + 7)->step = 4;
+                part->step = 0;
+                other->step = 0;
+                self->step_s++;
+            }
+            break;
+        case 3:
+            (self + 7)->step = 2;
+            (self + 3)->step = 1;
+            self->ext.et_801B365C.unk89 = 0;
+            func_us_801B1590(0xA);
+            break;
+        }
+        break;
+    case 18:
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        other = part->unk18;
+        entity = self + 7;
+        switch (self->step_s) {
+        case 0:
+            part = self->ext.et_801B365C.unk80;
+            other = part->unk18;
+            flag = other->unk14 >= part->unk14;
+            self->ext.et_801B365C.unk88 = flag;
+            func_us_801B21F0();
+            entity->step = 0xB;
+            self->ext.et_801B365C.unk89 = 2;
+            (self + 3)->step = 0xA;
+            self->step_s++;
+            break;
+        case 1:
+            func_us_801B21F0();
+            if (entity->ext.et_801B6CA4.unk9A) {
+                func_us_801B1590(0xA);
+                break;
+            }
+            if (func_us_801B1DDC(part) && entity->step == 1) {
+                entity->step = 0xC;
+                (self + 4)->step = 6;
+                part->step = 0;
+                other->step = 0;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            func_us_801B21F0();
+            if (entity->ext.et_801B6CA4.unk9A) {
+                func_us_801B1590(0xA);
+                break;
+            }
+            if (func_us_801B1E5C(part)) {
+                self->ext.et_801B365C.unk89 = 3;
+                part->step = 0;
+                other->step = 0;
+                self->velocityX = FIX(-1);
+                if (self->facingLeft) {
+                    self->velocityX = FIX(1);
+                }
+                x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+                if (self->facingLeft) {
+                    x = 0x200 - x;
+                }
+                if (x < 0x100) {
+                    self->velocityX /= 2;
+                }
+                if (x < 0xC0) {
+                    self->velocityX = 0;
+                }
+                self->velocityY = FIX(-6);
+                self->step_s++;
+            }
+            break;
+        case 3:
+            self->posX.val += self->velocityX;
+            self->posY.val += self->velocityY;
+            self->velocityY += 0x2800;
+            func_us_801B24CC();
+            func_us_801B163C(&self->ext.et_801B365C.unk90, -0x100, 0x30);
+            func_us_801B171C(part, -0x80, 0x100, 0x10);
+            func_us_801B171C(other, -0x280, 0x280, 0x10);
+            if (self->velocityY > FIX(-1)) {
+                (self + 4)->step = 6;
+                self->ext.et_801B365C.unk88 ^= 1;
+                self->step_s++;
+            }
+            if ((self + 3)->rotate < 0x80) {
+                (self + 3)->rotate += 8;
+            }
+            break;
+        case 4:
+            self->posX.val += self->velocityX;
+            self->posY.val += self->velocityY;
+            self->velocityY += 0x2800;
+            func_us_801B163C(&self->ext.et_801B365C.unk90, 0x100, 0x20);
+            func_us_801B171C(part, -0x180, -0x100, 0x18);
+            func_us_801B171C(other, -0x340, 0x2C0, 0x18);
+            entity->step = 0xD;
+            func_us_801B24CC();
+            y = func_us_801B2178(part);
+            if (part->priority) {
+                g_api.ShakeCamera(1);
+                g_api.PlaySfx(SFX_START_SLAM_B);
+                entity->step = 0xE;
+                part->unk20.i.hi += y;
+                self->ext.et_801B365C.unk89 = 0;
+                (self + 4)->step = 3;
+                self->step_s++;
+            }
+            if ((self + 3)->rotate > -0x200) {
+                (self + 3)->rotate -= 0x40;
+            }
+            break;
+        case 5:
+            if (func_us_801B1EDC(part)) {
+                part->step = 0;
+                other->step = 0;
+                self->step_s++;
+            }
+            func_us_801B21F0();
+            if ((self + 3)->rotate > 0) {
+                (self + 3)->rotate -= 0x100;
+            } else {
+                (self + 3)->rotate = 0;
+            }
+            break;
+        case 6:
+            entity->step = 2;
+            self->ext.et_801B365C.unk89 = 0;
+            (self + 3)->step = 1;
+            func_us_801B1590(0xA);
+            break;
+        }
+        break;
+    case 8:
+        func_us_801B21F0();
+        switch (self->step_s) {
+        case 0:
+            (self + 7)->step = 6;
+            i = (self + 3)->hitPoints /
+                (g_api.enemyDefs[ENEMY_OLROX_UNK_38].hitPoints / 4 + 1);
+            (self + 3)->step = 2;
+            self->ext.et_801B365C.unkA8 = 0;
+            self->ext.et_801B365C.unkA9 = 0;
+            self->step_s++;
+            (self + 3)->ext.et_801B551C.unkA8 = self->ext.et_801B365C.unkA8;
+            self->ext.et_801B365C.unkAA = 3 - i;
+            break;
+        case 1:
+            func_us_801B163C(
+                &self->ext.et_801B365C.unk90,
+                D_us_801811CC[self->ext.et_801B365C.unkA8][0], 0x10);
+            if (self->ext.et_801B365C.unkA9) {
+                self->step_s++;
+            }
+            break;
+        case 2:
+            func_us_801B163C(
+                &self->ext.et_801B365C.unk90,
+                D_us_801811CC[self->ext.et_801B365C.unkA8][1], 0x10);
+            self->ext.et_801B365C.unk89 = 0;
+            if (!self->ext.et_801B365C.unkA9) {
+                self->ext.et_801B365C.unkA8++;
+                x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+                if (self->facingLeft) {
+                    x = 0x200 - x;
+                }
+                if ((self->ext.et_801B365C.unkA8 & 1) && x < 0xF8) {
+                    self->ext.et_801B365C.unkA8 = 8;
+                }
+                if (self->ext.et_801B365C.unkA8 >
+                    self->ext.et_801B365C.unkAA) {
+                    self->step_s++;
+                } else {
+                    (self + 3)->step = 2;
+                    (self + 3)->ext.et_801B551C.unkA9 = 0;
+                    (self + 3)->ext.et_801B551C.unkA8 =
+                        self->ext.et_801B365C.unkA8;
+                    self->step_s--;
+                }
+            }
+            break;
+        case 3:
+            (self + 3)->step = 1;
+            (self + 7)->step = 2;
+            func_us_801B1590(0xA);
+            break;
+        }
+        break;
+    case 9:
+        func_us_801B21F0();
+        switch (self->step_s) {
+        case 0:
+            self->ext.et_801B365C.unkAC = 0;
+            i = (self + 3)->hitPoints /
+                (g_api.enemyDefs[ENEMY_OLROX_UNK_38].hitPoints / 4 + 1);
+            (self + 7)->step = 6;
+            (self + 3)->step = 4;
+            (self + 3)->step_s = 0;
+            (self + 3)->ext.et_801B365C.unkAC = 0;
+            self->ext.et_801B365C.unkAD = 3 - i;
+            self->step_s++;
+            (self + 3)->ext.et_801B551C.unkAD = self->ext.et_801B365C.unkAD;
+            break;
+        case 1:
+            if (self->ext.et_801B365C.unkAC) {
+                self->step_s++;
+            }
+            break;
+        case 2:
+            if (!self->ext.et_801B365C.unkAC) {
+                self->step_s++;
+            }
+            break;
+        case 3:
+            (self + 3)->step = 1;
+            (self + 7)->step = 2;
+            func_us_801B1590(0xA);
+            break;
+        }
+        break;
+    case 12:
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        other = part->unk18;
+        func_us_801B21F0();
+        switch (self->step_s) {
+        case 0:
+            (self + 7)->step = 7;
+            self->step_s++;
+            break;
+        case 1:
+            func_us_801B1F5C(part);
+            func_us_801B21F0();
+            y = func_us_801B2178(other);
+            if (other->priority) {
+                g_api.PlaySfx(SFX_STOMP_HARD_B);
+                other->unk20.i.hi += y;
+                part->step = 0;
+                other->step = 0;
+                (self + 3)->step = 5;
+                self->ext.et_801B365C.unk99 = 1;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            func_us_801B163C(&self->ext.et_801B365C.unk90, -0x100, 0x10);
+            if (!self->ext.et_801B365C.unk99) {
+                self->step_s++;
+            }
+            break;
+        case 3:
+            (self + 3)->step = 1;
+            (self + 7)->step = 2;
+            func_us_801B1590(0xA);
+            break;
+        }
+        break;
+    case 13:
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        other = part->unk18;
+        func_us_801B21F0();
+        switch (self->step_s) {
+        case 0:
+            (self + 7)->step = 8;
+            (self + 4)->step = 4;
+            self->step_s++;
+            break;
+        case 1:
+            i = func_us_801B163C(&self->ext.et_801B365C.unk90, -0x100, 0x30);
+            i += func_us_801B171C(part, -0x40, 0x40, 0x20);
+            i += func_us_801B171C(other, -0x100, 0x100, 0x20);
+            if (i == 3) {
+                if (self->facingLeft) {
+                    part->unk1C.i.hi -= 0x30;
+                } else {
+                    part->unk1C.i.hi += 0x30;
+                }
+                func_us_801B21F0();
+                self->facingLeft ^= 1;
+                self->step_s++;
+            }
+            break;
+        case 2:
+            (self + 7)->step = 2;
+            (self + 4)->step = 3;
+            func_us_801B1590(3);
+            break;
+        }
+        break;
+    case 14:
+        if (!self->step_s) {
+            x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+            if (self->facingLeft) {
+                x = 0x200 - x;
+            }
+            if (x > 0x180) {
+                func_us_801B1590(0xA);
+                break;
+            }
+            (self + 7)->step = 0xF;
+            (self + 4)->step = 9;
+            (self + 3)->step = 7;
+            self->ext.et_801B365C.unk8A = 0;
+            self->step_s++;
+        }
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        func_us_801B19FC(part);
+        part = part->unk18;
+        func_us_801B1950(part);
+        func_us_801B21F0();
+        y = func_us_801B2178(part);
+        other = part->unk18;
+        if (part->priority && part->unk14 < other->unk14) {
+            g_api.PlaySfx(SFX_STOMP_HARD_B);
+            self->ext.et_801B365C.unk8A++;
+            part->step = 0;
+            part->unk20.i.hi += y;
+            other->step = 0;
+            x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+            if (self->facingLeft) {
+                x = 0x200 - x;
+            }
+            if (x <= 0x180 && self->ext.et_801B365C.unk8A < 2) {
+                self->ext.et_801B365C.unk88 ^= 1;
+            } else {
+                self->ext.et_801B365C.unk8A = 0;
+                func_us_801B1590(0xA);
+                (self + 4)->step = 3;
+            }
+        }
+        break;
+    case 16:
+        func_us_801B21F0();
+        if (!self->ext.et_801B365C.unk88) {
+            part = self->ext.et_801B365C.unk80;
+        } else {
+            part = self->ext.et_801B365C.unk84;
+        }
+        switch (self->step_s) {
+        case 0:
+            entity = self + 1;
+            for (i = 0; i < 9; i++, entity++) {
+                entity->flags |= FLAG_DEAD;
+            }
+            g_api.PlaySfx(SET_UNK_92);
+            g_api.PlaySfx(SFX_OLROX_MONSTER_PAIN);
+            (self + 3)->step = 5;
+            (self + 3)->step_s = 0;
+            (self + 4)->step_s = 0;
+            (self + 4)->step = 9;
+            currentMusicId = MU_DANCE_OF_PALES;
+            g_api.TimeAttackController(
+                TIMEATTACK_EVENT_OLROX_DEFEAT, TIMEATTACK_SET_RECORD);
+            self->ext.et_801B365C.unk9B = 0;
+            self->ext.et_801B365C.unk94 = 0x60;
+            g_api.PlaySfx(SFX_B07_STOMP);
+            self->step_s++;
+            break;
+        case 1:
+            func_us_801B1F5C(part);
+            func_us_801B21F0();
+            other = part->unk18;
+            y = func_us_801B2178(other);
+            if (other->priority) {
+                other->unk20.i.hi += y;
+                part->step = 0;
+                other->step = 0;
+                self->step_s++;
+            }
+            // fallthrough
+        case 2:
+            if (!(self->ext.et_801B365C.unk94 & 1)) {
+                if (!(self->ext.et_801B365C.unk94 & 7)) {
+                    g_api.PlaySfx(SFX_EXPLODE_B);
+                }
+                entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
+                if (entity) {
+                    prim = self->ext.et_801B365C.prim;
+                    count = Random() & 0xF;
+                    for (i = 0; i < count; i++) {
+                        prim = prim->next;
+                    }
+                    y = prim->y0;
+                    posX = prim->x0;
+                    if (Random() & 1) {
+                        CreateEntityFromCurrentEntity(
+                            E_ID(LASER_EXPLOSION), entity);
+                        entity->params = 1;
+                    } else {
+                        CreateEntityFromCurrentEntity(
+                            E_ID(INTENSE_EXPLOSION), entity);
+                    }
+                    entity->posX.i.hi = posX;
+                    entity->posY.i.hi = y;
+                    entity->params |= (D_us_801CE56C + 0x10) << 8;
+                }
+                func_801CDC80(&self->ext.et_801B365C.unk90,
+                              self->ext.et_801B365C.unk90 + 0x18, 0x18);
+            } else {
+                func_801CDC80(&self->ext.et_801B365C.unk90,
+                              self->ext.et_801B365C.unk90 - 0x18, 0x18);
+            }
+            if (!--self->ext.et_801B365C.unk94) {
+                self->step_s++;
+            }
+            break;
+        case 3:
+            (self + 3)->step = 8;
+            (self + 4)->step = 5;
+            (self + 7)->step = 0xA;
+            (self + 3)->step_s = 0;
+            (self + 4)->step_s = 0;
+            (self + 7)->step_s = 0;
+            (self + 9)->step_s = 0;
+            (self + 9)->step = 3;
+            (self + 8)->step_s = 0;
+            (self + 8)->step = 3;
+            entity = self + 10;
+            DestroyEntity(entity);
+            CreateEntityFromEntity(E_ID(UNK_3C), self, entity);
+            prim = self->ext.et_801B365C.unk9C;
+            entity->facingLeft = self->facingLeft;
+            func_us_801B13A8(prim);
+            g_api.func_800EB758(
+                self->posX.i.hi, self->posY.i.hi, self, self->drawFlags,
+                (POLY_GT4*)prim, self->facingLeft);
+            prim->tpage = 0x14;
+            prim->clut = 0x20B;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_UNK02;
+            self->step_s++;
+            break;
+        case 4:
+            prim = self->ext.et_801B365C.unk9C;
+            self->palette = PAL_BREAKABLE;
+            self->unk5A = 0x54;
+            prim->drawMode = DRAW_HIDE;
+            self->ext.et_801B365C.unk9B = 1;
+            g_api.PlaySfx(SFX_OLROX_TRANSFORM);
+            self->step_s++;
+            break;
+        case 5:
+            self->palette = PAL_BREAKABLE;
+            self->unk5A = 0x54;
+            if (!(g_Timer & 0x1F)) {
+                g_api.PlaySfx(SFX_OLROX_TRANSFORM);
+            }
+            if (self->ext.et_801B365C.unk9B == 2) {
+                x = g_Tilemap.scrollX.i.hi + self->posX.i.hi;
+                if (self->facingLeft) {
+                    x = 0x200 - x;
+                }
+                if (x > 0x80) {
+                    (self + 4)->step = 3;
+                    self->ext.et_801B365C.unk8A = 0;
+                    self->step_s++;
+                } else {
+                    self->step_s = 7;
+                }
+            }
+            break;
+        case 6:
+            func_801CDC80(&(self + 3)->rotate, -0x100, 6);
+            (self + 3)->animCurFrame = 1;
+            func_us_801B163C(&self->ext.et_801B365C.unk90, 0x180, 8);
+            func_us_801B20F4(part);
+            part = part->unk18;
+            func_us_801B2044(part);
+            func_us_801B21F0();
+            y = func_us_801B2178(part);
+            other = part->unk18;
+            if (part->priority && part->unk14 > other->unk14) {
+                g_api.PlaySfx(SFX_STOMP_HARD_B);
+                self->ext.et_801B365C.unk8A++;
+                part->step = 0;
+                part->unk20.i.hi += y;
+                other->step = 0;
+                if (self->ext.et_801B365C.unk8A >= 2) {
+                    (self + 4)->step_s = 0;
+                    (self + 4)->step = 5;
+                    self->step_s++;
+                } else {
+                    self->ext.et_801B365C.unk88 ^= 1;
+                }
+            }
+            break;
+        case 7:
+            prim = self->ext.et_801B365C.unk9C;
+            self->ext.et_801B365C.unk9B = 3;
+            (self + 10)->posX.i.hi = self->posX.i.hi;
+            (self + 10)->posY.i.hi = self->posY.i.hi;
+            func_us_801B13A8(prim);
+            g_api.func_800EB758(
+                self->posX.i.hi, self->posY.i.hi, self, self->drawFlags,
+                (POLY_GT4*)prim, self->facingLeft);
+            prim->tpage = 0x15;
+            prim->clut = PAL_BREAKABLE;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_UNK02;
+            self->step_s++;
+            break;
+        case 8:
+            entity = self;
+            for (i = 0; i < 10; i++, entity++) {
+                DestroyEntity(entity);
+            }
+            return;
+        }
+        break;
+    }
+    part = self->ext.et_801B365C.unk80;
+    prim = func_us_801B2690(part, self->ext.et_801B365C.prim, 0);
+    prim = func_us_801B2690(part->unk18, prim, 1);
+    func_us_801B30AC(prim);
+    if (D_us_801CE5B0) {
+        prim = self->ext.et_801B365C.prim;
+        while (prim) {
+            prim->drawMode &= ~DRAW_UNK02;
+            prim = prim->next;
+        }
+    }
+    if (self->palette & PAL_FLAG(0)) {
+        prim = self->ext.et_801B365C.prim;
+        while (prim) {
+            prim->clut = self->palette & 0xFFF;
+            prim = prim->next;
+        }
+    }
+    if (self->ext.et_801B365C.unk9B) {
+        prim = self->ext.et_801B365C.prim;
+        while (prim) {
+            prim->tpage = 0x15;
+            prim->clut = PAL_BREAKABLE;
+            prim = prim->next;
+        }
+    }
+}
 
 void func_us_801B5470(Entity* self) {
     OlroxPrim* part;
