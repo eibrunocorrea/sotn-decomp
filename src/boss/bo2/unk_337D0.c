@@ -834,7 +834,101 @@ void func_us_801B503C(Entity* self) {
 
 #include "e_werewolf_after_image.h"
 
-INCLUDE_ASM("boss/bo2/nonmatchings/unk_337D0", func_us_801B52FC);
+extern EInit D_us_80180584;
+
+// Pillar of energy. The first one spawns two smaller ones on its sides
+void func_us_801B52FC(Entity* self) {
+    Primitive* prim;
+    Entity* entity;
+    s32 primIndex;
+    s32 i;
+    s32 temp;
+
+    switch (self->step) {
+    case 0:
+        InitializeEntity(D_us_80180584);
+        primIndex = g_api.AllocPrimitives(PRIM_GT4, 3);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        prim = &g_PrimBuf[primIndex];
+        self->primIndex = primIndex;
+        self->ext.prim = prim;
+        self->flags |= FLAG_HAS_PRIMS;
+        while (prim != NULL) {
+            prim->tpage = 0x16;
+            prim->clut = 0x211;
+            prim->u0 = prim->u2 = 0x80;
+            prim->u1 = prim->u3 = 0xA0;
+            prim->v0 = prim->v1 = 0;
+            prim->v2 = prim->v3 = 0;
+            if (!self->params) {
+                prim->x0 = prim->x2 = self->posX.i.hi - 0x18;
+                prim->x1 = prim->x3 = self->posX.i.hi + 0x18;
+            } else {
+                prim->x0 = prim->x2 = self->posX.i.hi - 0xC;
+                prim->x1 = prim->x3 = self->posX.i.hi + 0xC;
+            }
+            prim->y0 = prim->y1 = prim->y2 = prim->y3 = self->posY.i.hi;
+            prim->priority = self->zPriority;
+            prim->drawMode = DRAW_UNK02;
+            prim = prim->next;
+        }
+        if (!self->params) {
+            for (i = -1; i < 2; i += 2) {
+                entity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+                if (entity != NULL) {
+                    CreateEntityFromEntity(E_ID(UNK_1F), self, entity);
+                    entity->params = 1;
+                    entity->posX.i.hi += i * 0x24;
+                }
+            }
+        }
+        // fallthrough
+    case 1:
+        prim = self->ext.prim;
+        i = 4;
+        if (self->params) {
+            i = 2;
+        }
+        prim->y0 = prim->y1 -= i * 2;
+        prim->v2 = prim->v3 += i;
+        temp = prim->v2 - prim->v0;
+        if (temp >= 0x40) {
+            self->step++;
+        }
+        break;
+    case 2:
+        prim = self->ext.prim;
+        i = 4;
+        if (self->params) {
+            i = 2;
+        }
+        prim->y0 = prim->y1 += i;
+        prim->v2 = prim->v3 -= i / 2;
+        temp = prim->y2 - prim->y0;
+        if (temp <= 0) {
+            self->step++;
+        }
+        break;
+    case 3:
+        DestroyEntity(self);
+        break;
+    }
+
+    prim = self->ext.prim;
+    self->hitboxWidth = (abs(prim->x0 - prim->x1) - 8) / 2;
+    self->hitboxHeight = abs(prim->y0 - prim->y2) * 3 / 10;
+    self->hitboxOffY = -self->hitboxHeight + 0xE;
+    if (g_Timer & 1) {
+        prim->u0 = prim->u2 = 0x80;
+        prim->u1 = prim->u3 = 0xA0;
+    } else {
+        prim->u0 = prim->u2 = 0xA0;
+        prim->u1 = prim->u3 = 0x80;
+    }
+}
 
 extern EInit g_EInitInteractable;
 // Both tables already live in bo2's own raw .data blob (see
