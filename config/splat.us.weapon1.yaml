@@ -601,7 +601,6 @@ segments:
     subsegments:
       - [0xD6000, .data, w_init]
       - [0xD6040, .data, w_030]
-      - [0xD6040, data, w_030]
       - [0xD667C, .data, right_hand]
       - [0xD6680, .rodata, w_030]
       - [0xD66DC, c, w_030]
