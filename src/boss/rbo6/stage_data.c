@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "rbo6.h"
 
+// unreferenced
+u8 D_us_80181D34[] = {
+#include "gen/D_us_80181D34.h"
+};
+u8 D_us_80182078[] = {
+#include "gen/D_us_80182078.h"
+};
+u8 D_us_8018261C[] = {
+#include "gen/D_us_8018261C.h"
+};
+u8 D_us_80182FC8[] = {
+#include "gen/D_us_80182FC8.h"
+};
+u8 D_us_80183EC0[] = {
+#include "gen/D_us_80183EC0.h"
+};
+
 u8 D_801845B0[] = {
 #include "gen/D_801845B0.h"
 };

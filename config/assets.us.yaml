@@ -2857,6 +2857,16 @@ files:
           - [0x134, gfx_banks, us/graphics_banks]
           - [0x258, layout, entity_layouts]
           - [0x400, skip]
+          - [0x1460, rooms, rooms]
+          - [0x1484, skip]
+          - [0x1720, cutscene, cutscene_script_psx]
+          - [0x19E7, cutscene, cutscene_script_dracula_psx]
+          - [0x1D13, cutscene_events, cutscene_events]
+          - [0x1D34, cmpgfx, D_us_80181D34, 128, 128, 4]
+          - [0x2078, cmpgfx, D_us_80182078, 128, 128, 4]
+          - [0x261C, cmpgfx, D_us_8018261C, 128, 128, 4]
+          - [0x2FC8, cmpgfx, D_us_80182FC8, 128, 128, 4]
+          - [0x3EC0, cmpgfx, D_us_80183EC0, 128, 128, 4]
           - [0x45B0, cmpgfx, D_801845B0, 128, 128, 4]
           - [0x552C, cmpgfx, D_8018552C, 128, 128, 4]
           - [0x6364, cmpgfx, D_80186364, 128, 128, 4]
@@ -2883,8 +2893,8 @@ files:
           - [0x156E0, skip]
           - [0x16EE0, tiledef, rload]
           - [0x172F0, skip]
-
-          - [0x1B300, skip]
+          - [0x1B300, spriteset, unused_sprites]
+          - [0x1BA10, skip]
   - target: disks/us/BOSS/RBO7/RBO7.BIN
     asset_path: assets/boss/rbo7
     src_path: src/boss/rbo7
