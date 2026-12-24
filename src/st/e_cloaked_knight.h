@@ -32,6 +32,7 @@ static bool StepTowards(s16* val, s32 target, s32 step) {
 }
 
 extern EInit g_EInitCloakedKnight;
+extern EInit g_EInitCloakedKnightAura;
 
 void EntityCloakedKnight(Entity* self) {
     Entity* entity;
@@ -159,9 +160,11 @@ void EntityCloakedKnight(Entity* self) {
             if (StepTowards(&self->ext.cloakedKnight.unk9E, 0x80, 4) != 0) {
                 self->step_s += 1;
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_WEAPON_SWISH_A);
             }
+#endif
             entity = self + 2;
             entity->rotate += ROT(22.5);
             entity->rotate &= 0xFFF;
@@ -176,9 +179,11 @@ void EntityCloakedKnight(Entity* self) {
             if (abs(angle) < 0x20) {
                 self->ext.cloakedKnight.unk9E = 0;
             }
+#if VERSION >= VER_BETA_HD
             if (!(g_Timer & 7)) {
                 PlaySfxPositional(SFX_WEAPON_SWISH_A);
             }
+#endif
             if (StepTowards(&self->ext.cloakedKnight.unk9E, 0, 1) != 0) {
                 self->ext.cloakedKnight.timer = 32;
                 self->step_s++;
@@ -193,7 +198,9 @@ void EntityCloakedKnight(Entity* self) {
             angle = (self->rotate - 0x400) & 0xFFF;
             StepTowards(&entity->rotate, angle, 0xC0);
             if (!--self->ext.cloakedKnight.timer) {
+#if VERSION >= VER_BETA_HD
                 PlaySfxPositional(SFX_WEAPON_SCRAPE_ECHO);
+#endif
                 PlaySfxPositional(SFX_CLOAKED_KNIGHT_ATTACK);
                 self->step_s++;
             }
@@ -244,8 +251,12 @@ void EntityCloakedKnight(Entity* self) {
 
     case 6: // death
         self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_CLOAKED_KNIGHT_DEATH);
         PlaySfxPositional(SFX_FM_THUNDER_EXPLODE);
+#else
+        PlaySfxPositional(SFX_UNK_BETA_798);
+#endif
         entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
         if (entity != NULL) {
             CreateEntityFromEntity(E_EXPLOSION, self, entity);
@@ -297,9 +308,13 @@ void EntityCloakedKnightCloak(Entity* self) {
 
     switch (self->step) {
     case 0:
+#if VERSION < VER_BETA_HD
+        InitializeEntity(g_EInitCloakedKnightAura);
+#else
         InitializeEntity(g_EInitCloakedKnight);
         self->hitboxState = 0;
         self->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
+#endif
         self->drawFlags = ENTITY_ROTATE;
         // fallthrough
 
@@ -331,7 +346,11 @@ void EntityCloakedKnightAura(Entity* self) {
     Entity* parent;
 
     if (!self->step) {
+#if VERSION < VER_BETA_HD
+        InitializeEntity(g_EInitCloakedKnight);
+#else
         InitializeEntity(g_EInitCloakedKnightAura);
+#endif
         self->hitboxState = 0;
         self->flags |= FLAG_UNK_00200000 | FLAG_UNK_2000;
         self->animCurFrame = 1;
@@ -351,7 +370,7 @@ void EntityCloakedKnightAura(Entity* self) {
     }
     self->opacity -= 4;
     if (self->opacity < 32
-#if TARGET != TARGET_PSP
+#if TARGET != TARGET_PSP && VERSION >= VER_BETA_HD
         || parent->entityId != E_CLOAKED_KNIGHT
 #endif
     ) {
@@ -391,7 +410,9 @@ void EntityCloakedKnightSword(Entity* self) {
             CreateEntityFromCurrentEntity(E_CLOAKED_KNIGHT_SWORD, entity);
             entity->params = 1;
         } else {
+#if VERSION >= VER_BETA_HD
             self->flags |= FLAG_UNK_2000;
+#endif
             self->animCurFrame = 0;
             self->step = 8;
         }

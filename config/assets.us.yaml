@@ -2048,6 +2048,79 @@ files:
           - [0x2CFDC, tiledef, save]
           - [0x30FEC, skip]
   - target: disks/us/ST/TE4/TE4.BIN
+    asset_path: assets/st/te4
+    src_path: src/st/te4
+    splat_config_path: config/splat.us.stte4.yaml
+    segments:
+      - start: 0
+        vram: 0x80180000
+        assets:
+          - [0x2C, sprite_banks, sprite_banks]
+          - [0x90, paldef, palette_def]
+          - [0x150, skip]
+          - [0x160, layers, layers]
+          - [0x390, gfx_banks, graphics_banks]
+          - [0x5B0, layout, entity_layouts]
+          - [0x758, skip]
+          - [0x2584, rooms, rooms]
+          - [0x25F8, skip]
+          - [0x2908, cmpgfx, gfx_slogra_1, 128, 128, 4, 0x1C468]
+          - [0x33FC, cmpgfx, gfx_slogra_2, 128, 128, 4, 0x1C468]
+          - [0x3DE4, cmpgfx, gfx_slogra_3, 128, 128, 4, 0x1C468]
+          - [0x46A8, cmpgfx, gfx_gaibon_1, 128, 128, 4, 0x1C4C8]
+          - [0x5418, cmpgfx, gfx_gaibon_2, 128, 128, 4, 0x1C4C8]
+          - [0x5BD8, cmpgfx, gfx_ectoplasm, 128, 128, 4, 0x1C5C8]
+          - [0x6AD4, cmpgfx, gfx_cloche, 128, 128, 4, 0x1C728]
+          - [0x7628, cmpgfx, gfx_skull_lord_1, 128, 128, 4, 0x1C868]
+          - [0x8AA8, cmpgfx, gfx_skull_lord_2, 128, 128, 4, 0x1C868]
+          - [0x9E64, cmpgfx, gfx_lion_1, 128, 128, 4, 0x1C928]
+          - [0xAA18, cmpgfx, gfx_lion_2, 128, 128, 4, 0x1C928]
+          - [0xB668, cmpgfx, gfx_tinman_1, 128, 128, 4, 0x1C9E8]
+          - [0xBDE8, cmpgfx, gfx_tinman_2, 128, 128, 4, 0x1C9E8]
+          - [0xCD70, cmpgfx, gfx_akmodan_1, 128, 128, 4, 0x1CAA8]
+          - [0xDDFC, cmpgfx, gfx_akmodan_2, 128, 128, 4, 0x1CAA8]
+          - [0xE78C, cmpgfx, gfx_akmodan_3, 128, 128, 4, 0x1CAA8]
+          - [0xF1BC, cmpgfx, gfx_akmodan_4, 128, 128, 4, 0x1CAA8]
+          - [0xFED0, cmpgfx, gfx_akmodan_5, 128, 128, 4, 0x1CAA8]
+          - [0x1089C, cmpgfx, gfx_akmodan_6, 128, 128, 4, 0x1CAA8]
+          - [0x11118, cmpgfx, gfx_crusher, 128, 128, 4, 0x1CB68]
+          - [0x11BD0, cmpgfx, gfx_explosion, 128, 128, 4, 0x1CC68]
+          - [0x12B4C, cmpgfx, gfx_cloaked_knight, 128, 128, 4, 0x1CF28]
+          - [0x13414, cmpgfx, gfx_darkwing_bat_1, 128, 128, 4, 0x1CFC8]
+          - [0x14290, cmpgfx, gfx_darkwing_bat_2, 128, 128, 4, 0x1CFC8]
+          - [0x14D20, cmpgfx, gfx_darkwing_bat_3, 128, 128, 4, 0x1CFC8]
+          - [0x15684, cmpgfx, gfx_darkwing_bat_4, 128, 128, 4, 0x1CFC8]
+          - [0x16068, cmpgfx, gfx_darkwing_bat_5, 128, 128, 4, 0x1CFC8]
+          - [0x16ED4, cmpgfx, gfx_darkwing_bat_6, 128, 128, 4, 0x1CFC8]
+          - [0x17654, cmpgfx, gfx_darkwing_bat_7, 128, 128, 4, 0x1CFC8]
+          - [0x17E90, cmpgfx, gfx_fishhead, 128, 128, 4, 0x1D088]
+          - [0x18BD0, cmpgfx, gfx_karasuman_1, 128, 128, 4, 0x1D288]
+          - [0x19620, cmpgfx, gfx_karasuman_2, 128, 128, 4, 0x1D288]
+          - [0x1A19C, cmpgfx, gfx_karasuman_3, 128, 128, 4, 0x1D288]
+          - [0x1AD50, cmpgfx, gfx_karasuman_4, 128, 128, 4, 0x1D288]
+          - [0x1B68C, cmpgfx, gfx_imp, 128, 128, 4, 0x1D348]
+          - [0x1C468, palette, pal_slogra, 16] # 0x200
+          - [0x1C4C8, palette, pal_gaibon, 16] # 0x203
+          - [0x1C5C8, palette, pal_ectoplasm, 16] # 0x20B
+          - [0x1C728, palette, pal_cloche, 16] # 0x216
+          - [0x1C868, palette, pal_skull_lord, 16] # 0x220
+          - [0x1C928, palette, pal_lion, 16] # 0x226
+          - [0x1C9E8, palette, pal_tinman, 16] # 0x22C
+          - [0x1CAA8, palette, pal_akmodan, 16] # 0x23A
+          - [0x1CAC8, palette, pal_1CAC8, 16] # guessed: unused, no palette def refers to it
+          - [0x1CB68, palette, pal_crusher, 16] # 0x232
+          - [0x1CC68, palette, pal_puff, 16] # 0x2E0
+          - [0x1CE68, palette, pal_1CE68, 16] # guessed: unused, no palette def refers to it
+          - [0x1CF28, palette, pal_cloaked_knight, 16] # 0x23B
+          - [0x1CFC8, palette, pal_darkwing_bat, 16] # 0x240
+          - [0x1CFE8, palette, pal_1CFE8, 16] # guessed: unused, no palette def refers to it
+          - [0x1D088, palette, pal_fishhead, 16] # 0x248
+          - [0x1D288, palette, pal_karasuman, 16] # 0x258
+          - [0x1D348, palette, pal_imp, 16] # 0x25E
+          - [0x1D3A8, skip] # tile data
+          - [0x2F3B8, tiledef, load]
+          - [0x2F7C8, tiledef, save]
+          - [0x337D8, skip] # sprites
   - target: disks/us/ST/TE5/TE5.BIN
   - target: disks/us/BOSS/MAR/MAR.BIN
     asset_path: assets/boss/mar

@@ -19,7 +19,9 @@ void EntityBalloonPod(Entity* self) {
     s32 i;
 
     if ((self->flags & FLAG_DEAD) && !self->ext.balloonPod.deathStarted) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_EXPLODE_B);
+#endif
         if (self->params) {
             SetStep(5);
         } else {
@@ -83,10 +85,15 @@ void EntityBalloonPodSeed(Entity* self) {
     s16 angle;
 
     if (self->flags & FLAG_DEAD) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SMALL_FLAME_IGNITE);
+#endif
         self->pfnUpdate = EntityExplosion;
         self->step = 0;
         self->params = 0;
+#if VERSION < VER_BETA_HD
+        DestroyEntity(self);
+#endif
         return;
     }
 
