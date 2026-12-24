@@ -238,7 +238,9 @@ void EntitySpectralSword(Entity* self) {
             }
             self->drawFlags |= ENTITY_ROTATE;
             self->rotate = 0;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_STUTTER_EXPLODE_A);
+#endif
             self->step_s++;
             break;
         case 1:
@@ -253,7 +255,9 @@ void EntitySpectralSword(Entity* self) {
                 }
             }
             if (self->posY.i.hi > 0x160) {
+#if VERSION >= VER_BETA_HD
                 self->animCurFrame = 0;
+#endif
                 self->step_s++;
             }
             break;
@@ -316,11 +320,19 @@ void EntitySpectralSword(Entity* self) {
             }
         }
         if (!(self->flags & 0xF)) {
+#if VERSION < VER_BETA_HD
+            if (g_Timer & 1) {
+                self->palette = 0x21F;
+            } else {
+                self->palette = 0x220;
+            }
+#else
             if (g_Timer & 1) {
                 self->palette = 0x215;
             } else {
                 self->palette = 0x216;
             }
+#endif
         }
         if (!(g_Timer & 0xF)) {
             other = AllocEntity(&g_Entities[224], &g_Entities[256]);
@@ -428,7 +440,7 @@ void EntitySpectralSwordSpear(Entity* self) {
             // sure.
             otherIdx = self->params & 0xFF;
             otherIdx = (otherIdx * 4) / 6;
-#if VERSION == VER_US
+#if VERSION == VER_US || VERSION < VER_BETA_HD
             other = self - (self->params & 0xFF) + (otherIdx + 6);
 #else
             other = self - (self->params & 0xFF) + otherIdx + 6;
@@ -458,7 +470,11 @@ void EntitySpectralSwordSpear(Entity* self) {
                 self->velocityX = rcos(angle) << 7;
                 self->velocityY = rsin(angle) << 7;
                 self->ext.spectralSwordRdai.timer = 0x30;
+#if VERSION < VER_BETA_HD
+                g_api.PlaySfx(SFX_WEAPON_SWISH_A);
+#else
                 PlaySfxPositional(SFX_WEAPON_SWISH_A);
+#endif
                 self->step_s++;
             }
             break;
@@ -489,7 +505,9 @@ void EntitySpectralSwordSpear(Entity* self) {
             other = self - 1 - (self->params & 0xFF);
             other->ext.spectralSwordRdai.spearsAlive -= 1;
             self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_QUICK_STUTTER_EXPLODE_B);
+#endif
             self->step_s++;
             /* fallthrough */
         case 1:
@@ -622,8 +640,12 @@ void EntitySpectralSwordShield(Entity* self) {
             other = self - 7 - self->params;
             other->ext.spectralSwordRdai.shieldsAlive -= 1;
             self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_METAL_CLANG_C);
+#endif
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_QUICK_STUTTER_EXPLODE_B);
+#endif
             self->step_s += 1;
             /* fallthrough */
         case 1:

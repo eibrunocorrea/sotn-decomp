@@ -28,7 +28,9 @@ enum SpectralSwordMoveSubsteps {
 };
 
 enum SpectralSwordAttackSubsteps {
+#if VERSION >= VER_BETA_HD
     SPECTRAL_SWORD_ATTACK_INIT,
+#endif
     SPECTRAL_SWORD_ATTACK_SPIN,
     SPECTRAL_SWORD_ATTACK_FACE_RIGHT,
     SPECTRAL_SWORD_ATTACK_DELAY,
@@ -121,13 +123,17 @@ void EntitySpectralSword(Entity* self) {
         for (count = 0; count < 12; count++, entity++) {
             CreateEntityFromEntity(E_SPECTRAL_SWORD_WEAPON, self, entity);
             entity->params = 0;
+#if VERSION >= VER_BETA_HD
             entity->ext.spectralSword.poltergeist = self;
+#endif
         }
         // Large swords
         for (count = 0; count < 4; count++, entity++) {
             CreateEntityFromEntity(E_SPECTRAL_SWORD_WEAPON, self, entity);
             entity->params = 1;
+#if VERSION >= VER_BETA_HD
             entity->ext.spectralSword.poltergeist = self;
+#endif
         }
         self->step = SPECTRAL_SWORD_READY;
         self->ext.spectralSword.hasWeapons = false;
@@ -207,9 +213,11 @@ void EntitySpectralSword(Entity* self) {
             self->ext.spectralSword.rotateTarget = tempVar;
             // Attack timer
             self->ext.spectralSword.timer = 128;
+#if VERSION >= VER_BETA_HD
             if (self->ext.spectralSword.weaponCount) {
                 PlaySfxPositional(SFX_PSWORD_TWIRL);
             }
+#endif
             self->step_s++;
             // fallthrough
         case SPECTRAL_SWORD_MOVE_SPIN:
@@ -250,12 +258,14 @@ void EntitySpectralSword(Entity* self) {
         break;
     case SPECTRAL_SWORD_ATTACK:
         switch (self->step_s) {
+#if VERSION >= VER_BETA_HD
         case SPECTRAL_SWORD_ATTACK_INIT:
             if (self->ext.spectralSword.weaponCount) {
                 PlaySfxPositional(SFX_PSWORD_TWIRL_ATTACK);
             }
             self->step_s++;
             // fallthrough
+#endif
         case SPECTRAL_SWORD_ATTACK_SPIN:
             if (StepTowards(&self->ext.spectralSword.rotate, ROT(11.25), 2)) {
                 self->step_s++;
@@ -269,9 +279,11 @@ void EntitySpectralSword(Entity* self) {
             break;
         case SPECTRAL_SWORD_ATTACK_DELAY:
             if (!--self->ext.spectralSword.timer) {
+#if VERSION >= VER_BETA_HD
                 if (self->ext.spectralSword.weaponCount) {
                     PlaySfxPositional(SFX_WEAPON_SCRAPE_ECHO);
                 }
+#endif
                 self->step_s++;
             }
             break;
@@ -399,7 +411,11 @@ void EntitySpectralSword(Entity* self) {
             entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
             if (entity != NULL) {
                 CreateEntityFromEntity(E_SPECTRAL_SWORD_AURA, self, entity);
+#if VERSION < VER_BETA_HD
+                entity->ext.et_801CEB08.parent = self;
+#else
                 entity->ext.spectralSword.poltergeist = self;
+#endif
             }
         }
     }
@@ -418,7 +434,11 @@ void EntitySpectralSwordAura(Entity* self) {
         self->scaleX = self->scaleY = 256;
         self->opacity = 128;
     }
+#if VERSION < VER_BETA_HD
+    poltergeist = self->ext.et_801CEB08.parent;
+#else
     poltergeist = self->ext.spectralSword.poltergeist;
+#endif
     self->posX.val = poltergeist->posX.val;
     self->posY.val = poltergeist->posY.val;
     self->scaleX += 6;
@@ -497,9 +517,11 @@ void EntitySpectralSwordWeapon(Entity* self) {
         switch (self->step_s) {
         case SPECTRAL_WEAPON_DEATH_INIT:
             self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
             entity = self->ext.spectralSword.poltergeist;
             // decrement child count
             entity->ext.spectralSword.weaponCount--;
+#endif
             self->step_s++;
             // fallthrough
         case SPECTRAL_WEAPON_DEATH_MOVE:

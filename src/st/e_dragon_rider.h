@@ -83,7 +83,9 @@ void EntityDragonRider(Entity* self) {
         yVar = self->posY.i.hi + 12;
         g_api.CheckCollision(xVar, yVar, &sp2C, 0);
         if (sp2C.effects & EFFECT_SOLID) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_EXPLODE_F);
+#endif
             self->posY.i.hi += sp2C.unk18;
             self->velocityY = FIX(-2.75);
             self->ext.orob.gravity = 0;
@@ -119,7 +121,9 @@ void EntityDragonRider(Entity* self) {
         }
         break;
     case DRAGON_DEAD:
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SKELETON_DEATH_A);
+#endif
         other = self + 1;
         for (i = 0; i < 24; i++, other++) {
             other->flags |= FLAG_DEAD;

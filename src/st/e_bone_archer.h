@@ -25,7 +25,11 @@ static u8 anim4[] = {
     3,  17, 32, 16, 8, 9,  12, 10, 7, 5,  4, 4,  4, 3,  16, 2,  -1, 0,
 };
 static u8 anim5[] = {
+#if VERSION < VER_BETA_HD
+    32, 18, 28, 19, 1,  20, 1,  21, 1, 20, 1, 21, 1, 20, 2,
+#else
     12, 10, 32, 18, 28, 19, 1,  20, 1, 21, 1, 20, 1, 21, 1, 20, 2,
+#endif
     21, 2,  20, 3,  21, 16, 20, 16, 1, 1,  2, 1,  3, 1,  4, 16, 5,
     28, 6,  1,  7,  1,  8,  1,  7,  1, 8,  1, 7,  2, 8,  2, 7,  3,
     8,  32, 7,  8,  9,  12, 10, 7,  5, 4,  4, 4,  3, 16, 2, -1, 0,
@@ -235,6 +239,7 @@ void EntityBoneArcher(Entity* self) {
             tempVar = self->step - 7;
             var_s2 = &D_us_80182CD4[tempVar];
             anim = var_s2->animation;
+#if VERSION >= VER_BETA_HD
             unused = var_s2->frameA;
             switch (self->step) {
             case 7:
@@ -261,6 +266,7 @@ void EntityBoneArcher(Entity* self) {
                 }
                 break;
             }
+#endif
             if (!AnimateEntity(anim, self)) {
                 self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
                 self->ext.boneArcher.unk84 = 0x40;
@@ -342,8 +348,10 @@ void EntityBoneArcher(Entity* self) {
         }
         break;
 
+#if VERSION >= VER_BETA_HD
     case 0xFF:
 #include "pad2_anim_debug.h"
+#endif
     }
     tempVar = self->animCurFrame;
     if ((tempVar > 10 && tempVar < 15) || tempVar > 32) {

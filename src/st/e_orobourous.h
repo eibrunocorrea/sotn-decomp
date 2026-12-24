@@ -99,7 +99,9 @@ void EntityOrobourous(Entity* self) {
         yVar = self->posY.i.hi + 12;
         g_api.CheckCollision(xVar, yVar, &sp3C, 0);
         if (sp3C.effects & EFFECT_SOLID) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_START_SLAM_B);
+#endif
             self->posY.i.hi += sp3C.unk18;
             self->velocityY = FIX(-3.0);
             self->ext.orob.gravity = 0;
@@ -149,12 +151,20 @@ void EntityOrobourous(Entity* self) {
         self->hitboxState = 0;
         self->ext.orob.rest_time = 0x800;
         self->ext.orob.stepTimer = 0x10;
+#if VERSION < VER_BETA_HD
+        other = AllocEntity(&g_Entities[16], &g_Entities[32]);
+#else
         other = AllocEntity(&g_Entities[32], &g_Entities[47]);
+#endif
         if (other != NULL) {
             DestroyEntity(other);
             // Normally we would put in an E_WHATEVER for this, but
             // in RNO3 0x43 is the jewel sword door which makes no sense
+#if VERSION < VER_BETA_HD
+            other->entityId = 0x20;
+#else
             other->entityId = 0x43;
+#endif
             other->step = 1;
             other->pfnUpdate = EntityOrobHolyAttacker;
             other->ext.orob.parent = self;
@@ -230,17 +240,25 @@ void EntityOrobourous(Entity* self) {
             break;
         }
         if (self->posY.i.hi < -0x200) {
+#if VERSION < VER_BETA_HD
+            other = self;
+#else
             other = self + 1;
+#endif
             for (i = 0; i < 24; i++, other++) {
                 DestroyEntity(other);
             }
+#if VERSION >= VER_BETA_HD
             PreventEntityFromRespawning(self);
             DestroyEntity(self);
+#endif
             return;
         }
         break;
     case OROB_DEAD:
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_SKELETON_DEATH_A);
+#endif
         other = self + 1;
         for (i = 0; i < 25; i++, other++) {
             other->flags |= FLAG_DEAD;
@@ -379,7 +397,9 @@ void EntityOrobRider(Entity* self) {
     Entity* other;
 
     if (self->flags & FLAG_DEAD) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_EXPLODE_B);
+#endif
         other = AllocEntity(&g_Entities[224], &g_Entities[256]);
         if (other != NULL) {
             CreateEntityFromEntity(E_EXPLOSION, self, other);
@@ -452,7 +472,11 @@ void EntityOrobHolyAttacker(Entity* self) {
     case 1:
         self->hitboxState = 2;
         self->attack = 48;
+#if VERSION < VER_BETA_HD
+        self->attackElement = ELEMENT_FIRE;
+#else
         self->attackElement = ELEMENT_HOLY;
+#endif
         self->hitboxWidth = 8;
         self->hitboxHeight = 8;
         self->nFramesInvincibility = 16;

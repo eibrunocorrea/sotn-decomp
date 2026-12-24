@@ -102,7 +102,7 @@ void EntityValhallaKnight(Entity* self) {
         } else {
             posX = posX - self->ext.valhallaKnight.unk84;
         }
-#if defined(STAGE_IS_ARE) || defined(STAGE_IS_RNZ1)
+#if defined(STAGE_IS_ARE) || defined(STAGE_IS_RNZ1) || VERSION < VER_BETA_HD
         if (posX > 0x70) {
 #else
         if (posX > 0x60) {
@@ -167,7 +167,7 @@ void EntityValhallaKnight(Entity* self) {
             } else {
                 posX = posX - self->ext.valhallaKnight.unk84;
             }
-#if defined(STAGE_IS_ARE) || defined(STAGE_IS_RNZ1)
+#if defined(STAGE_IS_ARE) || defined(STAGE_IS_RNZ1) || VERSION < VER_BETA_HD
             if (posX > 0x70) {
 #else
             if (posX > 0x60) {
@@ -246,7 +246,11 @@ void EntityValhallaKnight(Entity* self) {
                 part->velocityY = self->velocityY;
             }
         }
+#if VERSION < VER_BETA_HD
+        g_api.PlaySfx(SFX_FIREBALL_SHOT_C);
+#else
         g_api.PlaySfx(SFX_EXPLODE_A);
+#endif
         DestroyEntity(self);
         return;
 

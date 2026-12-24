@@ -61,11 +61,18 @@ void EntityWingedGuard(Entity* self) {
         } else {
             self->velocityX = FIX(-1.0);
         }
+#if VERSION < VER_BETA_HD
+        break;
+#endif
         // fallthrough
     case WINGED_GUARD_PARTS_MOVE:
         AnimateEntity(anim_move, self);
         if (!self->poseTimer && self->pose == 2) {
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_HARPY_WING_FLAP);
+#else
             PlaySfxPositional(SFX_WING_FLAP_A);
+#endif
         }
         MoveEntity();
         self->velocityY = (rsin(self->rotate) << 14) >> 12;

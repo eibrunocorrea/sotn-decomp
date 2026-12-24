@@ -52,7 +52,11 @@ static s16 interval_x[] = {
     -4, 0, 4, -4, -4, 4, -6, 0, 6, 0,
 };
 static s16 interval_y[] = {-16, -8, -4, -4, 9, 9, 2, 0, -2, 0};
+#if VERSION < VER_BETA_HD
+static u8 attack_intervals[][4] = {{128, 8, 8, 64}, {240, 192, 160, 128}};
+#else
 static u8 attack_intervals[][4] = {{96, 8, 8, 32}, {32, 64, 16, 80}};
+#endif
 static s16 sensors_bone_halberd[] = {0, 20, 0, 4, 8, -4, -16};
 static s16 sensors_lunge[] = {0, 20, 12, 0};
 static s16 sensors_jump[] = {-12, 16, 0, -16, 0, -16};
@@ -72,7 +76,11 @@ static void BoneHalberdMove(void) {
         return;
     }
     if (!g_CurrentEntity->ext.boneHalberd.timer) {
+#if VERSION < VER_BETA_HD
+        if (GetDistanceToPlayerX() < 64) {
+#else
         if (GetDistanceToPlayerX() < 84) {
+#endif
             if (g_CurrentEntity->facingLeft ^ (GetSideToPlayer() & 1)) {
                 SetStep(BONE_HALBERD_SPIN_STAB);
             }
@@ -97,7 +105,11 @@ void EntityBoneHalberd(Entity* self) {
     switch (self->step) {
     case BONE_HALBERD_INIT:
         InitializeEntity(g_EInitBoneHalberd);
+#if VERSION < VER_BETA_HD
+        self->ext.boneHalberd.timer = 80;
+#else
         self->ext.boneHalberd.timer = 64;
+#endif
         self->ext.boneHalberd.facingLeft = 0;
         self->ext.boneHalberd.attackIntervalIdx = 0;
         boneHalberdPart = self + 1;
@@ -177,7 +189,11 @@ void EntityBoneHalberd(Entity* self) {
             if ((collision & 128) || (!--self->ext.boneHalberd.lungeTimer)) {
                 SetSubStep(BONE_HALBERD_MOVE);
             }
+#if VERSION < VER_BETA_HD
+            if (GetDistanceToPlayerX() < 48) {
+#else
             if (GetDistanceToPlayerX() < 56) {
+#endif
                 // random number of stabs between 1 and 4
                 self->ext.boneHalberd.lungeTimer = ((Random() & 3) + 1);
                 self->poseTimer = 16;

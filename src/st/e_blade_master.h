@@ -309,7 +309,11 @@ void EntityBladeMaster(Entity* self) {
 
         // On the third frame of anim_charge_slash
         if (!self->poseTimer && self->pose == 0x0B) {
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_BONE_SWORD_SWISH_A);
+#else
             PlaySfxPositional(SFX_WHIP_TWIRL_SWISH);
+#endif
         }
 
         break;
@@ -468,7 +472,11 @@ void EntityBladeMaster(Entity* self) {
         }
 
         if (!self->poseTimer && self->pose == 7) {
+#if VERSION < VER_BETA_HD
+            PlaySfxPositional(SFX_BONE_SWORD_SWISH_B);
+#else
             PlaySfxPositional(SFX_BONE_THROW);
+#endif
         }
 
         if (self->animCurFrame == 0x15) {

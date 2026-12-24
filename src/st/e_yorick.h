@@ -28,9 +28,14 @@ void EntityYorick(Entity* self) {
     switch (self->step) {
     case 0:
         InitializeEntity(g_EInitYorick);
+#if VERSION >= VER_BETA_HD
         self->animCurFrame = 0x18;
+#endif
         self->hitboxOffX = -1;
         self->hitboxOffY = 2;
+#if VERSION < VER_BETA_HD
+        break;
+#endif
 
         // fallthrough
     case 1:
@@ -39,7 +44,9 @@ void EntityYorick(Entity* self) {
             entity = self + 1;
             CreateEntityFromEntity(E_YORICK_SKULL, self, entity);
             entity->ext.yorickSkull.unk84 = self->ext.yorick.unk84;
+#if VERSION >= VER_BETA_HD
             entity->posX.i.hi += 4;
+#endif
             self->step++;
         }
         break;
@@ -266,12 +273,20 @@ void EntityYorickSkull(Entity* self) {
         offsetX -= self->ext.yorickSkull.unk84;
 
         self->ext.yorickSkull.unk88 = 0;
+#if VERSION < VER_BETA_HD
+        if (offsetX < -0x80) {
+#else
         if (offsetX < -0x60) {
+#endif
             self->velocityX = 0;
             self->ext.yorickSkull.unk89 = true;
             self->ext.yorickSkull.unk88 = true;
         }
+#if VERSION < VER_BETA_HD
+        if (offsetX > 0x80) {
+#else
         if (offsetX > 0x60) {
+#endif
             self->velocityX = 0;
             self->ext.yorickSkull.unk89 = false;
             self->ext.yorickSkull.unk88 = true;

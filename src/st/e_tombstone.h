@@ -40,7 +40,9 @@ void EntityTombstone(Entity* self) {
             self->facingLeft = (GetSideToPlayer() & 1) ^ 1;
             self->ext.tombstone.timer = 0x18;
             self->rotate = ROT(354.375);
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_TOMBSTONE_MOVE);
+#endif
             SetStep(3);
         }
         break;
@@ -72,7 +74,9 @@ void EntityTombstone(Entity* self) {
             self->animCurFrame = 0x16;
         }
         if (UnkCollisionFunc3(&sensors) & 1) {
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_FM_EXPLODE_B);
+#endif
             self->animCurFrame = 0x15;
             self->ext.tombstone.timer = 0x80;
             self->rotate = 0;

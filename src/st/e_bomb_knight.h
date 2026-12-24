@@ -153,10 +153,18 @@ void EntityBombKnight(Entity* self) {
         PlaySfxPositional(SFX_ROCK_KNIGHT_DEATH);
         SetStep(KNIGHT_DEAD);
     }
+#if VERSION < VER_BETA_HD
+    rock_knight_mode = self->params;
+#else
     rock_knight_mode = self->params & 1;
+#endif
     animBlock = animations + (rock_knight_mode * 5);
     switch (self->step) { /* irregular */
     case KNIGHT_INIT:
+#if VERSION < VER_BETA_HD
+        InitializeEntity(g_EInitBombKnight);
+        self->animCurFrame = 1; // bomb knight holding bomb
+#else
         if (!self->params) {
             InitializeEntity(g_EInitBombKnight);
             self->animCurFrame = 1; // bomb knight holding bomb
@@ -164,6 +172,7 @@ void EntityBombKnight(Entity* self) {
             InitializeEntity(g_EInitRockKnight);
             self->animCurFrame = 41; // rock knight holding rock
         }
+#endif
         other = self + 1;
         CreateEntityFromCurrentEntity(E_BOMB_KNIGHT_ARM, other);
         other->params = self->params;
@@ -205,9 +214,11 @@ void EntityBombKnight(Entity* self) {
             } else {
                 self->velocityX = FIX(-0.375);
             }
+#if VERSION >= VER_BETA_HD
             if (self->params & 0x100) {
                 self->velocityX = 0;
             }
+#endif
             if (self->ext.bombKnight.throwTimer) {
                 self->ext.bombKnight.throwTimer--;
             }
@@ -216,9 +227,11 @@ void EntityBombKnight(Entity* self) {
             } else if (GetDistanceToPlayerX() > 0x70) {
                 self->ext.bombKnight.playerClose = 0;
             } else if (!self->ext.bombKnight.throwTimer) {
+#if VERSION >= VER_BETA_HD
                 if (rock_knight_mode == 0) {
                     PlaySfxPositional(SFX_UNK_RNO4_75C);
                 }
+#endif
                 if (GetDistanceToPlayerX() < 0x50) {
                     SetStep(KNIGHT_CLOSETHROW);
                 } else {
@@ -393,14 +406,20 @@ void EntityThrownBomb(Entity* self) {
             self->hitFlags = 0;
             self->velocityX = -self->velocityX;
             self->velocityY += FIX(-2);
+#if VERSION < VER_BETA_HD
+            other = AllocEntity(&g_Entities[0x10], &g_Entities[0x20]);
+#else
             other = AllocEntity(&g_Entities[0x20], &g_Entities[0x2F]);
+#endif
             if (other != NULL) {
                 DestroyEntity(other);
                 // This is a really weird thing to do.
                 // We copy ourself into an other, set it as a death parts,
                 // and then destroy our self.
                 *other = *self;
+#if VERSION >= VER_BETA_HD
                 other->entityId = BOMB_DEATH_ENTITYID;
+#endif
                 other->drawFlags |= ENTITY_ROTATE;
                 other->hitboxState = 2;
                 other->attackElement = ELEMENT_FIRE;
@@ -423,16 +442,22 @@ void EntityThrownBomb(Entity* self) {
         case 0:                 /* switch 2 */
             self->animSet = ANIMSET_OVL(ANIMSET);
             self->palette = PAL_BOMB_KNIGHT_THROW_BOMB_2;
+#if VERSION < VER_BETA_HD
+            if ((self->hitboxState) == 2) {
+                self->palette = PAL_BOMB_KNIGHT_THROW_BOMB_3;
+            }
+#else
             if ((self->hitboxState) == 2) {
                 self->palette = PAL_BOMB_KNIGHT_THROW_BOMB_3;
             } else {
                 self->hitboxState = 1;
             }
+#endif
             self->unk5A = UNK5A_VAL;
             self->animCurFrame = 1;
             self->blendMode = BLEND_ADD | BLEND_TRANSP;
 // please konami what are you doing, other doesn't even exist yet
-#if VERSION == VER_US
+#if VERSION == VER_US || VERSION < VER_BETA_HD
             other->drawFlags = ENTITY_DEFAULT;
 #else
             self->drawFlags = ENTITY_DEFAULT;

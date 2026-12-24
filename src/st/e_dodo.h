@@ -112,7 +112,7 @@ void EntityDodoBird(Entity* self) {
         case 0:
             self->ext.dodo.timer = 16;
             self->step_s++;
-#if VERSION >= VER_BETA_MAD
+#if VERSION > VER_BETA_MAD
             PlaySfxPositional(SFX_FLEA_RIDER_EXPLODE);
 #endif
             self->drawFlags |= ENTITY_ROTATE;

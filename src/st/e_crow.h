@@ -54,7 +54,9 @@ void EntityBlackCrow(Entity* self) {
         self->drawFlags |= ENTITY_ROTATE;
         self->velocityY = 0;
         self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_CROW_DEATH);
+#endif
         SetStep(CROW_DEATH);
     }
     switch (self->step) {
@@ -62,7 +64,9 @@ void EntityBlackCrow(Entity* self) {
         InitializeEntity(g_EInitBlackCrow);
         self->animCurFrame = 1;
         self->ext.crow.referenceY = g_Tilemap.scrollY.val + self->posY.val;
+#if VERSION >= VER_BETA_HD
         self->zPriority = 176;
+#endif
         break;
     case CROW_READY:
         if (!AnimateEntity(anim_crow_idle, self)) {
@@ -92,7 +96,9 @@ void EntityBlackCrow(Entity* self) {
                 self->velocityX = FIX(-1.5);
             }
             self->velocityY = FIX(4.0);
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_CROW_CAW);
+#endif
             self->step_s++;
             break;
         case CROW_SWOOP_MOVE:
@@ -156,7 +162,9 @@ void EntityBlueRaven(Entity* self) {
     Entity* entity;
 
     if ((self->flags & FLAG_DEAD) && self->step != RAVEN_MATCH_HEIGHT) {
+#if VERSION >= VER_BETA_HD
         PlaySfxPositional(SFX_CROW_DEATH);
+#endif
         entity = AllocEntity(&g_Entities[224], &g_Entities[256]);
         if (entity != NULL) {
             CreateEntityFromEntity(E_EXPLOSION, self, entity);
@@ -170,7 +178,9 @@ void EntityBlueRaven(Entity* self) {
         InitializeEntity(g_EInitBlueRaven);
         self->animCurFrame = 11;
         self->ext.crow.referenceY = g_Tilemap.scrollY.val + self->posY.val;
+#if VERSION >= VER_BETA_HD
         self->zPriority = 176;
+#endif
         break;
     case RAVEN_READY:
         if (!AnimateEntity(anim_raven_idle, self)) {
@@ -207,7 +217,9 @@ void EntityBlueRaven(Entity* self) {
             } else {
                 self->velocityX = FIX(-2.0);
             }
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_CROW_CAW);
+#endif
             self->step++;
         }
         break;

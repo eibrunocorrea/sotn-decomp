@@ -364,9 +364,15 @@ void EntitySpectralSword(Entity* self) {
                     temp_s3->x.i.hi = *var_fp & 0xFFFF;
                     temp_s3->y.i.hi = *var_fp >> 0x10;
                     mag = dx - *var_s7;
+#if VERSION < VER_BETA_HD
+                    if (mag < 0x6A) {
+                        mag = 0x6A;
+                    }
+#else
                     if (mag < 0xAA) {
                         mag = 0xAA;
                     }
+#endif
                     ent->zPriority = mag;
                     var_fp++;
                     var_s7++;
@@ -406,6 +412,24 @@ void EntitySpectralSword(Entity* self) {
                 ent->ext.et_801CEB08.parent = self;
             }
         }
+#if VERSION < VER_BETA_HD
+        // debug leftover: tap circle to highlight one poltergeist at a time
+        if (g_pads[0].pressed & PAD_CIRCLE) {
+            if (!self->ext.spectralSword.unkB0) {
+                self->ext.spectralSword.unkB1++;
+                self->ext.spectralSword.unkB1 &= 0xF;
+                ent = self;
+                for (i = 0; i < 16; i++, ent++) {
+                    ent->ext.spectralSword.unkB0 = 0;
+                }
+                ent = self + self->ext.spectralSword.unkB1;
+                ent->ext.spectralSword.unkB0 = 1;
+            }
+            self->ext.spectralSword.unkB0 |= 1;
+        } else {
+            self->ext.spectralSword.unkB0 = 0;
+        }
+#endif
     }
 }
 
@@ -440,6 +464,13 @@ void EntityPoltergeist(Entity* self) {
     s32 mag, mag2, mag3;
     s8* hitboxPtr;
 
+#if VERSION < VER_BETA_HD
+    if (self->ext.spectralSword.unkB0) {
+        self->palette = PAL_CC_TURQUOISE_EFFECT;
+    } else {
+        self->palette = PAL_SPECTRAL_SWORD;
+    }
+#endif
     if ((self->flags & FLAG_DEAD) && self->step < 16) {
         SetStep(16);
     }
@@ -455,7 +486,9 @@ void EntityPoltergeist(Entity* self) {
         self->hitboxWidth = *hitboxPtr++;
         self->hitboxHeight = *hitboxPtr++;
         self->hitboxState = 0;
+#if VERSION >= VER_BETA_HD
         self->ext.spectralSword.timer = 0x40;
+#endif
         self->step = 1;
         break;
 
@@ -476,9 +509,11 @@ void EntityPoltergeist(Entity* self) {
         mag = SquareRoot0(mag);
         mag2 = mag / 2; // ????
         mag2 = mag;
+#if VERSION >= VER_BETA_HD
         if (!--self->ext.spectralSword.timer) {
             self->hitboxState = 3;
         }
+#endif
         if (mag2 > 0x38) {
             mag2 = 0x38;
         }
@@ -513,7 +548,9 @@ void EntityPoltergeist(Entity* self) {
             self->velocityX = rcos(self->ext.spectralSword.angle) << 6;
             self->velocityY = rsin(self->ext.spectralSword.angle) << 6;
             self->ext.spectralSword.timer = 0x30;
+#if VERSION >= VER_BETA_HD
             PlaySfxPositional(SFX_BONE_THROW);
+#endif
             self->step_s++;
             /* fallthrough */
         case 3:
