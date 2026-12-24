@@ -10,16 +10,92 @@ typedef struct {
     /* 0xA */ u16 unkAC;
 } BeelzebubPart;
 
-extern s32 D_us_80180630;
-extern s32 D_us_80180634;
-extern BeelzebubPart D_us_8018063C[];
-extern s16 D_us_801806F0[];
-extern s16 D_us_8018070C[];
-extern unkStr_801CDD80 D_us_80180770[];
-extern unkStr_801CDD80 D_us_801807D0[];
-extern u8 D_us_80180840[];
-extern u8 D_us_8018088C[][4];
-extern u8 D_us_801808D0[];
+typedef struct {
+    /* 0x0 */ s16 part;
+    /* 0x2 */ s16 offsetX;
+    /* 0x4 */ s16 offsetY;
+    /* 0x6 */ s16 anchorX;
+    /* 0x8 */ s16 anchorY;
+} BeelzebubChain;
+
+static s32 D_us_80180630 = 0;
+static s32 D_us_80180634 = 0;
+static s32 D_us_80180638 = 0;
+
+static BeelzebubPart D_us_8018063C[] = {
+    {2, 0, -48, 18, -2, 0x200},
+    {1, 0, 24, 27, 2, 0x100},
+    {4, 0, 28, 0, 2, 0x600},
+    {5, 4, 36, 23, -1, 0x3E0},
+    {6, 5, 44, 24, 1, 0x20},
+    {7, 0, 48, 0, 2, 0xFB40},
+    {8, 7, 56, 25, -1, 0},
+    {9, 8, 40, 26, 1, 0},
+    {10, 1, 64, 28, 1, 0x200},
+    {11, 10, 64, 29, 2, 0xFF00},
+    {12, 1, 64, 30, 1, 0},
+    {13, 12, 64, 31, 2, 0},
+    {0},
+};
+static s16 D_us_801806D8[] = {
+    0, 300, 0, 100, 500, 0, 200, 600, 400, 800, 700, 900};
+static s16 D_us_801806F0[] = {2, 4, 5, 6, 7, 8, 9, 1, 10, 11, 12, 13, 0, 0};
+static s16 D_us_8018070C[] = {2, 4, 7, 5, 6, 8, 9, 1, 10, 11, 12, 13, 0, 0};
+
+// target angles for each part, in the order of D_us_8018070C
+static s16 D_us_80180728[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static s16 D_us_80180740[] = {
+    -64, 0, 0, 128, 256, -256, 256, -64, -64, 128, 0, -32};
+static s16 D_us_80180758[] = {
+    -96, 0, 0, 160, 304, -64, 384, -72, -32, 160, -32, -64};
+static unkStr_801CDD80 D_us_80180770[] = {
+    {0x10, D_us_80180728}, {0x40, D_us_80180740}, {0x30, D_us_80180758},
+    {0x20, D_us_80180740}, {0x80, D_us_80180728}, {0},
+};
+static s16 D_us_801807A0[] = {
+    -16, 0, 0, -16, -32, -16, 32, 0, -16, -16, 16, -16};
+static s16 D_us_801807B8[] = {8, 0, 0, 8, -40, 8, 16, 0, 8, -8, 0, 8};
+static unkStr_801CDD80 D_us_801807D0[] = {
+    {0x10, D_us_80180728},
+    {0x10, D_us_801807A0},
+    {0x10, D_us_80180728},
+    {0x08, D_us_801807B8},
+    {0},
+};
+
+static BeelzebubChain D_us_801807F8[] = {
+    {2, -22, -46, 592, 60}, {0, -18, -50, 544, 60}, {0, 62, -32, 704, 60},
+    {5, -18, -36, 448, 60}, {1, -40, -28, 368, 60}, {10, -34, -24, 336, 60},
+    {12, 26, -52, 800, 60},
+};
+
+static u8 D_us_80180840[] = {16, 20, 16, 21, 16, 22, 16, 21, 0, 0};
+static u8 D_us_8018084C[] = {16, 18, 16, 19, 0, 0};
+static u8 D_us_80180854[] = {2, 1, 2, 2, 2, 3, 2, 2, 0, 0};
+static u8 D_us_80180860[] = {4, 4, 4, 5, 0, 0};
+static u8 D_us_80180868[] = {4, 6, 4, 7, 0, 0};
+static u8 D_us_80180870[] = {2, 8, 2, 9, 0, 0};
+static u8 D_us_80180878[] = {
+    4, 10, 4, 11, 4, 12, 4, 13, 4, 14, 4, 15, 4, 16, 4, 17, 0, 0};
+
+// hitboxes: offX, offY, width, height
+static u8 D_us_8018088C[][4] = {
+    {0x00, 0x00, 0x00, 0x00}, {0x00, 0xFC, 0x14, 0x0F},
+    {0xD4, 0xE0, 0x00, 0x00}, {0xFC, 0xFC, 0x00, 0x00},
+    {0x00, 0xFF, 0x04, 0x04}, {0xFB, 0xFD, 0x10, 0x15},
+    {0x09, 0xF6, 0x24, 0x14}, {0x10, 0xFB, 0x18, 0x0C},
+    {0xFD, 0x00, 0x05, 0x1E}, {0x00, 0xEB, 0x05, 0x17},
+    {0x00, 0xFE, 0x05, 0x21}, {0xFF, 0xFF, 0x17, 0x12},
+    {0x06, 0xF6, 0x0F, 0x13}, {0xFB, 0x03, 0x06, 0x32},
+    {0x02, 0xE7, 0x08, 0x1E}, {0x00, 0xFC, 0x08, 0x30},
+    {0xFC, 0xF8, 0x00, 0x00},
+};
+// hitbox index for each animCurFrame
+static u8 D_us_801808D0[] = {
+    0, 1, 1, 1, 2, 2, 2, 2, 3, 3,  4,  4,  4,  4,  4,  4,  4,
+    4, 5, 5, 6, 6, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+};
+
 extern s32 g_BossMgrState;
 extern EInit g_EInitBeezelbub;
 
@@ -251,8 +327,6 @@ void func_us_801923A8(Entity* self) {
 }
 
 extern EInit g_EInitBeezelbub801804A0;
-extern s16 D_us_801806D8[];
-extern u8 D_us_8018084C[];
 
 void func_us_80192C5C(Entity* self) {
     Collider collider; // unused
@@ -333,16 +407,6 @@ void func_us_80192C5C(Entity* self) {
     }
 }
 
-typedef struct {
-    /* 0x0 */ s16 part;
-    /* 0x2 */ s16 offsetX;
-    /* 0x4 */ s16 offsetY;
-    /* 0x6 */ s16 anchorX;
-    /* 0x8 */ s16 anchorY;
-} BeelzebubChain;
-
-extern s32 D_us_80180638;
-extern BeelzebubChain D_us_801807F8[];
 extern EInit g_EInitInteractable;
 
 void func_us_80192F84(Entity* self) {
@@ -500,9 +564,6 @@ void func_us_80192F84(Entity* self) {
 }
 
 extern EInit D_us_801804AC;
-extern u8 D_us_80180854[];
-extern u8 D_us_80180860[];
-extern u8 D_us_80180868[];
 
 void func_us_801936FC(Entity* self) {
     Entity* newEntity;
@@ -638,7 +699,6 @@ void func_us_801936FC(Entity* self) {
 }
 
 extern EInit D_us_801804C4;
-extern u8 D_us_80180870[];
 
 void func_us_80193C2C(Entity* self) {
     Entity* parent;
@@ -692,7 +752,6 @@ void func_us_80193C2C(Entity* self) {
 }
 
 extern EInit D_us_801804B8;
-extern u8 D_us_80180878[];
 
 void func_us_80193E24(Entity* self) {
     Collider collider; // unused
@@ -784,7 +843,8 @@ void func_us_80193E24(Entity* self) {
 }
 
 extern EInit D_us_801804D0;
-extern SpriteParts* D_us_801915F0[];
+// sprite bank 3, see gen/us/sprites.c
+extern SpriteParts* sprites_rbo1_2[];
 
 void func_us_80194108(Entity* self) {
     Entity* newEntity;
@@ -803,7 +863,7 @@ void func_us_80194108(Entity* self) {
         MoveEntity();
         self->velocityY += FIX(1.0 / 16);
         self->rotate += self->ext.beelzebub.rotVel;
-        frame = D_us_801915F0[self->animCurFrame];
+        frame = sprites_rbo1_2[self->animCurFrame];
         bottom = frame->parts[0].offsety;
         bottom += frame->parts[0].height;
         if (!(g_Timer & 7)) {

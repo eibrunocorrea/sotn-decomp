@@ -2,7 +2,27 @@
 #include "rbo1.h"
 
 extern EInit g_EInitParticle;
-extern EntityConfig D_us_8018094C[];
+
+static u8 anim_1[] = {
+    3, 1, 3, 2, 3, 3,  3, 4,  3, 5,  3, 6,  3,    7,
+    3, 8, 3, 9, 3, 10, 3, 11, 3, 12, 3, 13, 0xFF, 0,
+};
+static u8 anim_2[] = {
+    2, 1, 2, 2, 2,  3, 2,  4, 2,  5, 2,  6, 2,  7,    2,
+    8, 2, 9, 2, 10, 2, 11, 2, 12, 2, 13, 2, 14, 0xFF, 0,
+};
+static u8 anim_3[] = {
+    3, 1, 3, 2, 3, 3,  3, 4,  3, 5,  3, 6,  3,    7,
+    3, 8, 3, 9, 3, 10, 3, 11, 3, 12, 3, 13, 0xFF, 0,
+};
+
+static EntityConfig D_us_8018094C[] = {
+    {ANIMSET_DRA(14), 0x79, PAL_NONE, BLEND_TRANSP | BLEND_ADD, anim_1},
+    {ANIMSET_OVL(4), 0x54, PAL_NONE, BLEND_NO, anim_2},
+    {ANIMSET_OVL(4), 0x54, 0x0003, BLEND_TRANSP | BLEND_ADD, anim_2},
+    {ANIMSET_OVL(5), 0x55, 0x0003, BLEND_TRANSP | BLEND_ADD, anim_3},
+    {ANIMSET_OVL(5), 0x55, 0x0003, BLEND_TRANSP | BLEND_ADD, anim_3},
+};
 
 // opaque explosion puff, variant of src/st/e_explosion_puff_opaque.h
 void func_us_801947E4(Entity* self) {
