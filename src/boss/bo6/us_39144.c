@@ -962,9 +962,22 @@ void func_us_801BB314(s32 arg0) {
     D_us_801D0808 = D_us_801812B8[arg0][3];
 }
 
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BB370);
-
 extern SubweaponDef subweapons_def[];
+
+void func_us_801BB370(Entity* entity) {
+    SubweaponDef* subwpn = &subweapons_def[entity->ext.subweapon.subweaponId];
+    if (g_Ric.timers[PL_T_INVINCIBLE_SCENE]) {
+        entity->attack = subwpn->attack * 2;
+    } else {
+        entity->attack = subwpn->attack;
+    }
+    entity->attackElement = subwpn->attackElement;
+    entity->hitboxState = subwpn->hitboxState;
+    entity->nFramesInvincibility = subwpn->nFramesInvincibility;
+    entity->stunFrames = subwpn->stunFrames;
+    entity->hitEffect = subwpn->hitEffect;
+    entity->entityRoomIndex = subwpn->entityRoomIndex;
+}
 
 s32 RicCheckSubweapon(
     SubweaponDef* actualSubwpn, s32 isItemCrash, s32 useHearts) {
