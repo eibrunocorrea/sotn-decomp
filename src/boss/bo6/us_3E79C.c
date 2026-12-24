@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+s32 D_us_801D0850;
+s32 D_us_801D0854[8];
+
 s16 D_us_80181CAC[][6] = {
     {0x0, 0x0, 0x100, 0x100, 0x100, 0x100},
     {0x500, 0xA00, 0x100, 0x100, 0x100, 0x0},
@@ -51,23 +54,24 @@ Point16* D_us_80181D54[] = {
 };
 u16 D_us_80181E74[] = {0x194, 0x199};
 AnimationFrame D_us_80181E78[] = {
-    POSE(9, 36, 0), POSE(8, 37, 0), POSE(7, 38, 0), POSE(6, 39, 0),
-    POSE(5, 40, 0), POSE(4, 41, 0), POSE(3, 42, 0), POSE(21, 43, 0),
-    POSE_LOOP(0),
+    POSE(9, 36, 0), POSE(8, 37, 0),  POSE(7, 38, 0),
+    POSE(6, 39, 0), POSE(5, 40, 0),  POSE(4, 41, 0),
+    POSE(3, 42, 0), POSE(21, 43, 0), POSE_LOOP(0),
 };
 u8 D_us_80181E9C[] = {
-    10, 10, 14, 10, 18, 10, 22, 10, 10, 14, 14, 14, 18, 14, 22, 14, 10, 18, 14,
-    18, 18, 18, 22, 18, 10, 22, 14, 22, 18, 22, 22, 22,
+    10, 10, 14, 10, 18, 10, 22, 10, 10, 14, 14, 14, 18, 14, 22, 14,
+    10, 18, 14, 18, 18, 18, 22, 18, 10, 22, 14, 22, 18, 22, 22, 22,
 };
 // unused
 AnimationFrame D_us_80181EBC[] = {
-    POSE(1, 1, 0), POSE(1, 3, 0), POSE(1, 5, 0), POSE(1, 7, 0), POSE(1, 9, 0),
-    POSE(1, 11, 0), POSE(1, 13, 0), POSE_END,
+    POSE(1, 1, 0), POSE(1, 3, 0),  POSE(1, 5, 0),  POSE(1, 7, 0),
+    POSE(1, 9, 0), POSE(1, 11, 0), POSE(1, 13, 0), POSE_END,
 };
 AnimationFrame D_us_80181EDC[] = {
-    POSE(1, 1, 0), POSE(1, 2, 0), POSE(1, 3, 0), POSE(1, 4, 0), POSE(1, 5, 0),
-    POSE(1, 6, 0), POSE(1, 7, 0), POSE(1, 8, 0), POSE(1, 9, 0), POSE(1, 10, 0),
-    POSE(1, 11, 0), POSE(1, 12, 0), POSE(1, 13, 0), POSE_END,
+    POSE(1, 1, 0),  POSE(1, 2, 0),  POSE(1, 3, 0),  POSE(1, 4, 0),
+    POSE(1, 5, 0),  POSE(1, 6, 0),  POSE(1, 7, 0),  POSE(1, 8, 0),
+    POSE(1, 9, 0),  POSE(1, 10, 0), POSE(1, 11, 0), POSE(1, 12, 0),
+    POSE(1, 13, 0), POSE_END,
 };
 
 void func_us_801BE79C(Entity* self) {
@@ -282,7 +286,6 @@ void RicEntityShrinkingPowerUpRing(Entity* self) {
         prim1 = prim1->next;
     }
 }
-
 
 void RicEntityHitByIce(Entity* self) {
     const int PrimCount = 24;
@@ -628,8 +631,6 @@ void RicEntityHitByLightning(Entity* self) {
 }
 
 extern EInit D_us_801804B4;
-extern s32 D_us_801D0850;
-extern s32 D_us_801D0854[];
 extern s32 D_us_801D169C;
 
 // possibly ShaftOrb?
@@ -1114,7 +1115,6 @@ void func_us_801C0FE8(Entity* self) {
     prim->y0 = prim->y1 = posY - 2;
     prim->y2 = prim->y3 = posY + 2;
 }
-
 
 void func_us_801C13A8(Entity* self) {
     s16 params = self->params & 0x7F00;

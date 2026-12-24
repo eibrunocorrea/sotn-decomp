@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo6.h"
 
+u8 D_us_801CF3E8[0x1400]; // dead dissolve bitmap
+s16 D_us_801D07E8;
+STATIC_PAD_BSS(2);
+s16 D_us_801D07EC;
+STATIC_PAD_BSS(2);
+s32 D_us_801D07F0; // death kind
+s32 D_us_801D07F4; // damage effects
+s32 D_us_801D07F8; // throw daggers timer
+
 RECT D_us_8018127C = {0, 256, 32, 80};
 
 extern AnimationFrame D_us_801820BC[];
@@ -559,11 +568,6 @@ void RicStepHit(s32 damageEffect, u32 damageKind, s16 prevStep, s32 prevStepS) {
 }
 
 extern AnimationFrame D_us_801820CC[];
-extern u8 D_us_801CF3E8[0x1400]; // dead dissolve bitmap
-extern s16 D_us_801D07E8;
-extern s16 D_us_801D07EC;
-extern s32 D_us_801D07F0; // death kind
-extern s32 D_us_801D07F4; // damage effects
 
 void RicStepDead(
     s32 damageEffects, s32 damageKind, s32 prevStep, s32 prevStepS) {
@@ -776,8 +780,6 @@ void RicStepGenericSubwpnCrash(void) {
         g_Ric.unk46 = 0;
     }
 }
-
-extern s32 D_us_801D07F8; // throw daggers timer
 
 void RicStepThrowDaggers(void) {
     if (RIC.step_s == 0) {
