@@ -655,7 +655,7 @@ static SVECTOR death_flame_vector[] = {
 
 Primitive* FindFirstUnkPrim2(Primitive* prim, u8 index);
 void EntityWerewolfDeathFlames(Entity* self) {
-    s32 otz;
+    long otz;
     SVECTOR svecTwo;
     VECTOR vec;
     MATRIX matrix;
@@ -753,7 +753,7 @@ void EntityWerewolfDeathFlames(Entity* self) {
                 gte_stsxy((long*)&prim->x3);
                 gte_avsz4();
 // the US disc passes the value instead of the address, in retail and in TE2
-#if VERSION == VER_US || VERSION == VER_BETA_MAD
+#if (VERSION == VER_US || VERSION == VER_BETA_MAD) && !defined(PLATFORM_PSYZ)
                 gte_stszotz(otz);
 #else
                 gte_stszotz(&otz);

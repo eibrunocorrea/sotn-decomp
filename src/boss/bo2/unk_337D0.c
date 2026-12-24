@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "bo2.h"
 
+Primitive* FindFirstUnkPrim2(Primitive* prim, u8 index);
+
 /**
  * Restricts the current entity's horizontal position to the boss arena.
  *
@@ -988,7 +990,7 @@ extern EInit g_EInitInteractable;
 extern s16* sprites_bo2_3[]; // sprite bank 4
 
 void EntityWerewolfDeathFlames(Entity* self) {
-    s32 otz;
+    long otz;
     SVECTOR svecTwo;
     VECTOR vec;
     MATRIX matrix;
@@ -1083,7 +1085,7 @@ void EntityWerewolfDeathFlames(Entity* self) {
                 gte_rtps();
                 gte_stsxy((long*)&prim->x3);
                 gte_avsz4();
-#if VERSION == VER_US
+#if VERSION == VER_US && !defined(PLATFORM_PSYZ)
                 gte_stszotz(otz);
 #else
                 gte_stszotz(&otz);
