@@ -576,6 +576,9 @@ void func_us_801B24CC(void) {
     }
 }
 
+#if TARGET == TARGET_PSP
+INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B2690);
+#else
 Primitive* func_us_801B2690(OlroxPrim* part, Primitive* prim, u8 side) {
     u16 clut;
     s16 scrollY;
@@ -827,7 +830,11 @@ Primitive* func_us_801B2690(OlroxPrim* part, Primitive* prim, u8 side) {
     prim->drawMode = DRAW_UNK02;
     return prim->next;
 }
+#endif
 
+#if TARGET == TARGET_PSP
+INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B30AC);
+#else
 Primitive* func_us_801B30AC(Primitive* prim) {
     s16 baseX;
     s16 baseY;
@@ -952,7 +959,11 @@ Primitive* func_us_801B30AC(Primitive* prim) {
     child->posY.i.hi = endY1 + (-(data[0] * rsin(angle + data[1])) >> 12);
     return prim;
 }
+#endif
 
+#if TARGET == TARGET_PSP
+INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B365C);
+#else
 void func_us_801B365C(Entity* self) {
     s32 pad[2];
     Primitive* prim;
@@ -1874,6 +1885,7 @@ void func_us_801B365C(Entity* self) {
         }
     }
 }
+#endif
 
 void func_us_801B5470(Entity* self) {
     OlroxPrim* part;
@@ -1898,6 +1910,9 @@ void func_us_801B5470(Entity* self) {
     }
 }
 
+#if TARGET == TARGET_PSP
+INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B551C);
+#else
 void func_us_801B551C(Entity* self) {
     Entity* entity;
     Primitive* prim;
@@ -2148,6 +2163,7 @@ void func_us_801B551C(Entity* self) {
         }
     }
 }
+#endif
 
 u8 func_us_801B5D6C(s16* values, s16* targets, s16 speed) {
     s32 i;
@@ -2986,6 +3002,9 @@ void func_us_801B6CA4(Entity* self) {
     }
 }
 
+#if TARGET == TARGET_PSP
+INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", EntityTrueFormHands);
+#else
 void EntityTrueFormHands(Entity* self) {
     Primitive* prim;
     Entity* entity;
@@ -3137,6 +3156,7 @@ void EntityTrueFormHands(Entity* self) {
     self->hitboxOffX = -(rcos(self->rotate - ROT(22.5)) * 10 >> 12);
     self->hitboxOffY = -(rsin(self->rotate - ROT(22.5)) * 10 >> 12);
 }
+#endif
 
 void func_us_801B7BAC(Entity* self) {
     OlroxPrim* part;
