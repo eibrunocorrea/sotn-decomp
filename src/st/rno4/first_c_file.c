@@ -821,7 +821,102 @@ void func_us_801C2B78_from_no4(Entity* self) {
     }
 }
 
-INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C2E60_from_no4);
+extern u16 D_us_80181478[13];
+
+void func_us_801C2E60_from_no4(Entity* self) {
+    s32 var_s5;
+#if TARGET == TARGET_PSP
+    u32 scrollX;
+#else
+    s32 scrollX;
+#endif
+    s32 scrollY;
+    s32 var_s2;
+    s32 primIndex;
+    Primitive* prim;
+
+    if (!self->step) {
+        InitializeEntity(g_EInitInteractable);
+        self->animSet = 0;
+        primIndex = g_api.AllocPrimitives(PRIM_GT4, 32);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        prim = &g_PrimBuf[primIndex];
+        self->ext.et_801C12B0.prim = prim;
+        while (prim != NULL) {
+            prim->clut = PAL_CC_STONE_EFFECT;
+            prim->tpage = 0x1A;
+            prim->u0 = prim->u2 = 0;
+            prim->u1 = prim->u3 = 0x1E;
+            prim->v0 = prim->v1 = 0x7C;
+            prim->v2 = prim->v3 = 0x60;
+            prim->priority = 0x9D;
+            prim->drawMode = DRAW_HIDE;
+            prim = prim->next;
+        }
+    }
+
+    prim = self->ext.et_801C12B0.prim;
+    scrollX = g_Tilemap.scrollX.i.hi;
+    scrollY = g_Tilemap.scrollY.i.hi;
+    self->ext.et_801C12B0.unk80++;
+    if (self->ext.et_801C12B0.unk80 >= LEN(D_us_80181478)) {
+        self->ext.et_801C12B0.unk80 = 0;
+    }
+    if (scrollY < 0x180) {
+        var_s2 = 0x50;
+        var_s2 -= scrollY;
+
+        while (prim != NULL) {
+            if (prim->drawMode == DRAW_HIDE) {
+                prim->y0 = prim->y1 = prim->y2 = prim->y3 = var_s2;
+#if TARGET == TARGET_PSP
+                var_s5 = (D_us_80181478[self->ext.et_801C12B0.unk80] * 4) +
+                         0x111 - scrollX - 9;
+                prim->x2 = prim->x0 = var_s5 + (rand() & 3);
+#else
+                var_s5 = (rand() & 3) - 9;
+                prim->x2 = prim->x0 =
+                    (D_us_80181478[self->ext.et_801C12B0.unk80] * 4) + 0x111 -
+                    scrollX + var_s5;
+#endif
+                prim->x3 = prim->x1 = prim->x0 + 0x12;
+                PGREY(prim, 0) = PGREY(prim, 1) = 0xFF;
+                PGREY(prim, 2) = PGREY(prim, 3) = 0x80;
+                prim->p1 = 0;
+                prim->drawMode = DRAW_UNK_40 | DRAW_TPAGE2 | DRAW_TPAGE |
+                                 DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
+                break;
+            }
+
+            prim = prim->next;
+        }
+    }
+    prim = self->ext.et_801C12B0.prim;
+    while (prim != NULL) {
+        if (prim->drawMode != DRAW_HIDE) {
+            prim->y2++;
+            if (rand() & 7) {
+                prim->y2++;
+            }
+            prim->y3 = prim->y2;
+            prim->p1++;
+            prim->b1 -= 0x10;
+            PGREY(prim, 0) = PGREY(prim, 1);
+            prim->b3 -= 8;
+            PGREY(prim, 2) = PGREY(prim, 3);
+            if (prim->r0 < 0x11) {
+                prim->drawMode = DRAW_HIDE;
+            }
+        }
+
+        prim = prim->next;
+    }
+}
 
 INCLUDE_ASM("st/rno4/nonmatchings/first_c_file", func_us_801C3160_from_no4);
 
