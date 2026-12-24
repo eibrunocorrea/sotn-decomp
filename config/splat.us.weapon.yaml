@@ -621,7 +621,6 @@ segments:
     subsegments:
       - [0xDD000, .data, w_init]
       - [0xDD040, .data, w_031]
-      - [0xDD704, data, w_031]
       - [0xDD914, .data, left_hand]
       - [0xDD918, c, w_031]
   - name: f_032
