@@ -637,7 +637,6 @@ u8 func_us_801B5E08(s16* values, s16* targets, s16 speed) {
     return ret;
 }
 
-#if TARGET == TARGET_PSP
 void func_us_801B5E8C(void) {
     Primitive* prim;
     s16 angle;
@@ -653,10 +652,10 @@ void func_us_801B5E8C(void) {
     s16 x1;
     s16 baseY;
     s16 oldY0;
-    s16 oldY1;
-    s16 delta;
     s16 y0;
+    s16 oldY1;
     s16 y1;
+    s16 delta;
 
     baseX = g_CurrentEntity->posX.i.hi;
     baseY = g_CurrentEntity->posY.i.hi;
@@ -718,11 +717,7 @@ void func_us_801B5E8C(void) {
         angles++;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B5E8C);
-#endif
 
-#if TARGET == TARGET_PSP
 void EntityTrueFormTail(Entity* self) {
     Primitive* prim;
     s32 i;
@@ -841,53 +836,47 @@ void EntityTrueFormTail(Entity* self) {
         }
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", EntityTrueFormTail);
-#endif
 
-#if TARGET == TARGET_PSP
-s32 func_us_801B6520(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+s32 func_us_801B6520(Point16 arg0, Point16 arg1, Point16 arg2, Point16 arg3) {
+    s32 pad[2];
     s32 result;
     s16* value;
 
     result = 0;
     value = &g_CurrentEntity->ext.et_801B6CA4.unk88;
-    result += func_us_801B163C(value, arg2.i.lo, arg2.i.hi);
+    result += func_us_801B163C(value, arg2.x, arg2.y);
     value += 2;
-    result += func_us_801B163C(value, arg3.i.lo, arg3.i.hi);
+    result += func_us_801B163C(value, arg3.x, arg3.y);
     value = &g_CurrentEntity->ext.et_801B6CA4.unk80;
-    result += func_us_801B163C(value, arg0.i.lo, arg0.i.hi);
+    result += func_us_801B163C(value, arg0.x, arg0.y);
     value += 2;
-    result += func_us_801B163C(value, arg1.i.lo, arg1.i.hi);
+    result += func_us_801B163C(value, arg1.x, arg1.y);
     if (result == 4) {
         return true;
     }
     return false;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B6520);
-#endif
 
-#if TARGET == TARGET_PSP
-Primitive* func_us_801B65C0(f32 pos, s16* angles, Primitive* prim, u8 side) {
+Primitive* func_us_801B65C0(
+    Point16 pos, s16* angles, Primitive* prim, u8 side) {
     s16 baseX;
     s16 baseY;
     s16 angle;
     s16 length;
     s16 tipX0;
     s16 midX0;
-    s16 midX2;
-    s16 midY0;
-    u8* value;
-    Entity* child;
-    s16 midY2;
     s16 rootX1;
     s16 tipX2;
+    s16 midX2;
     s16 rootX3;
     s16 tipY0;
+    s16 midY0;
     s16 rootY1;
     s16 tipY2;
+    s16 midY2;
     s16 rootY3;
+    u8* value;
+    Entity* child;
     u16 clut;
 
     if (side) {
@@ -898,8 +887,8 @@ Primitive* func_us_801B65C0(f32 pos, s16* angles, Primitive* prim, u8 side) {
         value = &g_CurrentEntity->ext.et_801B6CA4.unk92;
     }
     side *= 6;
-    baseX = pos.i.lo;
-    baseY = pos.i.hi;
+    baseX = pos.x;
+    baseY = pos.y;
     angle = *angles;
     if (g_CurrentEntity->facingLeft) {
         angle = ROT(180) - angle;
@@ -1021,22 +1010,18 @@ Primitive* func_us_801B65C0(f32 pos, s16* angles, Primitive* prim, u8 side) {
     prim = prim->next;
     return prim;
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B65C0);
-#endif
 
-#if TARGET == TARGET_PSP
 void func_us_801B6CA4(Entity* self) {
     Primitive* prim;
     Entity* entity;
     s32 result;
     s32 primIndex;
     s16* angles;
-    f32 rightUpper;
-    f32 rightLower;
-    f32 leftUpper;
-    f32 leftLower;
-    f32 pos;
+    Point16 rightUpper;
+    Point16 rightLower;
+    Point16 leftUpper;
+    Point16 leftLower;
+    Point16 pos;
 
     entity = self - 7;
     self->facingLeft = entity->facingLeft;
@@ -1097,14 +1082,14 @@ void func_us_801B6CA4(Entity* self) {
         case 0:
             self->ext.et_801B6CA4.unk91 = 0x1D;
             self->ext.et_801B6CA4.unk90 = 0x21;
-            rightUpper.i.lo = ROT(-5.625);
-            rightUpper.i.hi = 0x10;
-            rightLower.i.lo = ROT(-45);
-            rightLower.i.hi = 0x10;
-            leftUpper.i.lo = ROT(22.5);
-            leftUpper.i.hi = 0x10;
-            leftLower.i.lo = ROT(-67.5);
-            leftLower.i.hi = 0x10;
+            rightUpper.x = ROT(-5.625);
+            rightUpper.y = 0x10;
+            rightLower.x = ROT(-45);
+            rightLower.y = 0x10;
+            leftUpper.x = ROT(22.5);
+            leftUpper.y = 0x10;
+            leftLower.x = ROT(-67.5);
+            leftLower.y = 0x10;
             result =
                 func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
             if (result) {
@@ -1112,14 +1097,14 @@ void func_us_801B6CA4(Entity* self) {
             }
             break;
         case 1:
-            rightUpper.i.lo = ROT(11.25);
-            rightUpper.i.hi = 0x10;
-            rightLower.i.lo = ROT(-67.5);
-            rightLower.i.hi = 0x10;
-            leftUpper.i.lo = 0;
-            leftUpper.i.hi = 0x10;
-            leftLower.i.lo = ROT(-56.25);
-            leftLower.i.hi = 0x10;
+            rightUpper.x = ROT(11.25);
+            rightUpper.y = 0x10;
+            rightLower.x = ROT(-67.5);
+            rightLower.y = 0x10;
+            leftUpper.x = 0;
+            leftUpper.y = 0x10;
+            leftLower.x = ROT(-56.25);
+            leftLower.y = 0x10;
             result =
                 func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
             if (result) {
@@ -1132,14 +1117,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 0;
         self->ext.et_801B6CA4.unk91 = 0x1F;
         self->ext.et_801B6CA4.unk90 = 0x20;
-        rightUpper.i.lo = ROT(22.5);
-        rightUpper.i.hi = 0x10;
-        rightLower.i.lo = ROT(-67.5);
-        rightLower.i.hi = 0x10;
-        leftUpper.i.lo = ROT(22.5);
-        leftUpper.i.hi = 0x10;
-        leftLower.i.lo = ROT(-56.25);
-        leftLower.i.hi = 0x10;
+        rightUpper.x = ROT(22.5);
+        rightUpper.y = 0x10;
+        rightLower.x = ROT(-67.5);
+        rightLower.y = 0x10;
+        leftUpper.x = ROT(22.5);
+        leftUpper.y = 0x10;
+        leftLower.x = ROT(-56.25);
+        leftLower.y = 0x10;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1149,14 +1134,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 0;
         self->ext.et_801B6CA4.unk91 = 0x1F;
         self->ext.et_801B6CA4.unk90 = 0x20;
-        rightUpper.i.lo = ROT(-50.625);
-        rightUpper.i.hi = 0x60;
-        rightLower.i.lo = ROT(-50.625);
-        rightLower.i.hi = 0x60;
-        leftUpper.i.lo = ROT(45);
-        leftUpper.i.hi = 0x60;
-        leftLower.i.lo = ROT(-67.5);
-        leftLower.i.hi = 0x60;
+        rightUpper.x = ROT(-50.625);
+        rightUpper.y = 0x60;
+        rightLower.x = ROT(-50.625);
+        rightLower.y = 0x60;
+        leftUpper.x = ROT(45);
+        leftUpper.y = 0x60;
+        leftLower.x = ROT(-67.5);
+        leftLower.y = 0x60;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         entity = self - 7;
         if (self->ext.et_801B6CA4.unk88 < ROT(11.25)) {
@@ -1191,14 +1176,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 1;
         self->ext.et_801B6CA4.unk91 = 0x1F;
         self->ext.et_801B6CA4.unk90 = 0x20;
-        rightUpper.i.lo = ROT(56.25);
-        rightUpper.i.hi = 0x18;
-        rightLower.i.lo = ROT(-45);
-        rightLower.i.hi = 0x18;
-        leftUpper.i.lo = ROT(-45);
-        leftUpper.i.hi = 0x20;
-        leftLower.i.lo = ROT(-90);
-        leftLower.i.hi = 0x20;
+        rightUpper.x = ROT(56.25);
+        rightUpper.y = 0x18;
+        rightLower.x = ROT(-45);
+        rightLower.y = 0x18;
+        leftUpper.x = ROT(-45);
+        leftUpper.y = 0x20;
+        leftLower.x = ROT(-90);
+        leftLower.y = 0x20;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1211,14 +1196,14 @@ void func_us_801B6CA4(Entity* self) {
         if ((*(s8*)&self->ext.et_801B6CA4.unk93) < 0x40) {
             (*(s8*)&self->ext.et_801B6CA4.unk93) += 8;
         }
-        rightUpper.i.lo = ROT(-112.5);
-        rightUpper.i.hi = 0x60;
-        rightLower.i.lo = ROT(-168.75);
-        rightLower.i.hi = 0x78;
-        leftUpper.i.lo = ROT(33.75);
-        leftUpper.i.hi = 0x40;
-        leftLower.i.lo = ROT(-45);
-        leftLower.i.hi = 0x40;
+        rightUpper.x = ROT(-112.5);
+        rightUpper.y = 0x60;
+        rightLower.x = ROT(-168.75);
+        rightLower.y = 0x78;
+        leftUpper.x = ROT(33.75);
+        leftUpper.y = 0x40;
+        leftLower.x = ROT(-45);
+        leftLower.y = 0x40;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         entity = self + 2;
         entity->attack = g_api.enemyDefs[ENEMY_OLROX_UNK_3A].attack;
@@ -1234,14 +1219,14 @@ void func_us_801B6CA4(Entity* self) {
         }
         self->ext.et_801B6CA4.unk91 = 0x1F;
         self->ext.et_801B6CA4.unk90 = 0x21;
-        rightUpper.i.lo = ROT(22.5);
-        rightUpper.i.hi = 0x40;
-        rightLower.i.lo = ROT(-45);
-        rightLower.i.hi = 0x50;
-        leftUpper.i.lo = 0;
-        leftUpper.i.hi = 0x40;
-        leftLower.i.lo = ROT(-11.25);
-        leftLower.i.hi = 0x40;
+        rightUpper.x = ROT(22.5);
+        rightUpper.y = 0x40;
+        rightLower.x = ROT(-45);
+        rightLower.y = 0x50;
+        leftUpper.x = 0;
+        leftUpper.y = 0x40;
+        leftLower.x = ROT(-11.25);
+        leftLower.y = 0x40;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1256,14 +1241,14 @@ void func_us_801B6CA4(Entity* self) {
         if ((*(s8*)&self->ext.et_801B6CA4.unk93) < 0) {
             self->ext.et_801B6CA4.unk93 = 0;
         }
-        rightUpper.i.lo = ROT(-11.25);
-        rightUpper.i.hi = 0x20;
-        rightLower.i.lo = ROT(-45);
-        rightLower.i.hi = 0x20;
-        leftUpper.i.lo = ROT(22.5);
-        leftUpper.i.hi = 0x20;
-        leftLower.i.lo = ROT(-67.5);
-        leftLower.i.hi = 0x20;
+        rightUpper.x = ROT(-11.25);
+        rightUpper.y = 0x20;
+        rightLower.x = ROT(-45);
+        rightLower.y = 0x20;
+        leftUpper.x = ROT(22.5);
+        leftUpper.y = 0x20;
+        leftLower.x = ROT(-67.5);
+        leftLower.y = 0x20;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1273,14 +1258,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 0;
         self->ext.et_801B6CA4.unk91 = 0x1F;
         self->ext.et_801B6CA4.unk90 = 0x20;
-        rightUpper.i.lo = ROT(11.25);
-        rightUpper.i.hi = 0x20;
-        rightLower.i.lo = ROT(-56.25);
-        rightLower.i.hi = 0x20;
-        leftUpper.i.lo = 0;
-        leftUpper.i.hi = 0x20;
-        leftLower.i.lo = ROT(-78.75);
-        leftLower.i.hi = 0x20;
+        rightUpper.x = ROT(11.25);
+        rightUpper.y = 0x20;
+        rightLower.x = ROT(-56.25);
+        rightLower.y = 0x20;
+        leftUpper.x = 0;
+        leftUpper.y = 0x20;
+        leftLower.x = ROT(-78.75);
+        leftLower.y = 0x20;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1290,14 +1275,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 1;
         self->ext.et_801B6CA4.unk91 = 0x1D;
         self->ext.et_801B6CA4.unk90 = 0x20;
-        rightUpper.i.lo = ROT(22.5);
-        rightUpper.i.hi = 0x10;
-        rightLower.i.lo = ROT(-22.5);
-        rightLower.i.hi = 0x10;
-        leftUpper.i.lo = 0;
-        leftUpper.i.hi = 0x10;
-        leftLower.i.lo = ROT(-45);
-        leftLower.i.hi = 0x10;
+        rightUpper.x = ROT(22.5);
+        rightUpper.y = 0x10;
+        rightLower.x = ROT(-22.5);
+        rightLower.y = 0x10;
+        leftUpper.x = 0;
+        leftUpper.y = 0x10;
+        leftLower.x = ROT(-45);
+        leftLower.y = 0x10;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1307,14 +1292,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 1;
         self->ext.et_801B6CA4.unk91 = 0x1F;
         self->ext.et_801B6CA4.unk90 = 0x21;
-        rightUpper.i.lo = ROT(33.75);
-        rightUpper.i.hi = 0x20;
-        rightLower.i.lo = ROT(-22.5);
-        rightLower.i.hi = 0x20;
-        leftUpper.i.lo = 0;
-        leftUpper.i.hi = 0x20;
-        leftLower.i.lo = ROT(-28.125);
-        leftLower.i.hi = 0x20;
+        rightUpper.x = ROT(33.75);
+        rightUpper.y = 0x20;
+        rightLower.x = ROT(-22.5);
+        rightLower.y = 0x20;
+        leftUpper.x = 0;
+        leftUpper.y = 0x20;
+        leftLower.x = ROT(-28.125);
+        leftLower.y = 0x20;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1324,27 +1309,27 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 1;
         self->ext.et_801B6CA4.unk90 = 0x20;
         if (self->ext.et_801B6CA4.unk9A == 2) {
-            leftUpper.i.lo = 0;
-            leftUpper.i.hi = 0x18;
-            leftLower.i.lo = ROT(-22.5);
-            leftLower.i.hi = 0x18;
+            leftUpper.x = 0;
+            leftUpper.y = 0x18;
+            leftLower.x = ROT(-22.5);
+            leftLower.y = 0x18;
         } else {
-            leftUpper.i.lo = ROT(45);
-            leftUpper.i.hi = 0x10;
-            leftLower.i.lo = ROT(-22.5);
-            leftLower.i.hi = 0x10;
+            leftUpper.x = ROT(45);
+            leftUpper.y = 0x10;
+            leftLower.x = ROT(-22.5);
+            leftLower.y = 0x10;
         }
         self->ext.et_801B6CA4.unk91 = 0x1D;
         if (self->ext.et_801B6CA4.unk9A == 1) {
-            rightUpper.i.lo = 0;
-            rightUpper.i.hi = 0x18;
-            rightLower.i.lo = ROT(-22.5);
-            rightLower.i.hi = 0x18;
+            rightUpper.x = 0;
+            rightUpper.y = 0x18;
+            rightLower.x = ROT(-22.5);
+            rightLower.y = 0x18;
         } else {
-            rightUpper.i.lo = ROT(45);
-            rightUpper.i.hi = 0x10;
-            rightLower.i.lo = ROT(-22.5);
-            rightLower.i.hi = 0x10;
+            rightUpper.x = ROT(45);
+            rightUpper.y = 0x10;
+            rightLower.x = ROT(-22.5);
+            rightLower.y = 0x10;
         }
         func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (!self->ext.et_801B6CA4.unk9A) {
@@ -1355,14 +1340,14 @@ void func_us_801B6CA4(Entity* self) {
         self->ext.et_801B6CA4.unk94 = 1;
         self->ext.et_801B6CA4.unk91 = 0x1D;
         self->ext.et_801B6CA4.unk90 = 0x20;
-        rightUpper.i.lo = ROT(11.25);
-        rightUpper.i.hi = 0x20;
-        rightLower.i.lo = ROT(-22.5);
-        rightLower.i.hi = 0x20;
-        leftUpper.i.lo = 0;
-        leftUpper.i.hi = 0x20;
-        leftLower.i.lo = ROT(-45);
-        leftLower.i.hi = 0x20;
+        rightUpper.x = ROT(11.25);
+        rightUpper.y = 0x20;
+        rightLower.x = ROT(-22.5);
+        rightLower.y = 0x20;
+        leftUpper.x = 0;
+        leftUpper.y = 0x20;
+        leftLower.x = ROT(-45);
+        leftLower.y = 0x20;
         result = func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
         if (result) {
             self->step = 1;
@@ -1380,14 +1365,14 @@ void func_us_801B6CA4(Entity* self) {
             self->ext.et_801B6CA4.unk94 = 1;
             self->ext.et_801B6CA4.unk91 = 0x1D;
             self->ext.et_801B6CA4.unk90 = 0x21;
-            rightUpper.i.lo = ROT(-45);
-            rightUpper.i.hi = 0x10;
-            rightLower.i.lo = ROT(-67.5);
-            rightLower.i.hi = 0x10;
-            leftUpper.i.lo = ROT(-22.5);
-            leftUpper.i.hi = 0x10;
-            leftLower.i.lo = ROT(-90);
-            leftLower.i.hi = 0x10;
+            rightUpper.x = ROT(-45);
+            rightUpper.y = 0x10;
+            rightLower.x = ROT(-67.5);
+            rightLower.y = 0x10;
+            leftUpper.x = ROT(-22.5);
+            leftUpper.y = 0x10;
+            leftLower.x = ROT(-90);
+            leftLower.y = 0x10;
             result =
                 func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
             if (result) {
@@ -1402,14 +1387,14 @@ void func_us_801B6CA4(Entity* self) {
             self->ext.et_801B6CA4.unk94 = 1;
             self->ext.et_801B6CA4.unk91 = 0x1D;
             self->ext.et_801B6CA4.unk90 = 0x21;
-            rightUpper.i.lo = 0;
-            rightUpper.i.hi = 6;
-            rightLower.i.lo = ROT(-22.5);
-            rightLower.i.hi = 6;
-            leftUpper.i.lo = ROT(22.5);
-            leftUpper.i.hi = 0xA;
-            leftLower.i.lo = ROT(-45);
-            leftLower.i.hi = 0xA;
+            rightUpper.x = 0;
+            rightUpper.y = 6;
+            rightLower.x = ROT(-22.5);
+            rightLower.y = 6;
+            leftUpper.x = ROT(22.5);
+            leftUpper.y = 0xA;
+            leftLower.x = ROT(-45);
+            leftLower.y = 0xA;
             result =
                 func_us_801B6520(leftUpper, leftLower, rightUpper, rightLower);
             entity = self - 7;
@@ -1424,12 +1409,12 @@ void func_us_801B6CA4(Entity* self) {
     }
     prim = self->ext.et_801B6CA4.prim;
     angles = &self->ext.et_801B6CA4.unk88;
-    pos.i.lo = self->posX.i.hi;
-    pos.i.hi = self->posY.i.hi;
+    pos.x = self->posX.i.hi;
+    pos.y = self->posY.i.hi;
     prim = func_us_801B65C0(pos, angles, prim, 1);
     angles = &self->ext.et_801B6CA4.unk80;
-    pos.i.lo = self->posX.i.hi;
-    pos.i.hi = self->posY.i.hi;
+    pos.x = self->posX.i.hi;
+    pos.y = self->posY.i.hi;
     prim = func_us_801B65C0(pos, angles, prim, 0);
     if (self->palette & PAL_FLAG(0)) {
         prim = self->ext.et_801B6CA4.prim;
@@ -1448,9 +1433,6 @@ void func_us_801B6CA4(Entity* self) {
         }
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B6CA4);
-#endif
 
 INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", EntityTrueFormHands);
 
