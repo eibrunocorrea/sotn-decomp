@@ -1479,7 +1479,6 @@ Primitive* func_us_801B7C44(Primitive* prim, u8 count) {
     return NULL;
 }
 
-#if TARGET == TARGET_PSP
 void func_us_801B7CC8(Entity* self) {
     Primitive* prim;
     Primitive* src;
@@ -1693,15 +1692,15 @@ void func_us_801B7CC8(Entity* self) {
                 case 3:
                 case 2:
                     if (self->ext.et_801B7CC8.unk88 & 1) {
-                        src->x0++;
-                        src->x1++;
-                        src->x2++;
-                        src->x3++;
+                        src->x0 += 1;
+                        src->x1 += 1;
+                        src->x2 += 1;
+                        src->x3 += 1;
                     } else {
-                        src->x0--;
-                        src->x1--;
-                        src->x2--;
-                        src->x3--;
+                        src->x0 -= 1;
+                        src->x1 -= 1;
+                        src->x2 -= 1;
+                        src->x3 -= 1;
                     }
                     break;
                 case 1:
@@ -1721,10 +1720,10 @@ void func_us_801B7CC8(Entity* self) {
                             src->r0 += Random() & 0xF;
                         }
                     }
-                    src->y0--;
-                    src->y1--;
-                    src->y2--;
-                    src->y3--;
+                    src->y0 -= 1;
+                    src->y1 -= 1;
+                    src->y2 -= 1;
+                    src->y3 -= 1;
                     break;
                 case 0:
                     src->y0 -= (8 - src->r0 / 2);
@@ -1782,6 +1781,3 @@ void func_us_801B7CC8(Entity* self) {
         break;
     }
 }
-#else
-INCLUDE_ASM("boss/bo0/nonmatchings/e_true_form", func_us_801B7CC8);
-#endif
