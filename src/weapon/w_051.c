@@ -332,9 +332,9 @@ void EntityWeaponAttack(Entity* self) {
             self->blendMode = BLEND_TRANSP;
         }
         if (subType != 0) {
-            _r = D_169000_8017AD58[subType * 0x10 - 2];
-            _g = D_169000_8017AD58[subType * 0x10];
-            _b = D_169000_8017AD58[subType * 0x10 + 2];
+            _r = color_table[(subType - 1) * 8];
+            _g = color_table[(subType - 1) * 8 + 1];
+            _b = color_table[(subType - 1) * 8 + 2];
             color_step = 0;
             _a = 0;
         }
@@ -394,9 +394,9 @@ s32 func_ptr_80170004(Entity* self) {
             self->blendMode = BLEND_TRANSP;
         }
         if (subType != 0) {
-            _r = D_169000_8017AD58[subType * 0x10 - 2];
-            _g = D_169000_8017AD58[subType * 0x10];
-            _b = D_169000_8017AD58[subType * 0x10 + 2];
+            _r = color_table[(subType - 1) * 8];
+            _g = color_table[(subType - 1) * 8 + 1];
+            _b = color_table[(subType - 1) * 8 + 2];
             color_step = 0;
             _a = 0;
         }
