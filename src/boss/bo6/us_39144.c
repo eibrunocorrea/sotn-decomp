@@ -350,7 +350,7 @@ void func_us_801B9D74(void) {
 
 extern s16 D_us_80182010[];
 
-void func_us_801B9DE4(void) {
+void func_us_801B9DE4(s32 arg0) {
     if (g_Ric.timers[8] != 0) {
         func_us_801B9D74();
     } else {
@@ -456,8 +456,8 @@ static s32 RicCheckSubwpnChainLimit(s16 subwpnId, s16 limit) {
     }
 }
 
-extern u16 D_us_80182170[][2];
-extern u16 D_us_801821C0[][2];
+extern AnimationFrame D_us_80182170[];
+extern AnimationFrame D_us_801821C0[];
 
 s32 RicDoSubweapon(void) {
     SubweaponDef subweapon;
@@ -538,7 +538,205 @@ void RicSetSlideKick(void) {
 
 INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", func_us_801BA9D0);
 
-INCLUDE_ASM("boss/bo6/nonmatchings/us_39144", RicCheckInput);
+extern AnimationFrame D_us_80182110[];
+extern AnimationFrame D_us_80182130[];
+extern AnimationFrame D_us_80182150[];
+extern AnimationFrame D_us_801822B8[];
+extern AnimationFrame D_us_801822C0[];
+
+bool RicCheckInput(s32 checks) {
+    s32 velYChange;
+
+    if (checks & CHECK_FACING) {
+        if (g_Ric.unk46 == 0) {
+            RicCheckFacing();
+        }
+    }
+    velYChange = 0;
+    if (checks & CHECK_GRAVITY_FALL) {
+        velYChange = FIX(28.0 / 128);
+    }
+    if (checks & CHECK_GRAVITY_JUMP) {
+        if (RIC.velocityY < FIX(3.0 / 8) &&
+            RIC.velocityY > FIX(-1.0 / 8) && !(g_Ric.unk44 & 0x20) &&
+            (g_Ric.padPressed & PAD_CROSS)) {
+            // Note that 5.6 is precisely 1/5 of 28.
+            velYChange = FIX(5.6 / 128);
+        } else {
+            velYChange = FIX(28.0 / 128);
+        }
+    }
+    if (checks & CHECK_GRAVITY_HIT) {
+        if (RIC.velocityY < FIX(3.0 / 8) &&
+            RIC.velocityY > FIX(-1.0 / 8)) {
+            velYChange = FIX(14.0 / 128);
+        } else {
+            velYChange = FIX(28.0 / 128);
+        }
+    }
+    RIC.velocityY += velYChange;
+    if (RIC.velocityY > FIX(7)) {
+        RIC.velocityY = FIX(7);
+    }
+    if ((checks & CHECK_80) && (g_Ric.vram_flag & TOUCHING_CEILING) &&
+        (RIC.velocityY < FIX(-1))) {
+        RIC.velocityY = FIX(-1);
+    }
+    if (RIC.velocityY >= 0) {
+        if ((checks & CHECK_GROUND) && (g_Ric.vram_flag & TOUCHING_GROUND)) {
+            switch (g_Ric.unk46) {
+            case 0:
+            default:
+                if (g_Ric.unk44 & 8) {
+                    RicSetCrouch(3, RIC.velocityX);
+                    g_api.PlaySfx(SFX_STOMP_SOFT_A);
+                    RicCreateEntFactoryFromEntity(
+                        g_CurrentEntity, 0, 0);
+                    return true;
+                }
+                if (RIC.velocityY > FIX(6.875)) {
+                    RicSetCrouch(1, 0);
+                    g_api.PlaySfx(SFX_STOMP_SOFT_A);
+                    RicCreateEntFactoryFromEntity(
+                        g_CurrentEntity, 0, 0);
+                } else if (g_Ric.padPressed & (PAD_LEFT | PAD_RIGHT)) {
+                    if (g_Ric.unk44 & 0x10) {
+                        func_us_801B9D74();
+                    } else {
+                        func_us_801B9DE4(0);
+                    }
+                } else {
+                    RicSetStand(0);
+                }
+                return true;
+            case 1:
+                if (RIC.velocityY > FIX(6.875)) {
+                    RIC.step = PL_S_CROUCH;
+                    RIC.anim = D_us_80182130;
+                    g_api.PlaySfx(SFX_STOMP_HARD_B);
+                    RicCreateEntFactoryFromEntity(
+                        g_CurrentEntity, 0, 0);
+                } else {
+                    RIC.step = PL_S_STAND;
+                    RIC.anim = D_us_80182110;
+                    if (!(g_Ric.unk44 & 8)) {
+                        RIC.velocityX = 0;
+                    } else {
+                        RicCreateEntFactoryFromEntity(
+                            g_CurrentEntity, 0, 0);
+                        g_api.PlaySfx(SFX_STOMP_HARD_B);
+                    }
+                }
+                RIC.velocityY = 0;
+                g_Ric.unk44 = 0;
+                return true;
+            case 2:
+                if (RIC.velocityY > FIX(6.875)) {
+                    RIC.step = PL_S_CROUCH;
+                    RIC.anim = D_us_801822C0;
+                    g_api.PlaySfx(SFX_STOMP_SOFT_A);
+                    RicCreateEntFactoryFromEntity(
+                        g_CurrentEntity, 0, 0);
+                } else {
+                    RIC.step = PL_S_STAND;
+                    RIC.anim = D_us_801822B8;
+                    if (!(g_Ric.unk44 & 8)) {
+                        RIC.velocityX = 0;
+                    } else {
+                        RicCreateEntFactoryFromEntity(
+                            g_CurrentEntity, 0, 0);
+                        g_api.PlaySfx(SFX_STOMP_SOFT_A);
+                    }
+                }
+                RIC.velocityY = 0;
+                g_Ric.unk44 = 0;
+                return true;
+            case 3:
+                if ((RIC.velocityY > FIX(6.875)) || (g_Ric.unk44 & 8)) {
+                    g_api.PlaySfx(SFX_STOMP_SOFT_A);
+                    RicCreateEntFactoryFromEntity(
+                        g_CurrentEntity, 0, 0);
+                }
+                RIC.velocityY = 0;
+                if (!(g_Ric.unk44 & 8)) {
+                    RIC.velocityX = 0;
+                }
+                RIC.step = PL_S_STAND;
+                RIC.anim = D_us_80182170;
+                g_Ric.unk44 = 0;
+                return true;
+            }
+        } else if (checks & CHECK_GROUND_AFTER_HIT &&
+                   (g_Ric.vram_flag & TOUCHING_GROUND)) {
+            RicSetCrouch(1, RIC.velocityX);
+            g_api.PlaySfx(SFX_STOMP_SOFT_A);
+            if (g_Ric.unk5C && (g_Status.hp < 2)) {
+                RicSetDeadPrologue();
+                return true;
+            } else {
+                RicCreateEntFactoryFromEntity(
+                    g_CurrentEntity, 0, 0);
+            }
+            return true;
+        }
+    }
+    if (checks & CHECK_FALL && !(g_Ric.vram_flag & TOUCHING_GROUND)) {
+        if (g_Ric.unk46) {
+            if (g_Ric.unk46 == 1) {
+                RIC.step_s = 0x40;
+                RIC.step = PL_S_JUMP;
+                RIC.anim = D_us_80182150;
+                return true;
+            }
+            if (g_Ric.unk46 == 2) {
+                RIC.step_s = 0x41;
+                RIC.step = PL_S_JUMP;
+                RIC.anim = D_us_80182150;
+                return true;
+            }
+            if (g_Ric.unk46 == 3) {
+                RIC.step_s = 0x42;
+                RIC.step = PL_S_JUMP;
+                RIC.anim = D_us_801821C0;
+                return true;
+            }
+        } else {
+            RicSetFall();
+            return true;
+        }
+    }
+    if (g_Ric.unk46) {
+        return false;
+    }
+    if (checks & CHECK_CRASH && (g_Ric.padTapped & PAD_TRIANGLE) &&
+        RicDoCrash()) {
+        return true;
+    }
+    if (checks & CHECK_SLIDE &&
+        !(RIC.facingLeft == 0 &&
+          g_Player.colFloor[2].effects & EFFECT_UNK_8000) &&
+        !(RIC.facingLeft &&
+          g_Player.colFloor[3].effects & EFFECT_UNK_8000) &&
+        (RIC.posX.i.hi < (u8)-4 || RIC.facingLeft != 0) &&
+        (RIC.posX.i.hi >= 5 || !RIC.facingLeft) &&
+        g_Ric.padPressed & PAD_DOWN && g_Ric.padTapped & PAD_CROSS) {
+        RicSetSlide();
+        return true;
+    }
+    if (checks & CHECK_JUMP && (g_Ric.padTapped & PAD_CROSS)) {
+        func_us_801B9E70();
+        return true;
+    }
+    if (checks & CHECK_ATTACK && (g_Ric.padTapped & PAD_SQUARE) &&
+        RicDoAttack()) {
+        return true;
+    }
+    if (checks & CHECK_CROUCH && (g_Ric.padPressed & PAD_DOWN)) {
+        RicSetCrouch(2, 0);
+        return true;
+    }
+    return false;
+}
 
 Entity* RicGetFreeEntity(s16 start, s16 end) {
     Entity* entity = &g_Entities[start];
