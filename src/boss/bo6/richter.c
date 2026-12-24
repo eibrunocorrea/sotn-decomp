@@ -530,7 +530,6 @@ typedef enum { THINK_STEP_INIT } ThinkStep;
 extern s32 g_CutsceneFlags;
 
 extern s32 D_us_801D169C; // padSim + 0xB0
-static void func_us_801B5A14(s32 step);
 
 // not matching on PSP
 void RichterThinking(void) {
